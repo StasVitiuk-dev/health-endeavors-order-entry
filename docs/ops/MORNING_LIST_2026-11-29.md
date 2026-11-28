@@ -4,16 +4,17 @@ Status: CURRENT · written Nov 28 (daytime) while Claude worked alone. It replac
 `MORNING_LIST_2026-11-28.md` (kept for its details; everything still open there is carried over below).
 Nothing here was merged, installed, switched on or sent by Claude.
 
-**Where things stand:** #163 is merged and live (Nov 28, about 4 AM Central; nothing installed). The next
-bundle is **#164**; Claude writes "Ready" on it when its checks pass. FIX 3 is installed; its 24-hour check is
-tonight (section 5). Launch target about **Dec 10** (12 days), and it depends above all on the product list.
+**Where things stand (updated Nov 28, evening):** #163 is merged and live (Nov 28, about 4 AM Central; nothing
+installed). Three bundles are **Ready**, all checks green: **#164, #165 and #166**; merge them in that order. FIX 3 is
+installed; its 24-hour check is tonight (section 5). Launch target about **Dec 10** (12 days), and it depends above
+all on the product list.
 
 ## 1. Two minutes
 
 - Feature Flags on the live dashboard (hard refresh): send a screenshot of the new row **Stock per order:
   Not installed yet** (it confirms #163 arrived as tested).
-- #164 is **Ready** (all checks green, Nov 28): tick the bypass box, then **Merge pull request** → **Confirm merge**.
-  Then #165 (the Nov 30 bundle) the same way, once it says "Ready".
+- Merge the three Ready bundles, **#164, then #165, then #166**: on each, tick the bypass box, then
+  **Merge pull request** → **Confirm merge**. #166 holds tests and documents only.
 
 ## 2. Answers that decide the launch date (most important first)
 
@@ -45,9 +46,9 @@ tonight (section 5). Launch target about **Dec 10** (12 days), and it depends ab
 
 ## 5. Tonight (about 6:20 PM Central)
 
-The 24-hour check after FIX 3: one read-only query (in `PRODUCTION_CHANGE_LOG.md`, "The 24-hour check");
-Claude sends it in the chat; you run it and paste the result. It confirms the midnight, 3 AM and 6:05 PM jobs
-ran without errors.
+The 24-hour check after FIX 3: one read-only query (in `PRODUCTION_CHANGE_LOG.md`, "The 24-hour check", over the
+last 26 hours); Claude sends it in the chat; you run it and paste the result. It confirms the midnight, 3 AM and
+6:05 PM jobs ran without errors. (Tested Nov 28 on made-up runs: it names any failure and leaves older ones out.)
 
 ## 6. Still open from earlier (skip any you already answered)
 
@@ -81,6 +82,8 @@ ran without errors.
   5 database steps your launch plan needs (tax rates, invoices, money differences, deliveries and returns, stock per order).
   Before, it counted all 13, so it could never say ready unless you installed the 8 the plan leaves for after launch
   (supplier documents, costs, batches, email, my settings, reviews, people, drop-off). Tell me if you want any of those counted.
-- **The bundle after that (`claude/daily-2026-12-01`, no pull request yet):** every small read-only look your pages
+- **#166 (Ready, all green; merge it after #165):** every small read-only look your pages
   ask you to run (before a step, the R9 looks, tonight's FIX 3 job check, the backup report) is now run word for
   word by a test, read only, so a typo cannot cost you an evening; item 22's after-check is tested too.
+- **Next (`claude/daily-2026-12-02`, no pull request yet):** the database-call check also covers the programs you
+  will deploy beside the dashboard (Shopify orders, payouts, people helper): their 4 calls match their drafts.
