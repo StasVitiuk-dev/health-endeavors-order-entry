@@ -2,8 +2,8 @@
 // LOCAL TEST ONLY (2026-11-28). Never point this at Supabase.
 // The owner's small read-only looks, taken word for word from the pages that give them, run on a throwaway
 // copy of the real-shape database: the "before" looks of review items 16, 17 and 23, the two R9 looks
-// (does today's import save what stock per order needs; does it change stock by itself) and the
-// feature_flags look of the launch plan. Each must run without an error, inside a READ ONLY transaction
+// (does today's import save what stock per order needs; does it change stock by itself), the
+// feature_flags look of the launch plan and FIX 3's two looks at the scheduled jobs (with made-up runs). Each must run without an error, inside a READ ONLY transaction
 // (any write would be refused there), before any draft is installed. A page changed later with a typo
 // or a column the database does not have fails here instead of on the owner's evening.
 // Usage: node owner_looks_test.js -h /var/tmp/hepg -p 5499 -U postgres   (source db: he_real)
@@ -52,6 +52,31 @@ for (const [page, heading, count] of LOOKS) {
     const got = runReadOnly(sql);
     if (got === 'ok') { pass++; console.log('  ok   ' + page + (count > 1 ? ' (look ' + (i + 1) + ')' : '') + ': runs, reads only'); }
     else { fail++; console.log('  FAIL ' + page + (count > 1 ? ' (look ' + (i + 1) + ')' : '') + ': ' + got); }
+  });
+}
+// FIX 3's after-checks (PRODUCTION_CHANGE_LOG.md, the 3-hour and the 26-hour look at the six scheduled jobs).
+// STAND-IN for the timer's own two tables (pg_cron: only the columns the looks read), with made-up jobs:
+// the six watched jobs ran 1 hour ago and succeeded, one of them also failed 2 hours ago, and one old
+// run 30 hours ago failed (outside both windows), plus one job the looks do not watch.
+{
+  const t = fs.readFileSync(path.join(OPS, 'PRODUCTION_CHANGE_LOG.md'), 'utf8');
+  const cron = [...t.matchAll(/```sql\n(-- READ-ONLY[^\n]*FIX 3[^\n]*\n[\s\S]*?)```/g)].map(m => m[1].trim().replace(/;\s*$/, ''));
+  const jobs = ['check_adverse_event_deadlines', 'check_break_glass_usage', 'check_stale_privacy_deletion_requests', 'detect_unusual_activity', 'escalate_overdue_tasks', 'generate_daily_report'];
+  psql(DB, ['-c', "create schema if not exists cron; create table cron.job (jobid bigint primary key, jobname text, command text);" +
+    " create table cron.job_run_details (jobid bigint, status text, start_time timestamptz, return_message text);" +
+    jobs.map((j, i) => " insert into cron.job values (" + (i + 1) + ", 'job-" + j + "', 'select public." + j + "()'); insert into cron.job_run_details values (" + (i + 1) + ", 'succeeded', now() - interval '1 hour', '1 row');").join('') +
+    " insert into cron.job values (9, 'job-other', 'select 1'); insert into cron.job_run_details values (9, 'failed', now() - interval '1 hour', 'SYNTHETIC other');" +
+    " insert into cron.job_run_details values (2, 'failed', now() - interval '2 hours', 'SYNTHETIC: permission denied'), (3, 'failed', now() - interval '30 hours', 'SYNTHETIC old');"]);
+  if (cron.length !== 2) { fail++; console.log('  FAIL PRODUCTION_CHANGE_LOG.md: expected the 3-hour and the 26-hour FIX 3 looks, found ' + cron.length); }
+  else cron.forEach((sql, i) => {
+    const ro = runReadOnly(sql);
+    let rows = [];
+    try { rows = psql(DB, [], sql + ';').trim().split('\n').filter(Boolean).map(l => l.split('|')); } catch (e) { /* reported by ro */ }
+    const failed = rows.filter(r => r[1] === 'failed').map(r => r[0] + ': ' + r[4]);
+    const ok6 = jobs.every(j => rows.some(r => r[0] === 'job-' + j && r[1] === 'succeeded' && r[4] === ''));
+    const good = ro === 'ok' && rows.length === 7 && ok6 && failed.length === 1 && failed[0] === 'job-check_break_glass_usage: SYNTHETIC: permission denied';
+    if (good) { pass++; console.log('  ok   PRODUCTION_CHANGE_LOG.md (FIX 3, ' + (i ? '26-hour' : '3-hour') + ' look): reads only; the six jobs each show succeeded, the one failure in the window is named, an older one and an unwatched job are left out'); }
+    else { fail++; console.log('  FAIL PRODUCTION_CHANGE_LOG.md (FIX 3 look ' + (i + 1) + '): ' + ro + '; rows ' + JSON.stringify(rows)); }
   });
 }
 // the check itself: a write in a look is refused, and a misspelt column is caught (planted)
