@@ -77,7 +77,7 @@ function runCase(name, setup, drafts, checks) {
   psql('postgres', ['-c', 'drop database if exists ' + DB + ' with (force)']);
   psql('postgres', ['-c', 'create database ' + DB + ' template he_real']);
   try {
-    if (setup) psql(DB, ['-c', setup]);
+    if (setup) psql(DB, /\.sql$/.test(setup) ? ['-f', setup] : ['-c', setup]);
     for (const n of drafts) psql(DB, ['-f', draft(n)]);
     for (const [what, sql, exp] of checks) {
       const got = psql(DB, [], sql).trim().split('\n').filter(Boolean).map(l => tf(l.replace(/\|/g, ' | '))).join(' / ');
@@ -120,7 +120,14 @@ function runCase(name, setup, drafts, checks) {
   const ex = [...sec.matchAll(/^Expected: `([^`]+)`/gm)].map(m => tf(m[1]));
   runCase('item 4 (drafts/36, then 38)', STORAGE, ['36', '38'], [['after draft 36', b[0], ex[0]], ['after draft 38', b[1], ex[1]]]);
 }
-// Not here: item 16 (drafts 62 and 64) needs production's own account-level type, which the local copy
-// lacks; production_shape_install_test.sh sets that up and people_levels_test.sh checks those steps.
+{
+  // item 16: drafts 62 then 64, on production's own account-level type and today's guard (the stand-in
+  // people_levels_test.sh uses); its Expected line lists the five answers one by one
+  const t = fs.readFileSync(path.join(R, fs.readdirSync(R).find(x => x.startsWith('ITEM_16_'))), 'utf8');
+  const sec = t.slice(t.search(/^## The run, when you approve it/m)); const [check] = sqlBlocks(sec);
+  const line = (sec.match(/^Expected: (`[^\n]+)$/m) || [])[1] || '';
+  const exp = [...line.matchAll(/`([^`]+)`/g)].map(m => m[1]).join(' | ');
+  runCase('item 16 (drafts/62, then 64)', path.join(__dirname, 'people_levels_stand_in.sql'), ['62', '64'], [['after both', check, exp]]);
+}
 console.log('guide after-checks: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);
