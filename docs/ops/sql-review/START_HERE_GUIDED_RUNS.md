@@ -3,6 +3,11 @@
 Status: CURRENT · written Nov 23, 2026 · for Stas. Claude never runs anything in production: you
 run each item yourself, after approving it, with Claude guiding you step by step in the chat.
 
+Each launch step's "After running" check is tested (Nov 28): on a throwaway copy, its draft is installed
+and the check, exactly as written in its guide, gives the guide's Expected answer (items 1, 2, 5, 6, 7, 8,
+20, 21, 23, 24, including draft 10's fingerprint; `local-test/guide_after_checks_test.js`). So is each later step's
+(items 4, 9, 11, 12, 13, 14, 15, 16; item 13's last number is 0 on a Saturday or Sunday, as its guide says). If your answer differs, stop and send a screenshot.
+
 ## The order I recommend
 
 | Step | Item | What it does, in one line | Risk | When |

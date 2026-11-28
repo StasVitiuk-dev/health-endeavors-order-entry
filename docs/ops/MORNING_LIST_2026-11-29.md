@@ -12,7 +12,8 @@ tonight (section 5). Launch target about **Dec 10** (12 days), and it depends ab
 
 - Feature Flags on the live dashboard (hard refresh): send a screenshot of the new row **Stock per order:
   Not installed yet** (it confirms #163 arrived as tested).
-- When #164 says "Ready": tick the bypass box, then **Merge pull request** → **Confirm merge**.
+- #164 is **Ready** (all checks green, Nov 28): tick the bypass box, then **Merge pull request** → **Confirm merge**.
+  Then #165 (the Nov 30 bundle) the same way, once it says "Ready".
 
 ## 2. Answers that decide the launch date (most important first)
 
@@ -51,8 +52,14 @@ ran without errors.
 ## 6. Still open from earlier (skip any you already answered)
 
 - The two-week plan: **go**, or what to change.
+- **New, small (Nov 28 afternoon):** should the Ready to launch line "The database steps are installed" also check the
+  stock steps R1–R5, the request keys and the nightly check? Today it checks the 5 record-saving steps only; those seven
+  are on your launch-day list (question 5) and you look at them by hand. The dashboard can already tell whether they are
+  installed (System status shows it), so it would read only. Recommendation: **yes**. One word.
 - The nightly check: should Home warn after one missed night? (X8-D4)
 - Customer email at launch: **none** (drafts to copy) or **real sending**? (R10)
+- The refund rule N4 (a question for your accountant, `N4_DECISION_ONE_PAGE.md`): needed before the report totals step
+  (draft 13) and before the first real refund.
 - The Washington mail details from your partner (a few days; fine).
 - Connect Claude as `stasvitiuk-reos` (claude.ai → Settings → Connectors → GitHub), so you can approve normally.
 - In Shopify, when convenient: Products → Import → "Download a sample CSV" and send it (to match the columns exactly).
@@ -61,8 +68,12 @@ ran without errors.
 
 - **#163 merged:** Stock per order (draft 76) and its Orders button, one way back only, products typed once
   for Shopify, the Shopify setup guide, the R9 design.
-- **#164 (in progress):** R9 path B prepared as drafts (draft 78 and a read-only order program, review item 24;
+- **#164 (Ready, all green):** R9 path B prepared as drafts (draft 78 and a read-only order program, review item 24;
   obeys the Shopify Order Sync switch, so Emergency stops it); the service key may only read the stock-per-order
   record; manual-order lines now carry their product's SKU (so phone and wholesale orders can take stock), and a line that will be saved without one says so before saving;
   the Stock per order card lists the recent orders that have not taken their stock (none forgotten; cancelled, refunded, voided and expired ones left out); four
   documents corrected (the payouts program was named as a way orders arrive; it never reads orders).
+- **Next bundle (pull request #165, merge it after #164):** the Ready to launch page now counts only the
+  5 database steps your launch plan needs (tax rates, invoices, money differences, deliveries and returns, stock per order).
+  Before, it counted all 13, so it could never say ready unless you installed the 8 the plan leaves for after launch
+  (supplier documents, costs, batches, email, my settings, reviews, people, drop-off). Tell me if you want any of those counted.

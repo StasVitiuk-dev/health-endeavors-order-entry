@@ -62,6 +62,8 @@ the index had listed drafts 10–29 as a separate decision). Done already: 0, 18
 5. Step 8 (tax rates, 46) then step 6 (invoices, 32)
 6. Step 7 (Shopify payouts and money differences, 42), then the daily Shopify program
 7. Integrity checks and report totals (drafts 23, 25, 29, 13) — the nightly "everything adds up" check
+   - Draft 13 (report totals) cannot run until the refund rule N4 is decided (its own precheck says so; see
+     [the nightly check guide](sql-review/ITEM_22_NIGHTLY_CHECK.md)). Noted Nov 28: the launch-day list asks only about 23, 25 and 29
 
 Not needed for launch: 9–17 (parcels, costs, batches, email, my settings, reviews, managers, people page).
 

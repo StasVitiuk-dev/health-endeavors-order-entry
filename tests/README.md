@@ -42,6 +42,30 @@ Since then the suite has grown to about 40 spec files (724 tests on the overnigh
 
 A test that seeds impossible data on purpose (only the XSS test) sets `backend.allowImpossibleData = true`. When the real rules change, update `db-constraints.js` first.
 
+## The pages and the database drafts agree (Nov 28)
+
+The browser tests run against a stand-in database, so they cannot see a page sending an argument a draft
+does not have. Two checks close that gap:
+- `tools/rpc-contract.js` (run by `specs/rpc-contract-ext28.spec.js`): every call to a database function
+  in `assets/` (also one sending no values) is compared with the function its SQL draft defines (the name, every argument name sent,
+  every required argument present). A planted mistake must be caught, so it can never pass by reading
+  nothing. Production's own functions (no draft) are listed, not judged.
+- `tools/draft-table-contract.js` (same spec): every column the dashboard reads from a table that only a draft
+  creates (so `schema-contract.js`, which checks production's tables as they are today, cannot see it) is one that
+  draft defines, also when the table or column list is kept in a constant.
+- The `*_store_adapter_test.js` files in `docs/ops/sql/local-test/` (in the database suite, so GitHub runs
+  them): each page's own storage code against its real draft on PostgreSQL, through a small supabase-js
+  stand-in: invoices, supplier documents, stock per order, deliveries and returns, tax rates, money
+  differences. The real-database browser tests (`helpers/pg-bridge.js`) skip on GitHub, which has no
+  database in the browser jobs.
+
+The guides agree with the database and the pages too:
+- `guide_after_checks_test.js` (database suite): each review guide's read-only after-check, run as written
+  after its draft, gives the guide's Expected answer (launch steps and the later ones).
+- `specs/guide-switch-names-ext28.spec.js`: every switch a guide tells the owner to turn on (in bold) is a
+  switch the dashboard or a draft really shows by that exact name.
+- `specs/launch-page-ext25.spec.js`: the steps the Ready to launch page counts are the launch plan's list.
+
 ## How to run (for Claude or a developer)
 
 You need Node.js 18 or newer.

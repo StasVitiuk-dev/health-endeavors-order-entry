@@ -1,7 +1,8 @@
 # Launch day: the go/no-go list and what to watch
 
 Status: **PROPOSED** · written 2026-11-27 for launch-plan days 13–14 (`LAUNCH_PLAN_2_WEEKS.md`).
-Related: the Launch page in the dashboard (Overview → Ready to launch), `TEST_ORDER_CHECKLIST.md`,
+Related: the Launch page in the dashboard (Overview → Ready to launch; it appears in the menu once the preview
+switch **Ready to launch** is on, on Feature Flags), `TEST_ORDER_CHECKLIST.md`,
 `LAUNCH_DAY_ROLLBACK_PRACTICE.md`, `RECOVERY_AND_BACKUP_READINESS.md`.
 
 **What Claude can and cannot see.** Claude has no access to your live database, store or email. On
@@ -20,6 +21,7 @@ with your reason, so the choice is on record.
 | 3 | Is there a recent backup that was restored once? | Backups & Printouts | The nightly backup is green within the last 7 days; one restore test done |
 | 4 | Did you practise going back once? | `LAUNCH_DAY_ROLLBACK_PRACTICE.md` | The practice log has your times |
 | 5 | Are the stock steps installed (R1–R5), stock per order (drafts/76, item 23) and the request keys? | Feature Flags → "Features that save real records" | Installed and switched on as planned; **Stock per order** on, and you know when you press it (paid or shipped) |
+| 5b | Is the nightly "everything adds up" check installed (drafts 23, 25, 29; [item 22](sql-review/ITEM_22_NIGHTLY_CHECK.md))? | Home (with **Nightly integrity check on Home** on) | It has run at least one night and shows no problem. Report totals (draft 13) wait on your refund decision (N4), so they are not asked here |
 | 6 | Is the sales tax rate confirmed? | Tax Records | A rate you confirmed yourself |
 | 7 | Are the store's own pages live (privacy, terms, returns, shipping)? | The store | All four open |
 | 8 | Have you chosen which agents run on day one? | AI Agent Activity | Few, and you know which |

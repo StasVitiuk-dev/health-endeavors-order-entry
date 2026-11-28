@@ -5488,7 +5488,7 @@
       const settle = (p) => Promise.resolve(p).then(v => v, () => null);
       const RS = rsMod(), since = new Date(Date.now() - 30 * 86400000).toISOString();
       const [steps, products, stock, flag, recent, questions] = await Promise.all([
-        RS ? settle(Promise.all(RS.RECORD_SWITCHES.map(async sw => ({ key: sw.key, name: sw.name, needsStep: !/^No database step/.test(sw.draft), state: await RS.probe(supabase, sw) })))) : Promise.resolve(null),
+        RS ? settle(Promise.all(RS.RECORD_SWITCHES.map(async sw => ({ key: sw.key, name: sw.name, needsStep: !/^No database step/.test(sw.draft), forLaunch: sw.launch === true, state: await RS.probe(supabase, sw) })))) : Promise.resolve(null),
         settle(fetchAllRows('products', 'id, sku, name, is_active, status, retail_price', q => q)),
         settle(fetchAllRows('inventory', 'id, product_id, available, low_stock_threshold', q => q)),
         settle(supabase.from('feature_flags').select('flag_key, enabled').eq('flag_key', 'shopify_order_sync')),
@@ -7365,7 +7365,7 @@
     // them back, once. The rules are in the database (all or nothing, by SKU, owner or active
     // administrator); assets/inventory/he-order-stock.js asks and words the answers. Each
     // change asks for a second press.
-    const osState = { order: null, view: null, message: '', confirm: '', busy: '', waiting: null, waitingMore: false, choices: [] };   // busy: '' or 'take' / 'back' while it is being sent; waiting: recent orders not yet taken (null = not read)
+    const osState = { order: null, view: null, message: '', confirm: '', busy: '', waiting: null, waitingMore: false, choices: [], typed: '' };   // busy: '' or 'take' / 'back' while it is being sent; waiting: recent orders not yet taken (null = not read)
     const osMod = () => (window.HE && window.HE.inventory && window.HE.inventory['he-order-stock']) || null;
     let osStoreObj = null;   // one store, so its "already being sent" guard holds across presses
     function osStore() { const M = osMod(); if (!M || !orderStockOn()) return null; return osStoreObj || (osStoreObj = M.createStore({ client: supabase, enabled: true })); }
@@ -7404,7 +7404,7 @@
         !may ? h('p', { class: 'hint u-m-0' }, 'Only the owner or an administrator can change stock.') : h('div', null,
           h('p', { class: 'hint u-m-0' }, 'Find an order to take its bottles off the stock count, once. If it is cancelled, give them back, once. Nothing changes until you press twice; if a SKU is unknown or the stock is too low, nothing changes and you are told which line.'),
           h('form', { class: 'obForm u-mt-8', 'data-osform': 'find' },
-            h('label', null, 'Order number', h('input', { type: 'text', id: 'osOrder', maxlength: '60', autocomplete: 'off', value: o ? o.order_number : '' })),
+            h('label', null, 'Order number', h('input', { type: 'text', id: 'osOrder', maxlength: '60', autocomplete: 'off', value: o ? o.order_number : osState.typed })),
             h('button', { type: 'submit', class: 'small secondary' }, 'Find the order')),
           Array.isArray(osState.waiting) ? (osState.waiting.length
             ? h('div', { class: 'u-mt-8', 'data-oswaiting': String(osState.waiting.length) },
@@ -7430,7 +7430,8 @@
     async function osOpen(r) {
       if (r.busy) return;
       osState.confirm = ''; osState.choices = [];
-      if (!r.ok) { osState.order = null; osState.view = null; osState.choices = Array.isArray(r.choices) ? r.choices : []; osSay(r.message); return; }
+      if (!r.ok) { const box = document.getElementById('osOrder'); osState.typed = box ? box.value : '';   // what was typed stays in the box
+        osState.order = null; osState.view = null; osState.choices = Array.isArray(r.choices) ? r.choices : []; osSay(r.message); return; }
       osState.order = r.order; osState.view = null; osState.message = '';
       const box = document.getElementById('osOrder'); if (box) box.value = r.order.order_number || '';
       await osReload();

@@ -11,7 +11,7 @@ not a failure of the test:
 
 | Promise | Today | What makes it true |
 |---|---|---|
-| The order arrives in the dashboard | **UNKNOWN here**: today's order import runs in the private backups repository, which Claude does not open | Query C section 4 shows whether it has ever run; R9 (Shopify order sync) |
+| The order arrives in the dashboard | **UNKNOWN here**: today's order import runs in the private backups repository, which Claude does not open | Query C section 4 shows whether it has ever run; R9 (Shopify order sync): path A (today's import) or path B (draft 78 and the read-only order program, prepared Nov 28 as drafts; [item 24](sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md)), your choice |
 | The packing slip and the label print | Slip built (`he_order_slips`, off; printer test pages); the label comes from Shopify | The printers on hand, the switch on |
 | Stock goes down by exactly the amount sold | **Built Nov 28, not installed:** drafts/76 (an order takes its stock exactly once, all or nothing) and Orders → **Stock per order** (switch off) to press it per order | drafts/76 installed, the switch on, then press **Take these bottles off stock** on the test order (automatic for Shopify later: R9, with R1–R5 installed) |
 | The money is right (total, Shopify's fee, the payout) | Built as drafts: drafts/42 and the daily payout program (17 of 17 on made-up Shopify replies) | Drafts 42 installed, the payout program deployed |
