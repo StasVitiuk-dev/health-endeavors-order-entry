@@ -50,6 +50,9 @@ does not have. Two checks close that gap:
   in `assets/` (also one sending no values) is compared with the function its SQL draft defines (the name, every argument name sent,
   every required argument present). A planted mistake must be caught, so it can never pass by reading
   nothing. Production's own functions (no draft) are listed, not judged.
+- `tools/draft-table-contract.js` (same spec): every column the dashboard reads from a table that only a draft
+  creates (so `schema-contract.js`, which checks production's tables as they are today, cannot see it) is one that
+  draft defines, also when the table or column list is kept in a constant.
 - The `*_store_adapter_test.js` files in `docs/ops/sql/local-test/` (in the database suite, so GitHub runs
   them): each page's own storage code against its real draft on PostgreSQL, through a small supabase-js
   stand-in: invoices, supplier documents, stock per order, deliveries and returns, tax rates, money
