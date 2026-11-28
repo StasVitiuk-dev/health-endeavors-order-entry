@@ -42,6 +42,12 @@ Since then the suite has grown to about 40 spec files (724 tests on the overnigh
 
 A test that seeds impossible data on purpose (only the XSS test) sets `backend.allowImpossibleData = true`. When the real rules change, update `db-constraints.js` first.
 
+## A lesson from Nov 28: a print sheet the browser has not fetched yet
+
+The 4 x 6 label sheet is linked with `media="not all"` until a label prints, and browsers fetch such sheets late
+and at low priority. A test that makes a PDF straight after the click can get Letter. Wait until
+`#labelPrintCss` has its rules (see `printers-ext22` and `order-slips-ext22`) before making the PDF.
+
 ## The pages and the database drafts agree (Nov 28)
 
 The browser tests run against a stand-in database, so they cannot see a page sending an argument a draft
