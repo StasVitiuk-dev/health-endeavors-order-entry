@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // LOCAL TEST ONLY (2026-11-28). Never point this at Supabase.
 // The owner's small read-only looks, taken word for word from the pages that give them, run on a throwaway
-// copy of the real-shape database: the "before" looks of review items 16, 17 and 23, the looks on three
+// copy of the real-shape database: the "before" looks of review items 16, 17 and 23, item 12's open question, the looks on three
 // decision pages (one stock count, administrator near owner, owner protection), the two R9 looks
 // (does today's import save what stock per order needs; does it change stock by itself), the
 // feature_flags look of the launch plan, FIX 3's two looks at the scheduled jobs (with made-up runs) and
@@ -27,6 +27,7 @@ const LOOKS = [
   ['sql-review/ITEM_16_DRAFTS_62_64_PEOPLE_LEVELS.md', /^## Before/, 1],
   ['sql-review/ITEM_17_PEOPLE_ACCOUNTS_HELPER.md', /^## Before/, 1],
   ['sql-review/ITEM_23_STOCK_PER_ORDER.md', /^## Before running/, 1],
+  ['sql-review/ITEM_12_DRAFT_54_ORDER_BATCHES.md', /^## Open question/, 1],
   ['R9_SHOPIFY_ORDERS_DESIGN.md', /^## Questions for the owner/, 2],
   ['LAUNCH_PLAN_2_WEEKS.md', /^## Launch-critical database steps/, 1],
   // decision pages whose only SQL is a read-only look (whole page)
