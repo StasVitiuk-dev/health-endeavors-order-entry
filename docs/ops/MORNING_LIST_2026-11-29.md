@@ -58,6 +58,8 @@ ran without errors.
   installed (System status shows it), so it would read only. Recommendation: **yes**. One word.
 - The nightly check: should Home warn after one missed night? (X8-D4)
 - Customer email at launch: **none** (drafts to copy) or **real sending**? (R10)
+- The refund rule N4 (a question for your accountant, `N4_DECISION_ONE_PAGE.md`): needed before the report totals step
+  (draft 13) and before the first real refund.
 - The Washington mail details from your partner (a few days; fine).
 - Connect Claude as `stasvitiuk-reos` (claude.ai → Settings → Connectors → GitHub), so you can approve normally.
 - In Shopify, when convenient: Products → Import → "Download a sample CSV" and send it (to match the columns exactly).
