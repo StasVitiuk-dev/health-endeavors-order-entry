@@ -5,7 +5,7 @@
 // argument name the page sends, and the page must send every argument that has no default. A draft
 // that renames an argument, or a page that misspells one, fails here before anything is installed.
 // Calls to functions no draft defines (production's own, such as employee_activity) are listed, not
-// judged. Reads files only. Usage: node tests/tools/rpc-contract.js [--json]
+// judged. Since Nov 28 it also reads the program drafts in docs/ops/edge-drafts/. Reads files only. Usage: node tests/tools/rpc-contract.js [--json]
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -94,6 +94,10 @@ function readRepo(root) {
       if (e.isDirectory()) walk(p); else if (/\.js$/.test(e.name)) js[path.relative(root, p)] = fs.readFileSync(p, 'utf8');
     }
   })(path.join(root, 'assets'));
+  // the programs the owner deploys beside the dashboard (Nov 28): they call draft functions too
+  const E = path.join(root, 'docs', 'ops', 'edge-drafts');
+  if (fs.existsSync(E)) for (const d of fs.readdirSync(E)) for (const f of fs.readdirSync(path.join(E, d)).filter(f => /\.(mjs|js|ts)$/.test(f)))
+    js[path.join('docs', 'ops', 'edge-drafts', d, f)] = fs.readFileSync(path.join(E, d, f), 'utf8');
   return { sql, js };
 }
 
@@ -103,7 +107,7 @@ function run(root) {
   return Object.assign({ calls: found.length }, check(definitions(sql), found));
 }
 
-module.exports = { definitions, calls, check, run };
+module.exports = { definitions, calls, check, run, readRepo };
 
 if (require.main === module) {
   const r = run(ROOT);
