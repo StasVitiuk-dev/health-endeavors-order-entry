@@ -102,6 +102,10 @@ has "the owner cannot change a move" "$(as "$O" "update order_stock_moves set qu
 has "the owner cannot delete a move" "$(as "$O" "delete from order_stock_moves")" "permission denied"
 has "an employee cannot write a move by hand" "$(as "$E" "insert into order_stock_moves (order_id, order_item_id, product_id, quantity, kind, moved_by) values ('$O5', gen_random_uuid(), '$P1', 1, 'take', '$E')")" "row-level security"
 has "the owner cannot write a move in someone else's name" "$(as "$O" "insert into order_stock_moves (order_id, order_item_id, product_id, quantity, kind, moved_by) values ('$O5', gen_random_uuid(), '$P1', 1, 'take', '$A')")" "row-level security"
+# The functions run with the caller's own rights, so the owner and active administrators may also add a move
+# record in their own name directly (written down in review item 23): it changes no stock, and it is undone here.
+BEFORE_DIRECT=$(avail)
+ok  "  a move the owner writes by hand in their own name is accepted and changes no stock (undone at once here)" "$(psql "${CONN[@]}" -d "$DB" -qtAX -c "begin; set local role authenticated; set local request.jwt.claim.sub = '$O'; insert into order_stock_moves (order_id, order_item_id, product_id, quantity, kind, moved_by) values ('$O5', gen_random_uuid(), '$P1', 1, 'take', '$O'); reset role; select string_agg(coalesce(i.available::text,'-'), ',' order by p.sku) from products p left join inventory i on i.product_id = p.id where p.id in ('$P1','$P2','$P3'); rollback;" 2>&1 | grep -v '^\(BEGIN\|ROLLBACK\|SET\|RESET\|INSERT.*\)$' | tail -1)" "$BEFORE_DIRECT"
 SVC=service_role
 ok  "the database's own service key may read the moves, nothing more" "$(q "select has_table_privilege('$SVC','public.order_stock_moves','SELECT')::text || has_table_privilege('$SVC','public.order_stock_moves','INSERT')::text || has_table_privilege('$SVC','public.order_stock_moves','UPDATE')::text || has_table_privilege('$SVC','public.order_stock_moves','DELETE')::text")" "truefalsefalsefalse"
 
