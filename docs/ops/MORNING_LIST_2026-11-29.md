@@ -77,3 +77,6 @@ ran without errors.
   5 database steps your launch plan needs (tax rates, invoices, money differences, deliveries and returns, stock per order).
   Before, it counted all 13, so it could never say ready unless you installed the 8 the plan leaves for after launch
   (supplier documents, costs, batches, email, my settings, reviews, people, drop-off). Tell me if you want any of those counted.
+- **The bundle after that (`claude/daily-2026-12-01`, no pull request yet):** every small read-only look your pages
+  ask you to run (before a step, the R9 looks, tonight's FIX 3 job check, the backup report) is now run word for
+  word by a test, read only, so a typo cannot cost you an evening; item 22's after-check is tested too.

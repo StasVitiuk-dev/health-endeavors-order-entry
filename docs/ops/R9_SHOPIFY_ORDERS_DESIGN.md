@@ -75,7 +75,8 @@ How the automatic step would work, so the answer turns into about an hour of wor
 
 1. Is the order import in the backups repository switched on? When did it last run? (morning list 2.2)
    **One read-only look answers most of path A** (added Nov 28, morning; counts only, no customer details,
-   the last 60 days; checked on a throwaway copy with made-up orders):
+   the last 60 days; checked on a throwaway copy with made-up orders; since Nov 28 a standing test,
+   `local-test/owner_looks_test.js`, runs both looks on this page word for word, read only):
 
 ```sql
 select o.channel::text as channel, count(distinct o.id) as orders,

@@ -76,6 +76,9 @@ test('the printouts come out on the right paper: 4 x 6 label, Letter invoice and
   test.skip(ti.project.name !== 'desktop' || browserName !== 'chromium', 'PDF needs Chromium; run once');
   await openPreview(page);
   const pdf = () => page.pdf({ preferCSSPageSize: true, printBackground: false });
+  // The label sheet is linked with media="not all", so the browser fetches it late and at low priority;
+  // a PDF made before it arrived came out Letter (seen once on GitHub, Nov 28). Wait until it is loaded.
+  await page.waitForFunction(() => { const l = document.getElementById('labelPrintCss'); try { return !!(l && l.sheet && l.sheet.cssRules.length); } catch (e) { return false; } });
   await page.locator('#invoicePreviewHost [data-print="slip4x6"]').click();
   expect(pdfPages(await pdf())).toEqual(['288x432']);
   await page.locator('#invoicePreviewHost [data-print="slip"]').click();

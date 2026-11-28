@@ -129,5 +129,19 @@ function runCase(name, setup, drafts, checks) {
   const exp = [...line.matchAll(/`([^`]+)`/g)].map(m => m[1]).join(' | ');
   runCase('item 16 (drafts/62, then 64)', path.join(__dirname, 'people_levels_stand_in.sql'), ['62', '64'], [['after both', check, exp]]);
 }
+{
+  // item 22: the nightly check is read "the day after". Here the night is one hand-run of the check (as the
+  // guide says to do without the timer), then the guide's first two looks; the third reads the timer's own
+  // table, which the local copy does not have (the guide says it errors without pg_cron).
+  const t = fs.readFileSync(path.join(R, fs.readdirSync(R).find(x => x.startsWith('ITEM_22_'))), 'utf8');
+  const sec = t.slice(t.search(/^## After running/m)); const [all] = sqlBlocks(sec);
+  const [runs, sw] = all.split(';').map(x => x.trim()).filter(Boolean);
+  const n = (sec.match(/at least one row `ok` with (\d+) checks/) || [])[1];
+  const swExp = (sec.match(/the switch `(\w+)`/) || [])[1];
+  runCase('item 22 (drafts/23, 25, 29, then one night)', FLAGS, ['23', '25', '29'], [
+    ['one night run by hand', 'select public.run_integrity_check() > 0', 'true'],
+    ['the newest run is ok with ' + n + ' checks', 'select status, checks from (' + runs + ') r limit 1', 'ok | ' + n],
+    ['the Home switch', sw, 'integrity_results_home | ' + swExp]]);
+}
 console.log('guide after-checks: ' + pass + ' passed, ' + fail + ' failed');
 process.exit(fail ? 1 : 0);

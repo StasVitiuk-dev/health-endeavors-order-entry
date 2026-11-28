@@ -11,6 +11,9 @@ const { test, expect, login, gotoPage } = require('../helpers/dashboard');
 const { seedBusiness } = require('../fixtures/business-data');
 
 const pdfPages = (buf) => [...buf.toString('latin1').matchAll(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)\s*\]/g)].map(m => Math.round(+m[1]) + 'x' + Math.round(+m[2]));
+// The 4 x 6 label sheet is linked with media="not all", so the browser fetches it late and at low priority; a
+// PDF made before it arrived comes out Letter (seen once on GitHub, Nov 28). Wait until it is loaded.
+const labelSheetLoaded = (page) => page.waitForFunction(() => { const l = document.getElementById('labelPrintCss'); try { return !!(l && l.sheet && l.sheet.cssRules.length); } catch (e) { return false; } });
 async function open(page, backend, on) {
   seedBusiness(backend);
   await page.addInitScript((x) => { try { if (x) localStorage.setItem('he_order_slips', 'on'); } catch (e) {} window.print = () => { window.__printed = (window.__printed || 0) + 1; }; }, on);
@@ -45,6 +48,7 @@ test('a 4 x 6 slip carries the order lines, a blank lot, no prices, and prints o
   await expect(host.locator('tbody tr').first().locator('td.labelQty')).toHaveText('2');
   await expect(host.locator('tbody tr').first().locator('td').nth(2)).toHaveText('________');
   await expect(host).not.toContainText('$');
+  await labelSheetLoaded(page);
   expect(pdfPages(await page.pdf({ preferCSSPageSize: true }))).toEqual(['288x432']);
   // the Letter slip of the same order goes on Letter
   await row.locator('[data-slip="letter"]').click();
@@ -65,6 +69,7 @@ test('a long order continues on a second label with the heading repeated', async
   await expect(host.locator('.printPage')).toHaveCount(2);
   await expect(host.locator('.printPage').nth(1)).toContainText('Page 2 of 2');
   await expect(host.locator('.printPage').nth(1).locator('thead th')).toHaveText(['Item', 'Qty', 'Lot']);
+  await labelSheetLoaded(page);
   expect(pdfPages(await page.pdf({ preferCSSPageSize: true }))).toEqual(['288x432', '288x432']);
 });
 
@@ -75,6 +80,7 @@ test('the printer test pages print one page each on the right paper, black only'
   for (const [size, want] of [['4x6', '288x432'], ['letter', '612x792']]) {
     await page.locator('#orderSlipsHost [data-printtest="' + size + '"]').click();
     await expect(page.locator('#invoicePrintHost .printTest')).toHaveAttribute('data-printsize', size);
+    await labelSheetLoaded(page);
     expect(pdfPages(await page.pdf({ preferCSSPageSize: true })), size).toEqual([want]);
     await page.emulateMedia({ media: 'print', colorScheme: 'dark' });
     const notBlack = await page.locator('#invoicePrintHost').evaluate(root => [root, ...root.querySelectorAll('*')]
