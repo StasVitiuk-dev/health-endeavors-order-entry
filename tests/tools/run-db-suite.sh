@@ -106,6 +106,7 @@ step "the New Employee helper program: create, password, block (drafts/64 + edge
 step "report day cutoff (Query I)" bash "$LT/report_day_cutoff_test.sh" $C
 step "restore with the November drafts" bash "$LT/restore_with_drafts_test.sh" $C
 step "review guides: every step's after-check gives the answer its guide promises (launch steps and later ones)" node "$LT/guide_after_checks_test.js" $C
+step "the owner's read-only looks (items 16, 17, 23, R9, feature_flags), word for word from their pages: run, read only" node "$LT/owner_looks_test.js" $C
 step "stress (5 runs)" bash "$LT/stress_test.sh" 5 $C -d he_real
 step "S29 lock cycle, forced order (INT-4; must not deadlock)" bash "$LT/s29_lock_cycle_repro.sh" $C -d he_real
 step "inventory property model (30 seeds x 60 operations vs reference model)" node "$ROOT/tests/db/inventory-model.js" $C --seeds 1-30 --ops 60 --quiet

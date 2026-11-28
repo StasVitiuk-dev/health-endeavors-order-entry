@@ -62,6 +62,9 @@ does not have. Two checks close that gap:
 The guides agree with the database and the pages too:
 - `guide_after_checks_test.js` (database suite): each review guide's read-only after-check, run as written
   after its draft, gives the guide's Expected answer (launch steps and the later ones).
+- `owner_looks_test.js` (database suite): the small read-only looks the owner runs before a step (items 16, 17
+  and 23, the two R9 looks, the launch plan's `feature_flags` look), word for word from their pages, run
+  without an error inside a read-only transaction on the real-shape copy.
 - `specs/guide-switch-names-ext28.spec.js`: every switch a guide tells the owner to turn on (in bold) is a
   switch the dashboard or a draft really shows by that exact name.
 - `specs/launch-page-ext25.spec.js`: the steps the Ready to launch page counts are the launch plan's list.
