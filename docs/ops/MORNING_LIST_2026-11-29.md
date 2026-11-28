@@ -52,6 +52,10 @@ ran without errors.
 ## 6. Still open from earlier (skip any you already answered)
 
 - The two-week plan: **go**, or what to change.
+- **The always-red "Screenshots" check (#144, about 10 minutes, after merging #164–#166):** GitHub → **Actions** →
+  **Dashboard CI** → **Run workflow** → branch `main` → tick **update_screenshots** → **Run workflow**. When it finishes,
+  open the run → **Artifacts** → download `screenshots-…` and send me the file (made-up data only). I check every
+  picture and put them in a pull request; then the check turns green and catches real look changes again.
 - **New, small (Nov 28 afternoon):** should the Ready to launch line "The database steps are installed" also check the
   stock steps R1–R5, the request keys and the nightly check? Today it checks the 5 record-saving steps only; those seven
   are on your launch-day list (question 5) and you look at them by hand. The dashboard can already tell whether they are
