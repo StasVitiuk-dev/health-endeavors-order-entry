@@ -12,7 +12,8 @@ tonight (section 5). Launch target about **Dec 10** (12 days), and it depends ab
 
 - Feature Flags on the live dashboard (hard refresh): send a screenshot of the new row **Stock per order:
   Not installed yet** (it confirms #163 arrived as tested).
-- When #164 says "Ready": tick the bypass box, then **Merge pull request** → **Confirm merge**.
+- #164 is **Ready** (all checks green, Nov 28): tick the bypass box, then **Merge pull request** → **Confirm merge**.
+  The next bundle (Nov 30) waits on it: merge #164 first.
 
 ## 2. Answers that decide the launch date (most important first)
 
@@ -65,7 +66,7 @@ ran without errors.
 
 - **#163 merged:** Stock per order (draft 76) and its Orders button, one way back only, products typed once
   for Shopify, the Shopify setup guide, the R9 design.
-- **#164 (in progress):** R9 path B prepared as drafts (draft 78 and a read-only order program, review item 24;
+- **#164 (Ready, all green):** R9 path B prepared as drafts (draft 78 and a read-only order program, review item 24;
   obeys the Shopify Order Sync switch, so Emergency stops it); the service key may only read the stock-per-order
   record; manual-order lines now carry their product's SKU (so phone and wholesale orders can take stock), and a line that will be saved without one says so before saving;
   the Stock per order card lists the recent orders that have not taken their stock (none forgotten; cancelled, refunded, voided and expired ones left out); four
