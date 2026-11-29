@@ -73,6 +73,23 @@ test('a long order continues on a second label with the heading repeated', async
   expect(pdfPages(await page.pdf({ preferCSSPageSize: true }))).toEqual(['288x432', '288x432']);
 });
 
+test('a 4 x 6 slip stays 4 x 6 even when the browser says "after print" before laying out the pages (Nov 29)', async ({ page, backend, browserName }, ti) => {
+  test.skip(ti.project.name !== 'desktop' || browserName !== 'chromium', 'PDF needs Chromium; run once');
+  // GitHub, Nov 29: a 4 x 6 slip came out Letter once. The test browser's PDF sends "before print" and "after
+  // print" itself, and the page used to switch the label sheet off "after print"; when that arrived before the
+  // pages were laid out, the slip went on Letter. Here "after print" arrives first, every time (the PDF then
+  // sends its own "before print", as the slip's own print would).
+  await open(page, backend, true);
+  await page.locator('#ordersTableWrap tr[data-id="o1"] [data-slip="4x6"]').click();
+  expect(await printed(page)).toBe(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await labelSheetLoaded(page);
+  expect(pdfPages(await page.pdf({ preferCSSPageSize: true }))).toEqual(['288x432']);
+  // and a print the dashboard did not start (Cmd+P) afterwards goes on Letter
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#labelPrintCss')).toHaveAttribute('media', 'not all');
+});
+
 test('the printer test pages print one page each on the right paper, black only', async ({ page, backend, browserName }, ti) => {
   test.skip(ti.project.name !== 'desktop' || browserName !== 'chromium', 'PDF needs Chromium; run once');
   await page.emulateMedia({ colorScheme: 'dark' });

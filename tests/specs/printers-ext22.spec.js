@@ -60,8 +60,11 @@ test('the label sheet is on only while a label slip prints', async ({ page }, ti
   await expect(host.locator('.labelOrder')).toHaveText('Order SYN-preview');
   await expect(host.locator('thead th')).toHaveText(['Item', 'Qty', 'Lot']);
   await expect(host).toContainText('not an invoice, not a carrier label');
-  // the print window closes -> back to Letter
-  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  // Nov 29: the label's own print starts: the sheet stays on, even when "after print" arrives early
+  await page.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); window.dispatchEvent(new Event('afterprint')); });
+  await expect(sheet).toHaveAttribute('media', 'print');
+  // a later print the dashboard did not start (the browser's own Print, Cmd+P) -> back to Letter
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   await expect(sheet).toHaveAttribute('media', 'not all');
   // an invoice right after a label stays Letter even if the print window never reported closing
   await page.locator('#invoicePreviewHost [data-print="slip4x6"]').click();

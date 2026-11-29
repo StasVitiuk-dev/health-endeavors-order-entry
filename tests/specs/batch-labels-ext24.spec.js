@@ -136,7 +136,10 @@ test.describe('on the Inventory page', () => {
     await expect(doc.locator('.printPage')).toHaveCount(5);
     await expect(doc.locator('.blSticker[data-blsticker="B-LOT-A"]')).toHaveCount(5);
     expect(await page.evaluate(() => [document.getElementById('stickerPrintCss').media, document.getElementById('labelPrintCss').media])).toEqual(['print', 'not all']);
-    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    // Nov 29: the stickers' own print keeps the roll sheet; a later print the dashboard did not start goes back to Letter
+    await page.evaluate(() => { window.dispatchEvent(new Event('beforeprint')); window.dispatchEvent(new Event('afterprint')); });
+    expect(await page.evaluate(() => [document.getElementById('stickerPrintCss').media, document.getElementById('labelPrintCss').media])).toEqual(['print', 'not all']);
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
     expect(await page.evaluate(() => [document.getElementById('stickerPrintCss').media, document.getElementById('labelPrintCss').media])).toEqual(['not all', 'not all']);
     expect(backend.tableWrites()).toEqual([]);
   });

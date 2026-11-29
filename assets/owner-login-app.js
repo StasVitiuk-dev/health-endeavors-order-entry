@@ -7312,16 +7312,27 @@
     }
     // Nov 23: the 4 x 6 label sheet (assets/print/he-print-label.css) is on only
     // while a label slip prints; everything else keeps US Letter.
+    // Nov 29: every print button of the dashboard chooses the paper itself (these two functions), just
+    // before it prints. A print that did not come from one of them (the browser's own Print, Cmd+P) is
+    // put back on US Letter when it starts ("beforeprint"). Before Nov 29 the sheets were switched off
+    // "after print"; some browsers send that event before the pages are laid out (the test browser's PDF
+    // does, and a 4 x 6 slip then came out Letter on GitHub once), so a label could print on Letter.
+    let printPaperChosen = false;
     function setLabelSheet(on) {
       const l = document.getElementById('labelPrintCss'); if (!l) return;
       l.media = on ? 'print' : 'not all';
+      printPaperChosen = true;
     }
     // Nov 24: the small sticker roll (assets/print/he-print-sticker.css), the same way
     function setStickerSheet(on) {
       const l = document.getElementById('stickerPrintCss'); if (!l) return;
       l.media = on ? 'print' : 'not all';
+      printPaperChosen = true;
     }
-    window.addEventListener('afterprint', function () { setLabelSheet(false); setStickerSheet(false); });
+    window.addEventListener('beforeprint', function () {
+      if (!printPaperChosen) { setLabelSheet(false); setStickerSheet(false); }
+      printPaperChosen = false;
+    });
     document.addEventListener('click', function (e) {
       const t = e.target.closest('[data-print]'); if (!t) return;
       const what = t.getAttribute('data-print');
