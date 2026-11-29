@@ -109,6 +109,19 @@ function serviceDb() {
   const r3 = await C.runSync({ fetchJson: fakeShopify({ txs: bad }).fn, db: serviceDb(), sleep: async () => {} });
   ok('an unreadable transaction is reported and left out; the rest is stored', [r3.transactions, r3.problems], [5, ['transaction b9 has no readable amount']]);
 
+  console.log(' 5. more records than one run reads (Nov 29)');
+  {
+    // 4,100 transactions in the period (the cap is 40 pages of 100): the payout check must not run, or each payout
+    // whose transactions were not read would be recorded as a money difference that is not real
+    const many = Array.from({ length: 4100 }, (_, i) => tx('m' + i, 'gid://shopify/ShopifyPaymentsPayout/9001', 'CHARGE', '1.0', '0.0', '1.0', 2000 + i));
+    const rpcs = [];
+    const countDb = { upsert: async () => {}, rpc: async (n) => { rpcs.push(n); return 0; } };
+    const rm = await C.runSync({ fetchJson: fakeShopify({ txs: many, pageSize: 100 }).fn, db: countDb, sleep: async () => {} });
+    ok('  the payout check is not run, and the run says why (first line)', [rpcs, rm.checked, rm.newDifferences, /^more than 4000 records since .*payout check was not run this time/.test(rm.problems[0])], [[], false, 0, true]);
+    const rf = await C.runSync({ fetchJson: fakeShopify({ pageSize: 100 }).fn, db: countDb, sleep: async () => {} });
+    ok('  with every record read, the check runs as before', [rpcs, rf.checked], [['check_shopify_payouts'], true]);
+  }
+
   psql('postgres', 'drop database if exists ' + DB + ' with (force)');
   console.log('passed ' + pass + ', failed ' + fail);
   process.exit(fail ? 1 : 0);

@@ -36,7 +36,8 @@ from Chase (about once a month) and choose on the Accounting page.
   (Supabase's service role) writes them; nobody signed in can, the owner included.
 - `money_match_issues`: the list of differences. Open until checked with a note; never deleted.
 - `check_shopify_payouts()`: each payout must equal the net of its own transactions (the payout's
-  own transfer line and test orders left out). Running it again adds nothing.
+  own transfer line and test orders left out). Running it again adds nothing. The daily program runs it only
+  when it has read every record of the period (Nov 29).
 - `record_money_issue(...)`, `mark_money_issue_checked(id, note)`: owner or administrator.
 - Who sees what: you and administrators read all three; staff and visitors read nothing.
 
@@ -74,7 +75,7 @@ Expected: `true | true | 0 | false`. Anything else: stop and send me a screensho
 | Test | Result |
 |---|---|
 | `local-test/shopify_payouts_test.sh`: install twice; the copy written only by the sync; the daily check finds the payout that does not add up, once; who sees what; saving from a file, twice = once; marking checked needs owner/admin and a note, once; nothing edited or deleted; rollback | **35 of 35** |
-| `local-test/shopify_sync_core_test.mjs`: the daily program against made-up Shopify replies: read-only queries, two pages each, a rate-limit pause, Shopify's own date filters, running twice changes nothing, an updated payout is updated, a wrong key / Shopify error / repeated rate limit writes nothing, an unreadable amount is reported and left out | **17 of 17** |
+| `local-test/shopify_sync_core_test.mjs`: the daily program against made-up Shopify replies: read-only queries, two pages each, a rate-limit pause, Shopify's own date filters, running twice changes nothing, an updated payout is updated, a wrong key / Shopify error / repeated rate limit writes nothing, an unreadable amount is reported and left out. Nov 29: with more records in the period than one run reads (4,000), the payout check is not run that time and the run says why, so a payout whose transactions were not read is never recorded as a difference that is not real | **19 of 19** |
 | `local-test/money_issues_store_adapter_test.js` (Nov 28): the dashboard's own money-differences code against this draft (save from a file, the open list, mark checked): amounts stored in dollars exactly, the same file twice = once, staff refused and shown none even when the page's check is bypassed, a note required, nothing deleted | **12 of 12** |
 | SQL drafts static checks (no security definer, fixed search path, pinned row rules, nothing granted to visitors, no write grant on the Shopify copy) | 115 of 115 |
 | Money matching engine (Chase and Wells Fargo layouts, amounts and dates read exactly, payouts, deposits, refunds, card purchases) | 10 of 10 |

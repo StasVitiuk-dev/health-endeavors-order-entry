@@ -23,7 +23,7 @@ export const PAGE_SIZE = 50;
 export const MAX_LINES = 100;         // lines asked per order; an order with more is reported, not half-saved
 
 export const ORDERS_QUERY = `query Orders($first: Int!, $after: String, $query: String) {
-  orders(first: $first, after: $after, query: $query, sortKey: UPDATED_AT) {
+  orders(first: $first, after: $after, query: $query, sortKey: UPDATED_AT, reverse: true) {
     nodes {
       id name createdAt cancelledAt test displayFinancialStatus currencyCode
       subtotalPriceSet { shopMoney { amount } }
@@ -143,9 +143,15 @@ export async function runSync(opts) {
     if (!(conn.pageInfo && conn.pageInfo.hasNextPage && conn.pageInfo.endCursor)) { complete = true; break; }
     after = conn.pageInfo.endCursor;
   }
-  if (!complete) problems.push('more than ' + (MAX_PAGES * PAGE_SIZE) + ' orders changed since ' + since + '; the rest comes on the next run');
+  // Newest first (Nov 29): the runs before this one already read the older changes, so a busy stretch of more
+  // than MAX_PAGES x PAGE_SIZE changes in the window never keeps the newest orders out (oldest first, every run
+  // would read the same oldest ones again). The run's own summary lines come before the per-order lines, so
+  // the 20-line cap never drops them.
+  const summary = [];
+  if (!complete) summary.push('more than ' + (MAX_PAGES * PAGE_SIZE) + ' orders changed since ' + since + '; the newest ' + (MAX_PAGES * PAGE_SIZE) + ' were read (the runs before this one read the older ones; after a pause, look at the oldest orders of that time in Shopify)');
+  const problemsPerOrder = problems.splice(0);
   if (out.held.length) problems.push('Shopify changed ' + out.held.length + ' order line(s) whose stock was already taken; they were left as they were (look at them on Orders)');
   if (out.other_import.length) problems.push(out.other_import.length + ' order(s) were already saved by another import (' + out.other_import.slice(0, 5).join(', ') + (out.other_import.length > 5 ? ', …' : '') + '); left as they were. Two imports must never run at once: switch one off');
-  out.problems = problems.slice(0, 20);
+  out.problems = summary.concat(problems, problemsPerOrder).slice(0, 20);
   return out;
 }

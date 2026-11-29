@@ -211,6 +211,22 @@ const sync = (shop, db, now) => C.runSync({ fetchJson: shop.fn, db: db || servic
   ok('without the one-order-per-Shopify-id rule, drafts/78 stops', file(D('78_DRAFT_shopify_orders.sql')), 3);
   ok('  and created nothing', q("select count(*) from pg_proc where proname = 'save_shopify_order'"), '0');
 
+  console.log(' 6. a busy stretch (Nov 29): more orders changed than one run reads');
+  ok('the query reads the newest changes first', /sortKey: UPDATED_AT, reverse: true/.test(C.ORDERS_QUERY), true);
+  {
+    // 1,100 changed orders (the fake answers in the order given: newest first, as Shopify does with reverse),
+    // the first 25 of them unreadable; a stand-in database that only counts what it is asked to save
+    const many = Array.from({ length: 1100 }, (_, i) => i < 25 ? order(9000 + i, '#B' + i, [line(90000 + i, 'SYN-X', 'SYNTHETIC', 'x', '1.0')])
+      : order(9000 + i, '#B' + i, [line(90000 + i, 'SYN-HONEY-4OZ', 'SYNTHETIC Honey Cream 4 oz', 1, '12.0')]));
+    const saved = [];
+    const countDb = { syncSwitchOn: async () => true, rpc: async (n, a) => { saved.push(a.p_order.order_number); return { created: true, lines_added: 1 }; } };
+    const rb = await C.runSync({ fetchJson: fakeShopify({ orders: many, pageSize: 50 }).fn, db: countDb, sleep: async () => {}, now: '2026-11-28T12:00:00Z' });
+    ok('  it reads 1,000 (20 pages of 50) and saves the readable ones', [rb.orders_seen, saved.length, rb.refused], [1000, 975, 25]);
+    ok('  the newest one is among them, the oldest are left to the runs before', [saved.includes('#B25'), saved.includes('#B1099')], [true, false]);
+    has('  its first problem line says so, ahead of the 25 per-order lines (never cut by the 20-line cap)', rb.problems[0], 'more than 1000 orders changed since 2026-11-25T12:00:00.000Z; the newest 1000 were read');
+    ok('  at most 20 problem lines', rb.problems.length, 20);
+  }
+
   run('postgres', 'drop database if exists ' + DB + ' with (force)');
   console.log('shopify orders: ' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);

@@ -116,9 +116,16 @@ export async function runSync(opts) {
   const payouts = [], txs = [];
   P.nodes.forEach(n => { const m = mapPayout(n); if (m.error) problems.push(m.error); else payouts.push(m.row); });
   T.nodes.forEach(n => { const m = mapTransaction(n); if (m.error) problems.push(m.error); else txs.push(m.row); });
-  if (!P.complete || !T.complete) problems.push('more than ' + (MAX_PAGES * PAGE_SIZE) + ' records since ' + since + '; the rest is fetched on the next run');
   if (payouts.length) await o.db.upsert('shopify_payouts', payouts);
   if (txs.length) await o.db.upsert('shopify_balance_transactions', txs);
+  // Nov 29: the payout check compares each payout with its transactions. When not every record of the period
+  // could be read, a payout whose transactions were not read would be recorded as a money difference that is
+  // not real, so the check is not run this time and the run says why (its line comes first, so the 20-line
+  // cap never drops it).
+  if (!P.complete || !T.complete) {
+    problems.unshift('more than ' + (MAX_PAGES * PAGE_SIZE) + ' records since ' + since + ': not every record was read, so the payout check was not run this time (it would report differences that are not real). Ask Claude to shorten the period');
+    return { ok: true, since, payouts: payouts.length, transactions: txs.length, newDifferences: 0, checked: false, problems: problems.slice(0, 20) };
+  }
   const added = await o.db.rpc('check_shopify_payouts');
-  return { ok: true, since, payouts: payouts.length, transactions: txs.length, newDifferences: Number(added) || 0, problems: problems.slice(0, 20) };
+  return { ok: true, since, payouts: payouts.length, transactions: txs.length, newDifferences: Number(added) || 0, checked: true, problems: problems.slice(0, 20) };
 }

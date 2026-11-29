@@ -4,17 +4,24 @@ Status: CURRENT · written Nov 28 (daytime) while Claude worked alone. It replac
 `MORNING_LIST_2026-11-28.md` (kept for its details; everything still open there is carried over below).
 Nothing here was merged, installed, switched on or sent by Claude.
 
-**Where things stand (updated Nov 28, evening):** #163 is merged and live (Nov 28, about 4 AM Central; nothing
-installed). Three bundles are **Ready**, all checks green: **#164, #165 and #166**; merge them in that order. FIX 3 is
-installed; its 24-hour check is done (section 5). Launch target about **Dec 10** (12 days), and it depends above
-all on the product list.
+**Where things stand (updated Nov 29, night):** you merged **#164, #165 and #166** just before midnight; nothing
+is installed. FIX 3's 24-hour check passed (section 5). Launch target about **Dec 10**, and it depends above all on
+the product list.
+
+**Overnight Nov 29 (nothing for you to do; the next bundle, branch `claude/daily-2026-12-02`):** four screens could
+leave things out once the shop is busy, because each read a capped list in one go. All four are switched off or not
+installed yet, so nothing live was affected. Each fix has a test that fails on the old version:
+- **Stock per order:** with a few large orders, an order that had already taken its stock could be listed as waiting.
+- **Returns:** past about 2,000 order lines, a recent order's lines could be missing from the returns screen.
+- **Packing slips:** on a busy Orders list, a slip could print with lines missing, or say "no items on file".
+- **Batch recall:** a batch sold to more than about 150 customers could not be traced at all (the request was too
+  long for the gateway).
 
 ## 1. Two minutes
 
 - Feature Flags on the live dashboard (hard refresh): send a screenshot of the new row **Stock per order:
   Not installed yet** (it confirms #163 arrived as tested).
-- Merge the three Ready bundles, **#164, then #165, then #166**: on each, tick the bypass box, then
-  **Merge pull request** → **Confirm merge**. #166 holds tests and documents only.
+- ~~Merge the three Ready bundles, #164, #165, #166~~: done Nov 28, about 11:15 PM Central.
 
 ## 2. Answers that decide the launch date (most important first)
 

@@ -50,7 +50,7 @@ It stops by itself, changing nothing, if your orders or order lines differ from 
 showed, if the rule "one order per Shopify order id" is missing, if the database's service key may not read
 and write orders (Supabase gives it that by default), or if the service key would not be allowed to run the
 new function. Only the program can run it: visitors and signed-in people (you included) are refused by
-name. Tested on a throwaway copy with made-up Shopify answers: 52 of 52 checks
+name. Tested on a throwaway copy with made-up Shopify answers: 57 of 57 checks (Nov 29: newest first in a busy stretch)
 (`docs/ops/sql/local-test/shopify_orders_test.mjs`); it installs in its place on a copy shaped like your
 real database (`production_shape_install_test.sh`, 35 of 35).
 
@@ -95,6 +95,11 @@ Each run looks 3 days back. If the program was paused longer (the switch off, Em
 stopped), the orders of the pause would not come in by themselves. Once the switch is back on, start the
 program **once by hand** with `{"days": N}` as its body, N = the days of the pause plus one (at most 60);
 Claude gives the exact click steps then. Orders already saved are not written again, so a longer N is safe.
+
+A run reads at most 1,000 changed orders, **newest first** (Nov 29). In a busy stretch with more changes than
+that in 3 days, the runs before (every 15 minutes) have already read the older ones, so the newest orders always
+come in; the run's first problem line says when the limit was reached. Before Nov 29 it read oldest first, and
+every run would have read the same oldest 1,000 again, keeping the newest out until the stretch had passed.
 
 ## If something is wrong: undo
 
