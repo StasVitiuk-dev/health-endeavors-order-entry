@@ -19,6 +19,9 @@ installed yet, so nothing live was affected. Each fix has a test that fails on t
 - **4 x 6 labels:** the dashboard switched the 4 x 6 paper off when the browser said "printing finished"; when a browser
   says that too early, a label could print on Letter. Each print button now chooses the paper when printing starts.
   Optional check after merging: Orders → a 4 x 6 slip → Print preview shows a 4 x 6 label; Cmd+P on the page shows Letter.
+- **Added on Nov 29 daytime (same pull request):** the returns screen's "can come back" now counts every return check, not
+  only the newest 200; the manual-order page no longer lists an order that has items as "saved without any items"; Business
+  Continuity and the calendar now say "could not be read" when a read fails, instead of "nothing recorded" or no notes.
 
 ## 1. Two minutes
 

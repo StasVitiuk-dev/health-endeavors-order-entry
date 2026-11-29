@@ -10957,14 +10957,18 @@
         // In small batches: event ids can be long, and one URL holding
         // hundreds of them is refused by the gateway (all notes vanished).
         // It used to stop at 300 events, silently.
+        // Nov 29: a read that failed for another reason than a missing table used to look like "no notes"
+        let notesUnread = false;
         for (let i = 0; i < uids.length; i += 50) {
-          const { data: notes } = await supabase.from('calendar_notes')
+          const { data: notes, error: notesErr } = await supabase.from('calendar_notes')
             .select('event_uid, note').in('event_uid', uids.slice(i, i + 50));
+          if (notesErr && !(['42P01', 'PGRST205'].includes(String(notesErr.code)) || /does not exist|could not find the table/i.test(notesErr.message || ''))) notesUnread = true;
           (notes || []).forEach(n => { calNotes[n.event_uid] = n.note; });
         }
         if (!isLatest()) return;
         renderCalFilters();
         renderCalendar();
+        if (notesUnread) showDashError('Some calendar notes could not be read, so they are not shown. Reload the page to try again.');
       } catch (err) {
         if (!isLatest()) return;
         document.getElementById('calBody').replaceChildren();
@@ -11282,20 +11286,22 @@
 
         // Two real, live signals — not just manual status — pulled from
         // activity that already exists elsewhere in the system.
-        let lastCalendarSync = null;
+        // Nov 29: a read that failed is said so; it used to read "No sync recorded yet" (the reply's error was never looked at)
+        let lastCalendarSync = null, calSyncUnread = false;
         try {
-          const { data: calRow } = await supabase
+          const { data: calRow, error: calErr } = await supabase
             .from('calendar_events')
             .select('synced_at')
             .order('synced_at', { ascending: false })
             .limit(1)
             .maybeSingle();
+          if (calErr) calSyncUnread = true;
           lastCalendarSync = calRow ? calRow.synced_at : null;
-        } catch (e) { /* calendar_events may be empty — that's fine, just no signal */ }
+        } catch (e) { calSyncUnread = true; }
 
-        let lastAiCall = null;
+        let lastAiCall = null, aiCallUnread = false;
         try {
-          const { data: aiRow } = await supabase
+          const { data: aiRow, error: aiErr } = await supabase
             .from('ai_decision_log')
             .select('created_at')
             .eq('agent_key', 'customer_service_agent')
@@ -11303,8 +11309,9 @@
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle();
+          if (aiErr) aiCallUnread = true;
           lastAiCall = aiRow ? aiRow.created_at : null;
-        } catch (e) { /* no real AI calls logged yet — that's fine, just no signal */ }
+        } catch (e) { aiCallUnread = true; }
 
         // EXT7: a status other than the three (or none) is counted and shown
         // as "Unknown", never folded into Operational.
@@ -11329,9 +11336,9 @@
         const serviceRow = s => {
           let liveSignal = null;
           if (s.service_name === 'Apple Calendar Sync') {
-            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastCalendarSync ? `Last real sync: ${timeAgo(lastCalendarSync)} (${fmtDate(lastCalendarSync)})` : 'No sync recorded yet.');
+            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastCalendarSync ? `Last real sync: ${timeAgo(lastCalendarSync)} (${fmtDate(lastCalendarSync)})` : calSyncUnread ? 'Could not read the last sync.' : 'No sync recorded yet.');
           } else if (s.service_name === 'Anthropic AI API') {
-            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastAiCall ? `Last real AI call: ${timeAgo(lastAiCall)} (${fmtDate(lastAiCall)})` : 'No AI call logged yet.');
+            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastAiCall ? `Last real AI call: ${timeAgo(lastAiCall)} (${fmtDate(lastAiCall)})` : aiCallUnread ? 'Could not read the last AI call.' : 'No AI call logged yet.');
           }
           return h('div', { class: 'approvalRow u-ai-flex-start', 'data-id': s.id },
             h('div', { class: 'info' },
