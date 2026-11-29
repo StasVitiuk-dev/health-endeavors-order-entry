@@ -314,6 +314,31 @@ test.describe('on the Orders page', () => {
     expect(await host.evaluate(unnamedControls)).toEqual([]);
   });
 
+  test('an order taken while the first waiting list is still on its way never stays listed as waiting (Nov 29)', async ({ page, backend }) => {
+    install(backend);
+    const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
+    backend.tables.orders[0].placed_at = day(1); backend.tables.orders[1].placed_at = day(2);
+    // the first waiting-list read is answered by the database at once (nothing taken yet) but arrives late
+    let release; const gate = new Promise(r => { release = r; }); let held = 0;
+    await page.route(/\/rest\/v1\/order_stock_moves\?.*kind=eq\.take/, async (route) => {
+      if (held++ === 0) { await gate; return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }); }
+      return route.fallback();
+    });
+    await on(page);
+    await login(page);
+    await gotoPage(page, 'ordersPanel');
+    const host = page.locator('#orderStockHost');
+    await host.locator('#osOrder').fill('1001');
+    await host.locator('#osOrder').press('Enter');
+    const take = host.locator('button[data-os="take"]');
+    await take.click(); await take.click();
+    await expect(host.locator('[data-osmessage]')).toContainText('Taken off stock');
+    release();
+    // the late answer is from before the take: the list is read again, and #1001 is not on it
+    await expect(host.locator('[data-oswaiting] button[data-oswait]')).toHaveText(['#1002']);
+    expect(held).toBeGreaterThan(1);
+  });
+
   test('two orders with the same number (two channels): the person chooses; the waiting list opens the exact one', async ({ page, backend }) => {
     install(backend);
     const day = (n) => new Date(Date.now() - n * 86400000).toISOString();

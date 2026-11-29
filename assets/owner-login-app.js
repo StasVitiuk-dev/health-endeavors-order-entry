@@ -7390,10 +7390,14 @@
     }
     function loadOrderStock() { if (osHost(orderStockOn() && !!osMod())) { renderOrderStock(); osLoadWaiting(); } }
     // Nov 28: the recent orders (last 14 days) that have not taken their stock yet, so none is forgotten
+    // Nov 29: a reading asked for while another is on its way (after a take or a give-back) is not dropped: the
+    // one on its way may have been answered before that change, so the list is read once more when it arrives
+    let osWaitAgain = false;
     async function osLoadWaiting() {
       const store = osStore(); if (!store || !(currentUserRole === 'owner' || currentUserRole === 'administrator')) return;
       const r = await store.waiting(14);
-      if (r.busy) return;
+      if (r.busy) { osWaitAgain = true; return; }
+      if (osWaitAgain) { osWaitAgain = false; return osLoadWaiting(); }
       osState.waiting = r.ok ? r.orders : null;
       osState.waitingMore = !!(r.ok && r.more);
       renderOrderStock();
