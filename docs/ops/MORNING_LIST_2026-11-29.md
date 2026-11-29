@@ -6,7 +6,7 @@ Nothing here was merged, installed, switched on or sent by Claude.
 
 **Where things stand (updated Nov 28, evening):** #163 is merged and live (Nov 28, about 4 AM Central; nothing
 installed). Three bundles are **Ready**, all checks green: **#164, #165 and #166**; merge them in that order. FIX 3 is
-installed; its 24-hour check is tonight (section 5). Launch target about **Dec 10** (12 days), and it depends above
+installed; its 24-hour check is done (section 5). Launch target about **Dec 10** (12 days), and it depends above
 all on the product list.
 
 ## 1. Two minutes
@@ -44,7 +44,10 @@ all on the product list.
 2. Query C: does anything else change stock? `QUERY_C_OWNER_RUN_GUIDE.md` (say "ready for Query C").
 3. The three R9 looks (question 2 above).
 
-## 5. Tonight (about 6:20 PM Central)
+## 5. Tonight (about 6:20 PM Central): DONE
+
+**Done Nov 29, about 12:13 AM Central:** you ran it; all six jobs show `succeeded`, none failed, and the counts match each
+job's schedule. Recorded in `PRODUCTION_CHANGE_LOG.md` (FIX 3). Nothing more to do here.
 
 The 24-hour check after FIX 3: one read-only query (in `PRODUCTION_CHANGE_LOG.md`, "The 24-hour check", over the
 last 26 hours); Claude sends it in the chat; you run it and paste the result. It confirms the midnight, 3 AM and
