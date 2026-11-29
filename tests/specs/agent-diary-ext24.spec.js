@@ -136,6 +136,11 @@ test.describe('the diary and "Handled"', () => {
     await expect(d.locator('[data-diaryhandled]')).toHaveCount(1);
     const btn = entry.locator('[data-diaryhandled]');
     await expect(btn).toHaveAccessibleName(/^Handled: #7 Customer Service Agent, /);
+    // Nov 29: the reads every sign-in makes through functions (Business Health, Activity) can still be on their
+    // way on a slow machine (GitHub, run on fd76f20: they arrived after the click and were counted as the
+    // click's); wait until they have been asked, so the count below is the click's alone
+    const SIGN_IN_READS = ['list_my_sessions', 'employee_activity_people', 'employee_activity_areas', 'employee_activity'];
+    await expect.poll(() => SIGN_IN_READS.filter(f => !backend.requests.some(r => r.rpc === f)), { timeout: 15000 }).toEqual([]);
     const beforeClick = backend.requests.length;
     await btn.click();
     await expect(entry.locator('[data-diaryhandledon]')).toHaveText('Handled Nov 24');
