@@ -46,6 +46,28 @@ test.describe('the rules on the dashboard side (no browser)', () => {
     expect(M.recallList([{ order_id: id(9), quantity: 1 }], []).lines[0].order_number).toBe('(order not readable)');
   });
 
+  test('a batch sold to many customers (400 orders): the recall list names every one, reading 150 orders at a time (Nov 29)', async ({}, ti) => {
+    node(ti);
+    const batches = Array.from({ length: 400 }, (_, n) => ({ id: id(1000 + n), order_id: id(2000 + n), lot_number: 'LOT-BIG', quantity: 1, recorded_at: '2026-11-24T10:00:00Z', voided_at: null }));
+    const orders = batches.map((b, n) => ({ id: b.order_id, order_number: '#' + (5000 + n), customer_name: 'SYNTHETIC ' + n }));
+    const asked = [];
+    // like the real gateway: an address listing more than about 200 ids is refused (414 URI Too Long)
+    const client = { rpc: async () => ({}), from: (t) => { const q = {};
+      const chain = { select: () => chain, ilike: () => chain, is: () => chain, order: () => chain,
+        in: (k, v) => { q.ids = v; return chain; },
+        limit: async (n) => {
+          if (t === 'order_batches') return { data: batches.slice(0, n) };
+          asked.push(q.ids.length);
+          if (q.ids.length > 200) return { error: { message: 'URI Too Long' } };
+          return { data: orders.filter(o => q.ids.includes(o.id)).slice(0, n) };
+        } };
+      return chain; } };
+    const r = await M.createStore({ client }).forBatch('LOT-BIG');
+    expect(r).toMatchObject({ ok: true, orders: 400, bottles: 400, truncated: false });
+    expect(r.lines.filter(l => l.order_number === '(order not readable)')).toEqual([]);
+    expect(asked).toEqual([150, 150, 100]);
+  });
+
   test('the store: what is sent, plain words when refused, nothing sent for nonsense', async ({}, ti) => {
     node(ti);
     const calls = [];

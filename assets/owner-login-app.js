@@ -7755,18 +7755,23 @@
     // window straight away (Safari can refuse a print window opened after a wait).
     // Lot is left blank to write by hand. Not an invoice, not a carrier label (the
     // shipping label with the barcode comes from Shopify). Printing reads only.
-    let slipOrders = [], slipItems = {}, slipItemsError = '', slipItemsLoading = false;
+    // Nov 29: every line of every order on the list, read in batches and page by page (fetchAllRowsIn), so a
+    // slip is never printed with lines missing. Before, one read of at most 2,000 lines in no set order could
+    // cut an order's lines off when the list was long. A newer reading (Show more, a refresh) wins over an
+    // older one that answers late.
+    let slipOrders = [], slipItems = {}, slipItemsError = '', slipItemsLoading = false, slipSeq = 0;
     async function prefetchSlipItems(ids) {
+      const seq = ++slipSeq;
       slipItemsError = '';
-      if (!ids.length) { slipItems = {}; return; }
+      if (!ids.length) { slipItems = {}; slipItemsLoading = false; return; }
       slipItemsLoading = true;
       try {
-        const { data, error } = await supabase.from('order_items').select('id, order_id, sku, product_name, quantity').in('order_id', ids).limit(2000);
-        if (error) throw error;
+        const data = await fetchAllRowsIn('order_items', 'id, order_id, sku, product_name, quantity', 'order_id', ids);
+        if (seq !== slipSeq) return;
         const by = {}; (data || []).forEach(r => { (by[r.order_id] = by[r.order_id] || []).push(r); });
         slipItems = by;
-      } catch (err) { slipItems = {}; slipItemsError = 'The order lines could not be read, so no slip can be printed. Refresh the page and try again.'; }
-      finally { slipItemsLoading = false; }
+      } catch (err) { if (seq !== slipSeq) return; slipItems = {}; slipItemsError = 'The order lines could not be read, so no slip can be printed. Refresh the page and try again.'; }
+      finally { if (seq === slipSeq) slipItemsLoading = false; }
     }
     function loadOrderSlipsHost() {
       const host = document.getElementById('orderSlipsHost'); if (!host) return;

@@ -20,6 +20,7 @@
 
   const PREFIX = 'B-';          // the same prefix the stickers carry (he-batch-labels.js)
   const MAX_LOT = 24;
+  const IN_CHUNK = 150;   // ids per read: a longer list makes the address too long for the gateway
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const str = (v) => (typeof v === 'string' ? v : (typeof v === 'number' && isFinite(v) ? String(v) : ''));
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -158,10 +159,12 @@
         const rows = (Array.isArray(res && res.data) ? res.data : []).filter(isObj);
         const ids = [...new Set(rows.map(x => x.order_id).filter(x => UUID.test(str(x))))].slice(0, 1000);
         let orders = [];
-        if (ids.length) {
-          const o = await client.from('orders').select('id, order_number, customer_name, placed_at, status').in('id', ids).limit(1000);
+        // 150 orders per read (Nov 29): a list of up to 1,000 ids in one address (about 37,000 characters) is
+        // refused by the gateway, so a batch sold to many customers could not be traced at all
+        for (let i = 0; i < ids.length; i += IN_CHUNK) {
+          const o = await client.from('orders').select('id, order_number, customer_name, placed_at, status').in('id', ids.slice(i, i + IN_CHUNK)).limit(IN_CHUNK);
           if (o && o.error) return refuse(friendlyError(o.error));
-          orders = Array.isArray(o && o.data) ? o.data : [];
+          if (Array.isArray(o && o.data)) orders.push(...o.data);
         }
         return Object.assign({ ok: true, lot: lot.lot, truncated: rows.length === 1000 }, recallList(rows, orders));
       });

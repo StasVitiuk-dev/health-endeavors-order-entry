@@ -107,6 +107,26 @@ test('an order with no lines on file says so and opens no print window', async (
   expect(await printed(page)).toBe(0);
 });
 
+test('a busy list (more than 2,000 order lines): every slip still carries all of its own lines (Nov 29)', async ({ page, backend }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'run once');
+  seedBusiness(backend);
+  // 2,100 lines of order o5 stored before o1's two lines, as an older busy order's would be. Before Nov 29
+  // the slips read at most 2,000 lines in one go, so o1 came out "no items on file" (or short).
+  backend.tables.order_items.unshift(...Array.from({ length: 2100 }, (_, k) => ({ id: 'oa-' + String(k).padStart(5, '0'), order_id: 'o5', sku: 'SYN-BULK', product_name: 'SYNTHETIC bulk', quantity: 1 })));
+  await page.addInitScript(() => { localStorage.setItem('he_order_slips', 'on'); window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+  await login(page); await gotoPage(page, 'ordersPanel');
+  await expect(async () => {
+    await page.locator('#ordersTableWrap tr[data-id="o1"] [data-slip="4x6"]').click();
+    expect(await printed(page)).toBe(1);
+  }).toPass({ timeout: 10000 });
+  const host = page.locator('#invoicePrintHost');
+  await expect(host).toContainText('SYN-A');
+  await expect(host).toContainText('SYN-X');
+  // read page by page: no single reply holds more than 1,000 lines, and the list of orders stays in the address
+  const reads = backend.requests.filter(r => r.table === 'order_items' && r.method === 'GET');
+  expect(reads.length).toBeGreaterThan(1);
+});
+
 test('pressed while the order lines are still loading: says so, opens no print window, works a moment later', async ({ page, backend }, ti) => {
   test.skip(ti.project.name !== 'desktop', 'run once');
   seedBusiness(backend);
