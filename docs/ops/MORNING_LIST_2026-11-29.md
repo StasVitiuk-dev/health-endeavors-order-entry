@@ -8,7 +8,7 @@ Nothing here was merged, installed, switched on or sent by Claude.
 is installed. FIX 3's 24-hour check passed (section 5). Launch target about **Dec 10**, and it depends above all on
 the product list.
 
-**Overnight Nov 29 (nothing for you to do; the next bundle, branch `claude/daily-2026-12-02`):** four screens could
+**Overnight Nov 29: one pull request, #167, Ready, all checks green (merge it the usual way; nothing live changes except that a 4 x 6 label can no longer slip onto Letter paper):** four screens could
 leave things out once the shop is busy, because each read a capped list in one go. All four are switched off or not
 installed yet, so nothing live was affected. Each fix has a test that fails on the old version:
 - **Stock per order:** with a few large orders, an order that had already taken its stock could be listed as waiting.
@@ -16,6 +16,9 @@ installed yet, so nothing live was affected. Each fix has a test that fails on t
 - **Packing slips:** on a busy Orders list, a slip could print with lines missing, or say "no items on file".
 - **Batch recall:** a batch sold to more than about 150 customers could not be traced at all (the request was too
   long for the gateway).
+- **4 x 6 labels:** the dashboard switched the 4 x 6 paper off when the browser said "printing finished"; when a browser
+  says that too early, a label could print on Letter. Each print button now chooses the paper when printing starts.
+  Optional check after merging: Orders → a 4 x 6 slip → Print preview shows a 4 x 6 label; Cmd+P on the page shows Letter.
 
 ## 1. Two minutes
 
