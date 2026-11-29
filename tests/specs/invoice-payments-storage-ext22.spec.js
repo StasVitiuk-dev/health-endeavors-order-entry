@@ -185,6 +185,23 @@ test('signed in as staff (no database needed): the section says payments are for
   await expect(page.locator('#invoicePaymentsHost')).toContainText('visible to the owner and administrators only');
 });
 
+test('more than 200 invoices (no database needed): the list says only the newest 200 are read (Nov 29)', async ({ page, backend }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'run once');
+  const issued = (n) => ({ id: '00000000-0000-4000-8000-' + String(700000 + n).padStart(12, '0'), status: 'issued', invoice_number: 'HE-2026-' + String(n).padStart(4, '0'),
+    created_at: new Date(Date.UTC(2026, 9, 1) + n * 3600000).toISOString(), subtotal: 10, shipping: 0, tax: 0, total: 10, tax_rate: 0, tax_rate_status: 'CONFIRMED', amount_paid: 0, lines: [], bill_to: { name: 'SYN ' + n } });
+  backend.tables.invoices = Array.from({ length: 201 }, (_, n) => issued(n));
+  backend.tables.invoice_payments = [];
+  await switchOn(page);
+  await login(page); await open(page);
+  await expect(page.locator('#invoicePaymentsHost tr[data-ipinvoice]')).toHaveCount(200);
+  await expect(page.locator('[data-iptruncated]')).toHaveText('Only the newest 200 invoices are read here, drafts included. An older invoice that is still owed is not on this list.');
+  // with fewer, nothing is said
+  backend.tables.invoices = backend.tables.invoices.slice(0, 3);
+  await page.reload(); await open(page);
+  await expect(page.locator('#invoicePaymentsHost tr[data-ipinvoice]')).toHaveCount(3);
+  await expect(page.locator('[data-iptruncated]')).toHaveCount(0);
+});
+
 test('at phone size the payment section and form fit without sideways scrolling', async ({ page }, ti) => {
   test.skip(ti.project.name !== 'iphone', 'phone only');
   needPg();

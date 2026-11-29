@@ -2585,6 +2585,8 @@
       host.replaceChildren(wrap('stored',
         h('p', { class: 'hint u-mt-n2' }, 'Recorded payments from the database. Paid amounts and status follow the recorded payments; a payment entered in error is reversed with a reason, never edited or deleted.'),
         h('p', { class: 'u-fs-12 u-mt-4', role: 'status', 'data-ipmessage': '1' }, invPayMessage),
+        // Nov 29: the newest 200 invoices are read (drafts included); say so when there may be older ones
+        L.truncated ? h('p', { class: 'hint', 'data-iptruncated': '1' }, 'Only the newest 200 invoices are read here, drafts included. An older invoice that is still owed is not on this list.') : null,
         list,
         open ? invPayDetail(open, pays) : null));
     }
