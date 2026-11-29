@@ -8,7 +8,7 @@ Nothing here was merged, installed, switched on or sent by Claude.
 is installed. FIX 3's 24-hour check passed (section 5). Launch target about **Dec 10**, and it depends above all on
 the product list.
 
-**Overnight Nov 29: one pull request, #167, Ready, all checks green (merge it the usual way; nothing live changes except that a 4 x 6 label can no longer slip onto Letter paper):** four screens could
+**#167: merged by you on Nov 29 evening (`main` `607a9bc`).** Optional live check after a hard refresh: Orders → a 4 x 6 slip → Print preview shows a 4 x 6 label; Cmd+P on the page shows Letter. What it contained: four screens could
 leave things out once the shop is busy, because each read a capped list in one go. All four are switched off or not
 installed yet, so nothing live was affected. Each fix has a test that fails on the old version:
 - **Stock per order:** with a few large orders, an order that had already taken its stock could be listed as waiting.
@@ -69,10 +69,11 @@ last 26 hours); Claude sends it in the chat; you run it and paste the result. It
 ## 6. Still open from earlier (skip any you already answered)
 
 - The two-week plan: **go**, or what to change.
-- **The always-red "Screenshots" check (#144, about 10 minutes, after merging #164–#166):** GitHub → **Actions** →
-  **Dashboard CI** → **Run workflow** → branch `main` → tick **update_screenshots** → **Run workflow**. When it finishes,
-  open the run → **Artifacts** → download `screenshots-…` and send me the file (made-up data only). I check every
-  picture and put them in a pull request; then the check turns green and catches real look changes again.
+- **The always-red "Screenshots" check (#144), now about 1 minute:** Claude started the picture run on `main` on Nov 29
+  (run 1040). Open https://github.com/StasVitiuk-dev/health-endeavors-order-entry/actions/runs/46313727406 → scroll to
+  **Artifacts** → click `screenshots-6725963…` (2.6 MB, made-up data only) and send the .zip in the chat (available until
+  Dec 6). Claude checks every picture and puts them in a pull request; then the check turns green and catches real look
+  changes again.
 - **New, small (Nov 28 afternoon):** should the Ready to launch line "The database steps are installed" also check the
   stock steps R1–R5, the request keys and the nightly check? Today it checks the 5 record-saving steps only; those seven
   are on your launch-day list (question 5) and you look at them by hand. The dashboard can already tell whether they are
