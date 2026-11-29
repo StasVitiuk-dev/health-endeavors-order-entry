@@ -68,16 +68,21 @@ test.describe('the rules on the dashboard side (no browser)', () => {
     const got = await M.createStore({ client: client(false) }).waiting(14);
     expect(got).toMatchObject({ ok: true, more: false });
     expect(got.orders.map(o => o.order_number)).toEqual(['#1002']);   // order 3 has taken its stock: not waiting
-    // the first read came back full (800 of order 1's records), so it asked again for orders 2 and 3 only
-    expect(reads).toEqual([[id(1), id(2), id(3)], [id(2), id(3)]]);
+    // the first read came back full (800 of order 1's records), so it asked again for orders 2 and 3 only,
+    // then for order 2 alone, which has none: the list is exact
+    expect(reads).toEqual([[id(1), id(2), id(3)], [id(2), id(3)], [id(2)]]);
     // a failed second read is said, never shown as a list that may be wrong
     reads.length = 0;
     expect(await M.createStore({ client: client(true) }).waiting(14)).toMatchObject({ ok: false });
-    // small orders: one read only, as before
+    // small orders: a second read only confirms the waiting ones have none
     moves.splice(0, 900);
     reads.length = 0;
     expect((await M.createStore({ client: client(false) }).waiting(14)).orders.map(o => o.order_number)).toEqual(['#1001', '#1002']);
-    expect(reads.length).toBe(1);
+    expect(reads).toEqual([[id(1), id(2), id(3)], [id(1), id(2)]]);
+    // a server that hands over fewer rows per reply than asked (here 300): still exact
+    moves.push(...Array.from({ length: 900 }, () => ({ order_id: id(1), kind: 'take' })));
+    const capped = { from: (t) => { const c = client(false).from(t); const lim = c.limit; c.limit = (n) => lim(Math.min(n, 300)); return c; } };
+    expect((await M.createStore({ client: capped }).waiting(14)).orders.map(o => o.order_number)).toEqual(['#1002']);
   });
 
   test('finding an order: a live one first; a deleted one only when it is the only one, marked deleted', async ({}, ti) => {

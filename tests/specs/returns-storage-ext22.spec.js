@@ -84,9 +84,10 @@ test('a shop with many orders: the returns screen asks only for the lines of the
         asked.push({ t, inCount: q.inCount, after: q.after });
         let rows = (tables[t] || []).filter(r => q.f.every(f => f(r)));
         if (q.ord) rows = rows.slice().sort((a, b) => (a[q.ord[0]] < b[q.ord[0]] ? -1 : a[q.ord[0]] > b[q.ord[0]] ? 1 : 0) * (q.ord[1] ? -1 : 1));
-        return { data: rows.slice(0, n), error: null };
+        return { data: rows.slice(0, Math.min(n, perReply)), error: null };
       } };
     return chain; }, rpc: async () => ({ data: null, error: null }) };
+  let perReply = Infinity;
   const L = await R.createStore({ client, enabled: true, role: 'owner' }).loadReturns();
   expect(L.ok).toBe(true);
   // the 200 newest orders are shown, each with its own line; the newest also with its 2,500 more
@@ -96,6 +97,10 @@ test('a shop with many orders: the returns screen asks only for the lines of the
   const reads = asked.filter(a => a.t === 'order_items');
   expect(Math.max(...reads.map(a => a.inCount))).toBeLessThanOrEqual(150);   // the address stays short
   expect(reads.some(a => a.after != null)).toBe(true);                         // it paged past one full read
+  // a server that hands over fewer rows per reply than asked (here 300; Supabase's default is 1,000): still every line
+  perReply = 300;
+  const L2 = await R.createStore({ client, enabled: true, role: 'owner' }).loadReturns();
+  expect([L2.ok, L2.orderLines.filter(l => l.sku === 'SYN-BIG').length, L2.orderLines.length]).toEqual([true, 2500, 2700]);
 });
 
 test.describe('against a real database with drafts/40 installed', () => {

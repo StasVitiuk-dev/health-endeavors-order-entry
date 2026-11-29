@@ -148,10 +148,11 @@
         const rows = (Array.isArray(o && o.data) ? o.data : []).filter(isObj);
         const ids = rows.map(x => str(x.id)).filter(x => UUID.test(x));
         if (!ids.length) return { ok: true, orders: [] };
-        // Each line of an order adds one 'take' record, so a few large orders can fill one read. When a read
-        // comes back full, ask again only for the orders it did not show: every record of a full read belongs
-        // to an order still being asked about, so each round leaves at least one order out and the loop ends
-        // (at most WAITING_MAX rounds). An order is never listed as waiting only because a read was full.
+        // Each line of an order adds one 'take' record, so a few large orders can fill one read. After each
+        // read, ask again only for the orders it did not show, until a read shows none of them: every record
+        // belongs to an order still being asked about, so each round leaves at least one order out and the
+        // loop ends (at most WAITING_MAX + 1 rounds; usually two). An order is never listed as waiting only
+        // because a read was full, whatever number of rows the server hands over per reply.
         const took = [];
         let ask = ids;
         while (ask.length) {
@@ -159,10 +160,10 @@
           if (m && m.error) return refuse(friendlyError(m.error));
           const got = (Array.isArray(m && m.data) ? m.data : []).filter(isObj);
           took.push(...got);
-          if (got.length < MOVES_PER_READ) break;
+          if (!got.length) break;
           const seen = new Set(got.map(x => str(x.order_id)));
           const rest = ask.filter(x => !seen.has(x));
-          if (rest.length === ask.length) break;   // a full read naming none of them: nothing more to learn
+          if (rest.length === ask.length) break;   // a read naming none of them: nothing more to learn
           ask = rest;
         }
         // more: the newest WAITING_MAX orders were read, so older ones of the period were not checked here

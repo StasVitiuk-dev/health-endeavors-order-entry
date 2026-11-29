@@ -36,7 +36,7 @@
   const STAFF = new Set(['owner', 'administrator', 'manager', 'employee']);   // a manager can do what an employee can (drafts/62, Nov 24)
   const MAX_UNITS = 1000000, MAX_LIST = 200;
   const IN_CHUNK = 150;   // parents per read of their lines (the address must stay short)
-  const LINES_PAGE = MAX_LIST * 10, LINES_MAX = MAX_LIST * 100;   // lines per page; lines in all
+  const LINES_PAGE = 1000, LINES_MAX = MAX_LIST * 100;   // lines asked per page (Supabase's own per-reply limit); lines in all
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const isUuid = (v) => typeof v === 'string' && UUID.test(v);
   const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
@@ -95,7 +95,9 @@
     // of every purchase order or order ever made, in no set order: once a shop had more lines than that, a
     // recent order's lines could be missing from the screen. Now only the lines of the parents shown are
     // asked for, 150 parents at a time (a longer list would make the address too long for the gateway),
-    // page by page in id order until a page comes back short (at most LINES_MAX lines in all).
+    // page by page in id order until a page comes back empty (at most LINES_MAX lines in all). Not "until a
+    // page comes back short": the server may hand over fewer rows per reply than asked for (Supabase: 1,000
+    // by default), and a full reply would then look like the last one.
     // { data, error } like one read.
     async function linesOf(table, cols, column, ids) {
       const data = [];
@@ -108,7 +110,7 @@
           if (res && res.error) return { data: null, error: res.error };
           const got = (Array.isArray(res && res.data) ? res.data : []).filter(isObj);
           data.push(...got);
-          if (got.length < LINES_PAGE || data.length >= LINES_MAX || got[got.length - 1].id == null) break;
+          if (!got.length || data.length >= LINES_MAX || got[got.length - 1].id == null) break;
           after = got[got.length - 1].id;
         }
       }
