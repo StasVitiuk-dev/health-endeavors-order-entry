@@ -458,6 +458,25 @@ test('no warning when every recent order has its items', async ({ page, backend 
   await expect(page.locator('#unfinishedMsg')).toBeHidden();
 });
 
+test('a large recent order (more lines than one reply holds) does not make the other orders look empty; a truly empty one is still listed (Nov 29)', async ({ page, backend }) => {
+  setup(backend);
+  backend.maxRows = 1000;   // like Supabase: at most 1,000 rows per reply
+  const at = (m) => new Date(Date.now() - m * 60000).toISOString();
+  for (const [id, num, m] of [['big-1', 'M-1', 4], ['done-2', 'M-2', 3], ['done-3', 'M-3', 2], ['empty-4', 'M-4', 1]]) {
+    backend.tables.orders.push({ id, order_number: num, entered_by: OWNER_USER.id, total: 5, source: 'manual', deleted_at: null, created_at: at(m) });
+  }
+  // the large order's 1,500 lines are stored first, so a single reading is filled by them alone
+  for (let n = 0; n < 1500; n++) backend.tables.order_items.push({ id: 'b-' + n, order_id: 'big-1', product_name: 'SYNTHETIC', quantity: 1, unit_price: 5, line_total: 5 });
+  backend.tables.order_items.push({ id: 'i-2', order_id: 'done-2', product_name: 'SYNTHETIC', quantity: 1, unit_price: 5, line_total: 5 });
+  backend.tables.order_items.push({ id: 'i-3', order_id: 'done-3', product_name: 'SYNTHETIC', quantity: 1, unit_price: 5, line_total: 5 });
+  await signIn(page);
+  const box = page.locator('#unfinishedMsg');
+  await expect(box).toContainText('Saved without any items: order M-4');
+  await expect(box).not.toContainText('M-2');
+  await expect(box).not.toContainText('M-3');
+  await expect(box).not.toContainText('M-1');
+});
+
 test('three tabs saving in the same second create three separate orders', async ({ page, backend, context }) => {
   setup(backend);
   await page.clock.setFixedTime(new Date('2026-06-15T17:00:05Z'));

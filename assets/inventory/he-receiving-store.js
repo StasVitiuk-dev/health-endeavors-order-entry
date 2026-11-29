@@ -165,11 +165,15 @@
         for (const x of [ords, po, moves, prods]) if (x && x.error) return refuse(friendlyError(x.error));
         const oItems = await linesOf('order_items', 'id,order_id,sku,product_name,quantity', 'order_id', idsOf(ords));
         const pItems = await linesOf('purchase_order_items', ITEM_COLUMNS.join(','), 'purchase_order_id', idsOf(po));
-        for (const x of [oItems, pItems]) if (x && x.error) return refuse(friendlyError(x.error));
+        // Nov 29: what already came back is counted from every return check of the lines shown, not only the
+        // newest MAX_LIST checks (an older check of a line shown was left out, so it showed more could come back)
+        const backs = await linesOf('customer_return_inspections', 'id,order_item_id,quantity,status', 'order_item_id', idsOf(oItems));
+        for (const x of [oItems, pItems, backs]) if (x && x.error) return refuse(friendlyError(x.error));
         const rows = (x) => (Array.isArray(x && x.data) ? x.data : []).filter(isObj);
         const cr = rows(crs), sr = rows(srs);
         const orders = {}; rows(ords).filter(o => !o.deleted_at && !/cancel/i.test(String(o.status || ''))).forEach(o => { orders[o.id] = o; });
-        const backOn = (id) => cr.filter(c => c.order_item_id === id && c.status !== 'cancelled').reduce((a, c) => a + (Number(c.quantity) || 0), 0);
+        const back = {}; rows(backs).filter(c => c.status !== 'cancelled').forEach(c => { back[c.order_item_id] = (back[c.order_item_id] || 0) + (Number(c.quantity) || 0); });
+        const backOn = (id) => back[id] || 0;
         const orderLines = rows(oItems).filter(i => orders[i.order_id]).map(i => ({ id: i.id, order: orders[i.order_id].order_number || '(no number)', sku: i.sku || '', name: i.product_name || '',
           sold: Number(i.quantity) || 0, canReturn: Math.max(0, (Number(i.quantity) || 0) - backOn(i.id)) })).filter(l => l.sold > 0);
         const pos = {}; rows(po).filter(p => !p.deleted_at).forEach(p => { pos[p.id] = p; });

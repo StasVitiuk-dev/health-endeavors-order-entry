@@ -103,6 +103,51 @@ test('a shop with many orders: the returns screen asks only for the lines of the
   expect([L2.ok, L2.orderLines.filter(l => l.sku === 'SYN-BIG').length, L2.orderLines.length]).toEqual([true, 2500, 2700]);
 });
 
+test('a shop with many return checks: "can come back" counts every check of the lines shown, not only the newest 200 (Nov 29)', async ({}, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'Node-only; run once');
+  const R = require('../../assets/inventory/he-receiving-store.js');
+  const uid = (p, n) => '00000000-0000-4000-' + p + '-' + String(n).padStart(12, '0');
+  // made-up database: two recent orders; #6001's line (2 sold) came back in full long ago (its check is older than
+  // the 200 newest), #6002's line (3 sold) had 1 come back recently; 250 newer checks are of older orders' lines,
+  // and one cancelled check of #6002 does not count
+  const A = uid('a100', 1), B = uid('a100', 2);
+  const orders = [
+    { id: uid('8100', 1), order_number: '#6001', status: 'paid', deleted_at: null, placed_at: '2026-11-20T10:00:00Z' },
+    { id: uid('8100', 2), order_number: '#6002', status: 'paid', deleted_at: null, placed_at: '2026-11-21T10:00:00Z' }];
+  const order_items = [
+    { id: A, order_id: uid('8100', 1), sku: 'SYN-A', product_name: 'SYNTHETIC A', quantity: 2 },
+    { id: B, order_id: uid('8100', 2), sku: 'SYN-B', product_name: 'SYNTHETIC B', quantity: 3 }];
+  const at = (m) => new Date(Date.UTC(2026, 10, 1) + m * 60000).toISOString();
+  const checks = [{ id: uid('c100', 0), order_item_id: A, quantity: 2, status: 'decided', received_at: at(0) }];
+  for (let n = 1; n <= 250; n++) checks.push({ id: uid('c100', n), order_item_id: uid('9100', n), quantity: 1, status: 'decided', received_at: at(n) });
+  checks.push({ id: uid('c100', 300), order_item_id: B, quantity: 1, status: 'awaiting_inspection', received_at: at(300) });
+  checks.push({ id: uid('c100', 301), order_item_id: B, quantity: 2, status: 'cancelled', received_at: at(301) });
+  const tables = { orders, order_items, customer_return_inspections: checks };
+  const client = { from: (t) => { const q = { f: [] };
+    const chain = { select: () => chain, eq: () => chain,
+      in: (k, v) => { q.f.push(r => v.includes(r[k])); return chain; },
+      gt: (k, v) => { q.f.push(r => r[k] > v); return chain; },
+      order: (k, o) => { q.ord = [k, o && o.ascending === false]; return chain; },
+      limit: async (n) => {
+        let rows = (tables[t] || []).filter(r => q.f.every(f => f(r)));
+        if (q.ord) rows = rows.slice().sort((a, b) => (a[q.ord[0]] < b[q.ord[0]] ? -1 : a[q.ord[0]] > b[q.ord[0]] ? 1 : 0) * (q.ord[1] ? -1 : 1));
+        return { data: rows.slice(0, n), error: null };
+      } };
+    return chain; }, rpc: async () => ({ data: null, error: null }) };
+  const L = await R.createStore({ client, enabled: true, role: 'owner' }).loadReturns();
+  expect(L.ok).toBe(true);
+  expect(L.orderLines.map(l => [l.order, l.sold, l.canReturn])).toEqual([['#6001', 2, 0], ['#6002', 3, 2]]);
+  // the list of return checks itself still shows the newest 200
+  expect(L.customerReturns.length).toBe(200);
+  // a check that could not be read stops the screen instead of showing a number that may be too high
+  const failing = Object.assign({}, client, { from: (t) => t === 'customer_return_inspections'
+    ? { select: () => failing.from(t), in: () => failing.from(t), order: () => failing.from(t), gt: () => failing.from(t), eq: () => failing.from(t),
+        limit: async () => ({ data: null, error: { message: 'synthetic failure' } }) }
+    : client.from(t) });
+  const L2 = await R.createStore({ client: failing, enabled: true, role: 'owner' }).loadReturns();
+  expect(L2.ok).toBe(false);
+});
+
 test.describe('against a real database with drafts/40 installed', () => {
   test.beforeEach(needPg);
 
