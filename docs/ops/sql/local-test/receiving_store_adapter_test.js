@@ -65,6 +65,8 @@ function client(uid) {
         select(c) { if (st.set) st.ret = c; else st.cols = c; return b; },
         update(v) { st.set = v; return b; },
         eq(k, v) { st.where.push(k + ' = ' + lit(v)); return b; },
+        in(k, vs) { st.where.push(k + ' in (' + (vs.length ? vs.map(lit).join(',') : 'null') + ')'); return b; },
+        gt(k, v) { st.where.push(k + ' > ' + lit(v)); return b; },
         order(k, o) { st.order = k + (o && o.ascending === false ? ' desc' : ''); return b; },
         limit(n) { st.limit = n; return b; },
         then(res, rej) { return Promise.resolve(run()).then(res, rej); },
@@ -154,6 +156,21 @@ const received = () => q("select quantity_received from purchase_order_items whe
   ok('the owner corrects the supplier-return movement: stock back to 29, by a linked movement', [fix.ok, stock(), q("select count(*) from stock_movements where corrects = " + Number(mv && mv.id))], [true, '29/1', '1']);
   const fix2 = await store(O, 'owner').correctMovement({ requestKey: K(9), movementId: Number(mv && mv.id), reason: 'again by mistake' });
   ok('  correcting the same movement twice: the database refuses, stock unchanged', [fix2.ok, stock()], [false, '29/1']);
+
+  console.log(' a shop with many order lines (Nov 29)');
+  // three older orders with 900 lines each (2,700 lines), then a new order with one line. Before Nov 29 the
+  // returns screen read 2,000 order lines with no filter and in no set order, so the new order's line could
+  // be missing; it now reads only the lines of the orders it shows, page by page.
+  const OLD = [1, 2, 3].map(n => U(60 + n)), NEW = U(70);
+  q(OLD.map((o, i) => "insert into orders (id, channel, external_order_id, order_number, status, total, placed_at) values ('" + o + "','shopify','S-OLD" + i + "','#OLD" + i + "','paid',900, now() - interval '" + (40 + i) + " days');" +
+    " insert into order_items (order_id, sku, product_name, quantity) select '" + o + "', 'SYN-OLD', 'Old line ' || g, 1 from generate_series(1, 900) g;").join(' ') +
+    " insert into orders (id, channel, external_order_id, order_number, status, total, placed_at) values ('" + NEW + "','shopify','S-NEW','#NEW1','paid',20, now() - interval '1 hour');" +
+    " insert into order_items (order_id, sku, product_name, quantity) values ('" + NEW + "','SYN-NEW','SYNTHETIC new line',2);");
+  ok('  2,700 older order lines in the database', q("select count(*) from order_items where order_id in (" + OLD.map(lit).join(',') + ")"), '2700');
+  const big = await store(E, 'employee').loadReturns();
+  const newLine = (big.orderLines || []).filter(l => l.order === '#NEW1').map(l => [l.sku, l.sold, l.canReturn]);
+  ok('  the newest order\'s line is on the returns screen, ready to come back', [big.ok, newLine], [true, [['SYN-NEW', 2, 2]]]);
+  ok('  and every line of the orders shown is read (2,700 + the earlier ones)', (big.orderLines || []).filter(l => /^#OLD/.test(l.order)).length, 2700);
 
   const expected = ['approve_receiving_record', 'correct_stock_movement', 'customer_return_inspections', 'customer_return_inspections:update', 'decide_customer_return', 'decide_receiving_surplus',
     'decide_supplier_return', 'order_items', 'orders', 'products', 'purchase_order_items', 'purchase_orders', 'receiving_record_lines', 'receiving_records', 'record_customer_return',

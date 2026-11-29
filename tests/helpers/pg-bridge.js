@@ -154,8 +154,15 @@ async function pgBridge(page, opts) {
       if (k === 'order') { const [c, dir] = v.split('.'); if (IDENT.test(c)) order = c + (dir === 'desc' ? ' desc' : ''); continue; }
       if (k === 'limit') { limit = Math.max(0, parseInt(v, 10) || 0); continue; }
       if (k === 'offset') continue;
-      const m = v.match(/^eq\.(.*)$/);
-      if (IDENT.test(k) && m) where.push(k + ' = ' + lit(m[1]));
+      const m = v.match(/^(eq|gt)\.(.*)$/);
+      // Nov 29: also "one of these" (in.(a,b)) and "after" (gt.x), as the deliveries-and-returns code reads
+      // only the lines of the orders it shows, page by page; PostgREST's list syntax, quotes optional
+      const inList = v.match(/^in\.\((.*)\)$/);
+      if (IDENT.test(k) && m) where.push(k + (m[1] === 'gt' ? ' > ' : ' = ') + lit(m[2]));
+      else if (IDENT.test(k) && inList) {
+        const items = inList[1] === '' ? [] : inList[1].match(/"(?:[^"\\]|\\.)*"|[^,]+/g).map(s => s.startsWith('"') ? s.slice(1, -1).replace(/\\(.)/g, '$1') : s);
+        where.push(items.length ? k + ' in (' + items.map(lit).join(',') + ')' : 'false');
+      }
       else return route.fallback();
     }
     // Nov 23: an update (supabase-js .update().eq()), as the signed-in person, so

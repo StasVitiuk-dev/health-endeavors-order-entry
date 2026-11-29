@@ -35,6 +35,8 @@
   const MAX_MOVES = 50;
   const STAFF = new Set(['owner', 'administrator', 'manager', 'employee']);   // a manager can do what an employee can (drafts/62, Nov 24)
   const MAX_UNITS = 1000000, MAX_LIST = 200;
+  const IN_CHUNK = 150;   // parents per read of their lines (the address must stay short)
+  const LINES_PAGE = MAX_LIST * 10, LINES_MAX = MAX_LIST * 100;   // lines per page; lines in all
   const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
   const isUuid = (v) => typeof v === 'string' && UUID.test(v);
   const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
@@ -89,18 +91,46 @@
       });
     }
 
+    // The lines of the parents just read (Nov 29). Before, the lines were read with no filter, at most 2,000
+    // of every purchase order or order ever made, in no set order: once a shop had more lines than that, a
+    // recent order's lines could be missing from the screen. Now only the lines of the parents shown are
+    // asked for, 150 parents at a time (a longer list would make the address too long for the gateway),
+    // page by page in id order until a page comes back short (at most LINES_MAX lines in all).
+    // { data, error } like one read.
+    async function linesOf(table, cols, column, ids) {
+      const data = [];
+      for (let i = 0; i < ids.length && data.length < LINES_MAX; i += IN_CHUNK) {
+        let after = null;
+        for (;;) {
+          let q = client.from(table).select(cols).in(column, ids.slice(i, i + IN_CHUNK));
+          if (after != null) q = q.gt('id', after);
+          const res = await q.order('id', { ascending: true }).limit(LINES_PAGE);
+          if (res && res.error) return { data: null, error: res.error };
+          const got = (Array.isArray(res && res.data) ? res.data : []).filter(isObj);
+          data.push(...got);
+          if (got.length < LINES_PAGE || data.length >= LINES_MAX || got[got.length - 1].id == null) break;
+          after = got[got.length - 1].id;
+        }
+      }
+      return { data, error: null };
+    }
+    const idsOf = (res) => (Array.isArray(res && res.data) ? res.data : []).filter(isObj).map(x => x.id).filter(isUuid);
+
     // Purchase orders the person can see that can still receive, with their lines
     // and what is still to come; plus every request waiting for the owner or an administrator.
     async function load() {
       const r = ready(); if (r) return r;
       return once('load', async function () {
-        const [po, items, recs, lines] = await Promise.all([
+        const [po, recs, waitingSurplus] = await Promise.all([
           client.from('purchase_orders').select(PO_COLUMNS.join(',')).order('created_at', { ascending: false }).limit(MAX_LIST),
-          client.from('purchase_order_items').select(ITEM_COLUMNS.join(',')).limit(MAX_LIST * 10),
           client.from('receiving_records').select(RECORD_COLUMNS.join(',')).order('submitted_at', { ascending: false }).limit(MAX_LIST),
-          client.from('receiving_record_lines').select(LINE_COLUMNS.join(',')).limit(MAX_LIST * 10),
+          // surplus still waiting for a decision, whichever delivery it came with
+          client.from('receiving_record_lines').select(LINE_COLUMNS.join(',')).eq('surplus_status', 'waiting').limit(MAX_LIST),
         ]);
-        for (const x of [po, items, recs, lines]) if (x && x.error) return refuse(friendlyError(x.error));
+        for (const x of [po, recs, waitingSurplus]) if (x && x.error) return refuse(friendlyError(x.error));
+        const items = await linesOf('purchase_order_items', ITEM_COLUMNS.join(','), 'purchase_order_id', idsOf(po));
+        const lines = await linesOf('receiving_record_lines', LINE_COLUMNS.join(','), 'record_id', idsOf(recs));
+        for (const x of [items, lines]) if (x && x.error) return refuse(friendlyError(x.error));
         const its = (items.data || []).filter(isObj);
         const orders = (po.data || []).filter(p => isObj(p) && !p.deleted_at && OPEN_PO.indexOf(p.status) >= 0).map(p => ({
           id: p.id, number: p.po_number || '(no number)', status: p.status,
@@ -110,7 +140,7 @@
         const lineRows = (lines.data || []).filter(isObj);
         const records = (recs.data || []).filter(isObj).map(x => Object.assign({}, x, { lines: lineRows.filter(l => l.record_id === x.id) }));
         return { ok: true, orders, records, waiting: records.filter(x => x.status === 'submitted'),
-          surplusWaiting: lineRows.filter(l => l.surplus_status === 'waiting') };
+          surplusWaiting: (waitingSurplus.data || []).filter(l => isObj(l) && l.surplus_status === 'waiting') };
       });
     }
 
@@ -121,18 +151,19 @@
     async function loadReturns() {
       const r = ready(); if (r) return r;
       return once('loadReturns', async function () {
-        const [ords, oItems, po, pItems, srs, crs, moves, prods] = await Promise.all([
+        const [ords, po, srs, crs, moves, prods] = await Promise.all([
           client.from('orders').select('id,order_number,status,deleted_at,placed_at').order('placed_at', { ascending: false }).limit(MAX_LIST),
-          client.from('order_items').select('id,order_id,sku,product_name,quantity').limit(MAX_LIST * 10),
           client.from('purchase_orders').select('id,po_number,status,deleted_at').order('created_at', { ascending: false }).limit(MAX_LIST),
-          client.from('purchase_order_items').select(ITEM_COLUMNS.join(',')).limit(MAX_LIST * 10),
           client.from('supplier_returns').select(SR_COLUMNS.join(',')).order('submitted_at', { ascending: false }).limit(MAX_LIST),
           client.from('customer_return_inspections').select(CR_COLUMNS.join(',')).order('received_at', { ascending: false }).limit(MAX_LIST),
           client.from('stock_movements').select(MOVE_COLUMNS.join(',')).order('id', { ascending: false }).limit(MAX_MOVES),
           client.from('products').select('id,sku,name').limit(MAX_LIST * 5),
         ]);
         for (const x of [srs, crs]) if (x && x.error) { const m = friendlyError(x.error); return refuse(m, { installed: !/not installed/.test(m) }); }
-        for (const x of [ords, oItems, po, pItems, moves, prods]) if (x && x.error) return refuse(friendlyError(x.error));
+        for (const x of [ords, po, moves, prods]) if (x && x.error) return refuse(friendlyError(x.error));
+        const oItems = await linesOf('order_items', 'id,order_id,sku,product_name,quantity', 'order_id', idsOf(ords));
+        const pItems = await linesOf('purchase_order_items', ITEM_COLUMNS.join(','), 'purchase_order_id', idsOf(po));
+        for (const x of [oItems, pItems]) if (x && x.error) return refuse(friendlyError(x.error));
         const rows = (x) => (Array.isArray(x && x.data) ? x.data : []).filter(isObj);
         const cr = rows(crs), sr = rows(srs);
         const orders = {}; rows(ords).filter(o => !o.deleted_at && !/cancel/i.test(String(o.status || ''))).forEach(o => { orders[o.id] = o; });
