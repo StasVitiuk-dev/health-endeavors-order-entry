@@ -100,6 +100,29 @@ test('a note being typed survives the calendar redrawing itself (Refresh, or the
   await expect.poll(() => backend.tables.calendar_notes[0].note).toBe('SYNTHETIC changed in another tab, and samples');
 });
 
+test('notes that could not be read are said so; a missing notes table stays quiet (Nov 29)', async ({ page, backend }) => {
+  backend.tables.calendar_notes = [{ event_uid: 'uid-work', note: 'SYNTHETIC first note' }];
+  // a real failure: the events still show, and the page says the notes are missing
+  await page.route(/\/rest\/v1\/calendar_notes\?/, (route) => route.request().method() === 'GET'
+    ? route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'XX000', message: 'synthetic failure' }) })
+    : route.fallback());
+  await page.click('#refreshBtn');
+  await expect(page.locator('#calBody')).toContainText('SYNTHETIC standup');
+  await expect(page.locator('#dashError')).toContainText('Some calendar notes could not be read');
+  // the notes table not installed (as the calendar allows): no message
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await page.evaluate(() => { const e = document.getElementById('dashError'); e.style.display = 'none'; e.textContent = ''; });
+  await page.route(/\/rest\/v1\/calendar_notes\?/, (route) => route.request().method() === 'GET'
+    ? route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ code: 'PGRST205', message: "Could not find the table 'public.calendar_notes' in the schema cache" }) })
+    : route.fallback());
+  const read = page.waitForResponse(r => r.url().includes('/rest/v1/calendar_notes') && r.request().method() === 'GET');
+  await page.click('#refreshBtn');
+  await read;
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('#calBody')).toContainText('SYNTHETIC standup');
+  await expect(page.locator('#dashError')).not.toContainText('calendar notes');
+});
+
 test('saving a note on an event stores it by the event\'s id (so it survives the sync)', async ({ page, backend }) => {
   await page.locator('#calBody .calEvent[data-uid="uid-work"] .eTitle').click();
   const box = page.locator('.calNoteBox[data-noteuid="uid-work"]');

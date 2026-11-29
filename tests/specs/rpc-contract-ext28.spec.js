@@ -10,9 +10,16 @@ test('every checked call from the dashboard matches its draft', () => {
   const r = C.run();
   expect(r.problems).toEqual([]);
   // the tool really reads the calls (it can never pass by finding nothing)
-  expect(r.checked).toBeGreaterThanOrEqual(36);   // 31 calls + the 5 stock-step install probes
+  expect(r.checked).toBeGreaterThanOrEqual(40);   // 31 calls + the 5 stock-step install probes + 4 from the program drafts
   // production's own functions are listed, not judged; a new name here means a call with no draft
   expect(r.notDraft).toEqual(['employee_activity', 'employee_activity_areas', 'employee_activity_people', 'get_agent_cron_status', 'global_search', 'list_my_sessions', 'log_customer_data_access', 'revoke_my_session']);
+});
+
+test('the programs deployed beside the dashboard are checked too (Shopify orders, payouts, people helper)', () => {
+  const { sql, js } = C.readRepo(require('path').resolve(__dirname, '..', '..'));
+  const edge = C.calls(Object.fromEntries(Object.entries(js).filter(([f]) => f.includes('edge-drafts'))));
+  expect(edge.map(c => c.name).sort()).toEqual(['check_shopify_payouts', 'people_allow', 'people_register', 'save_shopify_order']);
+  expect(C.check(C.definitions(sql), edge)).toEqual({ checked: 4, problems: [], notDraft: [] });
 });
 
 test('the check catches a misspelt argument, a missing required one and an unknown function (planted)', () => {

@@ -44,6 +44,47 @@ test.describe('the rules on the dashboard side (no browser)', () => {
     expect(await M.createStore({ client: client({}), enabled: false }).take(id(1))).toMatchObject({ ok: false, off: true });
   });
 
+  test('the waiting list: a few large orders filling one read never make another order look waiting', async ({}, ti) => {
+    node(ti);
+    // made-up database: each 'take' record is one line of an order. Order 1 has 900 lines taken (more than one
+    // read of 800 holds), order 2 has taken nothing, order 3 has 5 lines taken. The fake reads like the
+    // database: only the orders asked for, at most `limit` records, in its own order (order 1's records first).
+    const recent = new Date(Date.now() - 86400000).toISOString();
+    const orders = [1, 2, 3].map(n => ({ id: id(n), order_number: '#100' + n, status: 'paid', placed_at: recent, deleted_at: null }));
+    const moves = [];
+    for (let i = 0; i < 900; i++) moves.push({ order_id: id(1), kind: 'take' });
+    for (let i = 0; i < 5; i++) moves.push({ order_id: id(3), kind: 'take' });
+    const reads = [];
+    const client = (failSecond) => ({ from: (t) => { const q = { t };
+      const chain = { select: () => chain, gte: () => chain, is: () => chain, order: () => chain, eq: () => chain,
+        in: (k, v) => { q.ids = v; return chain; },
+        limit: async (n) => {
+          if (t === 'orders') return { data: orders };
+          reads.push(q.ids.slice());
+          if (failSecond && reads.length === 2) return { error: { message: 'TypeError: Failed to fetch' } };
+          return { data: moves.filter(m => q.ids.includes(m.order_id)).slice(0, n) };
+        } };
+      return chain; } });
+    const got = await M.createStore({ client: client(false) }).waiting(14);
+    expect(got).toMatchObject({ ok: true, more: false });
+    expect(got.orders.map(o => o.order_number)).toEqual(['#1002']);   // order 3 has taken its stock: not waiting
+    // the first read came back full (800 of order 1's records), so it asked again for orders 2 and 3 only,
+    // then for order 2 alone, which has none: the list is exact
+    expect(reads).toEqual([[id(1), id(2), id(3)], [id(2), id(3)], [id(2)]]);
+    // a failed second read is said, never shown as a list that may be wrong
+    reads.length = 0;
+    expect(await M.createStore({ client: client(true) }).waiting(14)).toMatchObject({ ok: false });
+    // small orders: a second read only confirms the waiting ones have none
+    moves.splice(0, 900);
+    reads.length = 0;
+    expect((await M.createStore({ client: client(false) }).waiting(14)).orders.map(o => o.order_number)).toEqual(['#1001', '#1002']);
+    expect(reads).toEqual([[id(1), id(2), id(3)], [id(1), id(2)]]);
+    // a server that hands over fewer rows per reply than asked (here 300): still exact
+    moves.push(...Array.from({ length: 900 }, () => ({ order_id: id(1), kind: 'take' })));
+    const capped = { from: (t) => { const c = client(false).from(t); const lim = c.limit; c.limit = (n) => lim(Math.min(n, 300)); return c; } };
+    expect((await M.createStore({ client: capped }).waiting(14)).orders.map(o => o.order_number)).toEqual(['#1002']);
+  });
+
   test('finding an order: a live one first; a deleted one only when it is the only one, marked deleted', async ({}, ti) => {
     node(ti);
     const asked = [];
@@ -271,6 +312,31 @@ test.describe('on the Orders page', () => {
     await expect(list.locator('button[data-oswait]')).toHaveText(['#1002']);
     expect(backend.tableWrites()).toEqual([]);
     expect(await host.evaluate(unnamedControls)).toEqual([]);
+  });
+
+  test('an order taken while the first waiting list is still on its way never stays listed as waiting (Nov 29)', async ({ page, backend }) => {
+    install(backend);
+    const day = (n) => new Date(Date.now() - n * 86400000).toISOString();
+    backend.tables.orders[0].placed_at = day(1); backend.tables.orders[1].placed_at = day(2);
+    // the first waiting-list read is answered by the database at once (nothing taken yet) but arrives late
+    let release; const gate = new Promise(r => { release = r; }); let held = 0;
+    await page.route(/\/rest\/v1\/order_stock_moves\?.*kind=eq\.take/, async (route) => {
+      if (held++ === 0) { await gate; return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '[]' }); }
+      return route.fallback();
+    });
+    await on(page);
+    await login(page);
+    await gotoPage(page, 'ordersPanel');
+    const host = page.locator('#orderStockHost');
+    await host.locator('#osOrder').fill('1001');
+    await host.locator('#osOrder').press('Enter');
+    const take = host.locator('button[data-os="take"]');
+    await take.click(); await take.click();
+    await expect(host.locator('[data-osmessage]')).toContainText('Taken off stock');
+    release();
+    // the late answer is from before the take: the list is read again, and #1001 is not on it
+    await expect(host.locator('[data-oswaiting] button[data-oswait]')).toHaveText(['#1002']);
+    expect(held).toBeGreaterThan(1);
   });
 
   test('two orders with the same number (two channels): the person chooses; the waiting list opens the exact one', async ({ page, backend }) => {

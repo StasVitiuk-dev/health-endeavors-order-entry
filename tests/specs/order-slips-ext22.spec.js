@@ -73,6 +73,23 @@ test('a long order continues on a second label with the heading repeated', async
   expect(pdfPages(await page.pdf({ preferCSSPageSize: true }))).toEqual(['288x432', '288x432']);
 });
 
+test('a 4 x 6 slip stays 4 x 6 even when the browser says "after print" before laying out the pages (Nov 29)', async ({ page, backend, browserName }, ti) => {
+  test.skip(ti.project.name !== 'desktop' || browserName !== 'chromium', 'PDF needs Chromium; run once');
+  // GitHub, Nov 29: a 4 x 6 slip came out Letter once. The test browser's PDF sends "before print" and "after
+  // print" itself, and the page used to switch the label sheet off "after print"; when that arrived before the
+  // pages were laid out, the slip went on Letter. Here "after print" arrives first, every time (the PDF then
+  // sends its own "before print", as the slip's own print would).
+  await open(page, backend, true);
+  await page.locator('#ordersTableWrap tr[data-id="o1"] [data-slip="4x6"]').click();
+  expect(await printed(page)).toBe(1);
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await labelSheetLoaded(page);
+  expect(pdfPages(await page.pdf({ preferCSSPageSize: true }))).toEqual(['288x432']);
+  // and a print the dashboard did not start (Cmd+P) afterwards goes on Letter
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+  await expect(page.locator('#labelPrintCss')).toHaveAttribute('media', 'not all');
+});
+
 test('the printer test pages print one page each on the right paper, black only', async ({ page, backend, browserName }, ti) => {
   test.skip(ti.project.name !== 'desktop' || browserName !== 'chromium', 'PDF needs Chromium; run once');
   await page.emulateMedia({ colorScheme: 'dark' });
@@ -105,6 +122,26 @@ test('an order with no lines on file says so and opens no print window', async (
   await page.locator('#ordersTableWrap tr[data-id="o2"] [data-slip="4x6"]').click();
   await expect(page.locator('#orderSlipsHost [data-slipmessage]')).toHaveText('Order SYN-1002 has no items on file, so there is nothing to put on a slip.');
   expect(await printed(page)).toBe(0);
+});
+
+test('a busy list (more than 2,000 order lines): every slip still carries all of its own lines (Nov 29)', async ({ page, backend }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'run once');
+  seedBusiness(backend);
+  // 2,100 lines of order o5 stored before o1's two lines, as an older busy order's would be. Before Nov 29
+  // the slips read at most 2,000 lines in one go, so o1 came out "no items on file" (or short).
+  backend.tables.order_items.unshift(...Array.from({ length: 2100 }, (_, k) => ({ id: 'oa-' + String(k).padStart(5, '0'), order_id: 'o5', sku: 'SYN-BULK', product_name: 'SYNTHETIC bulk', quantity: 1 })));
+  await page.addInitScript(() => { localStorage.setItem('he_order_slips', 'on'); window.print = () => { window.__printed = (window.__printed || 0) + 1; }; });
+  await login(page); await gotoPage(page, 'ordersPanel');
+  await expect(async () => {
+    await page.locator('#ordersTableWrap tr[data-id="o1"] [data-slip="4x6"]').click();
+    expect(await printed(page)).toBe(1);
+  }).toPass({ timeout: 10000 });
+  const host = page.locator('#invoicePrintHost');
+  await expect(host).toContainText('SYN-A');
+  await expect(host).toContainText('SYN-X');
+  // read page by page: no single reply holds more than 1,000 lines, and the list of orders stays in the address
+  const reads = backend.requests.filter(r => r.table === 'order_items' && r.method === 'GET');
+  expect(reads.length).toBeGreaterThan(1);
 });
 
 test('pressed while the order lines are still loading: says so, opens no print window, works a moment later', async ({ page, backend }, ti) => {

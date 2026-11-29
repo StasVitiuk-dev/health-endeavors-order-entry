@@ -4,16 +4,30 @@ Status: CURRENT · written Nov 28 (daytime) while Claude worked alone. It replac
 `MORNING_LIST_2026-11-28.md` (kept for its details; everything still open there is carried over below).
 Nothing here was merged, installed, switched on or sent by Claude.
 
-**Where things stand:** #163 is merged and live (Nov 28, about 4 AM Central; nothing installed). The next
-bundle is **#164**; Claude writes "Ready" on it when its checks pass. FIX 3 is installed; its 24-hour check is
-tonight (section 5). Launch target about **Dec 10** (12 days), and it depends above all on the product list.
+**Where things stand (updated Nov 29, night):** you merged **#164, #165 and #166** just before midnight; nothing
+is installed. FIX 3's 24-hour check passed (section 5). Launch target about **Dec 10**, and it depends above all on
+the product list.
+
+**Overnight Nov 29: one pull request, #167, Ready, all checks green (merge it the usual way; nothing live changes except that a 4 x 6 label can no longer slip onto Letter paper):** four screens could
+leave things out once the shop is busy, because each read a capped list in one go. All four are switched off or not
+installed yet, so nothing live was affected. Each fix has a test that fails on the old version:
+- **Stock per order:** with a few large orders, an order that had already taken its stock could be listed as waiting.
+- **Returns:** past about 2,000 order lines, a recent order's lines could be missing from the returns screen.
+- **Packing slips:** on a busy Orders list, a slip could print with lines missing, or say "no items on file".
+- **Batch recall:** a batch sold to more than about 150 customers could not be traced at all (the request was too
+  long for the gateway).
+- **4 x 6 labels:** the dashboard switched the 4 x 6 paper off when the browser said "printing finished"; when a browser
+  says that too early, a label could print on Letter. Each print button now chooses the paper when printing starts.
+  Optional check after merging: Orders → a 4 x 6 slip → Print preview shows a 4 x 6 label; Cmd+P on the page shows Letter.
+- **Added on Nov 29 daytime (same pull request):** the returns screen's "can come back" now counts every return check, not
+  only the newest 200; the manual-order page no longer lists an order that has items as "saved without any items"; Business
+  Continuity and the calendar now say "could not be read" when a read fails, instead of "nothing recorded" or no notes.
 
 ## 1. Two minutes
 
 - Feature Flags on the live dashboard (hard refresh): send a screenshot of the new row **Stock per order:
   Not installed yet** (it confirms #163 arrived as tested).
-- #164 is **Ready** (all checks green, Nov 28): tick the bypass box, then **Merge pull request** → **Confirm merge**.
-  Then #165 (the Nov 30 bundle) the same way, once it says "Ready".
+- ~~Merge the three Ready bundles, #164, #165, #166~~: done Nov 28, about 11:15 PM Central.
 
 ## 2. Answers that decide the launch date (most important first)
 
@@ -43,15 +57,22 @@ tonight (section 5). Launch target about **Dec 10** (12 days), and it depends ab
 2. Query C: does anything else change stock? `QUERY_C_OWNER_RUN_GUIDE.md` (say "ready for Query C").
 3. The three R9 looks (question 2 above).
 
-## 5. Tonight (about 6:20 PM Central)
+## 5. Tonight (about 6:20 PM Central): DONE
 
-The 24-hour check after FIX 3: one read-only query (in `PRODUCTION_CHANGE_LOG.md`, "The 24-hour check");
-Claude sends it in the chat; you run it and paste the result. It confirms the midnight, 3 AM and 6:05 PM jobs
-ran without errors.
+**Done Nov 29, about 12:13 AM Central:** you ran it; all six jobs show `succeeded`, none failed, and the counts match each
+job's schedule. Recorded in `PRODUCTION_CHANGE_LOG.md` (FIX 3). Nothing more to do here.
+
+The 24-hour check after FIX 3: one read-only query (in `PRODUCTION_CHANGE_LOG.md`, "The 24-hour check", over the
+last 26 hours); Claude sends it in the chat; you run it and paste the result. It confirms the midnight, 3 AM and
+6:05 PM jobs ran without errors. (Tested Nov 28 on made-up runs: it names any failure and leaves older ones out.)
 
 ## 6. Still open from earlier (skip any you already answered)
 
 - The two-week plan: **go**, or what to change.
+- **The always-red "Screenshots" check (#144, about 10 minutes, after merging #164–#166):** GitHub → **Actions** →
+  **Dashboard CI** → **Run workflow** → branch `main` → tick **update_screenshots** → **Run workflow**. When it finishes,
+  open the run → **Artifacts** → download `screenshots-…` and send me the file (made-up data only). I check every
+  picture and put them in a pull request; then the check turns green and catches real look changes again.
 - **New, small (Nov 28 afternoon):** should the Ready to launch line "The database steps are installed" also check the
   stock steps R1–R5, the request keys and the nightly check? Today it checks the 5 record-saving steps only; those seven
   are on your launch-day list (question 5) and you look at them by hand. The dashboard can already tell whether they are
@@ -77,6 +98,8 @@ ran without errors.
   5 database steps your launch plan needs (tax rates, invoices, money differences, deliveries and returns, stock per order).
   Before, it counted all 13, so it could never say ready unless you installed the 8 the plan leaves for after launch
   (supplier documents, costs, batches, email, my settings, reviews, people, drop-off). Tell me if you want any of those counted.
-- **The bundle after that (`claude/daily-2026-12-01`, no pull request yet):** every small read-only look your pages
+- **#166 (Ready, all green; merge it after #165):** every small read-only look your pages
   ask you to run (before a step, the R9 looks, tonight's FIX 3 job check, the backup report) is now run word for
   word by a test, read only, so a typo cannot cost you an evening; item 22's after-check is tested too.
+- **Next (`claude/daily-2026-12-02`, no pull request yet):** the database-call check also covers the programs you
+  will deploy beside the dashboard (Shopify orders, payouts, people helper): their 4 calls match their drafts.

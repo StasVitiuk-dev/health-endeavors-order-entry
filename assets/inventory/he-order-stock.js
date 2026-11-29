@@ -33,6 +33,7 @@
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const MAX_LINES = 200;
   const WAITING_MAX = 50;   // orders read for the waiting list
+  const MOVES_PER_READ = MAX_LINES * 4;   // 'take' records asked for at once by the waiting list
 
   function friendlyError(err) {
     const code = err && err.code != null ? String(err.code) : '';
@@ -147,10 +148,26 @@
         const rows = (Array.isArray(o && o.data) ? o.data : []).filter(isObj);
         const ids = rows.map(x => str(x.id)).filter(x => UUID.test(x));
         if (!ids.length) return { ok: true, orders: [] };
-        const m = await client.from('order_stock_moves').select('order_id, kind').in('order_id', ids).eq('kind', 'take').limit(MAX_LINES * 4);
-        if (m && m.error) return refuse(friendlyError(m.error));
+        // Each line of an order adds one 'take' record, so a few large orders can fill one read. After each
+        // read, ask again only for the orders it did not show, until a read shows none of them: every record
+        // belongs to an order still being asked about, so each round leaves at least one order out and the
+        // loop ends (at most WAITING_MAX + 1 rounds; usually two). An order is never listed as waiting only
+        // because a read was full, whatever number of rows the server hands over per reply.
+        const took = [];
+        let ask = ids;
+        while (ask.length) {
+          const m = await client.from('order_stock_moves').select('order_id, kind').in('order_id', ask).eq('kind', 'take').limit(MOVES_PER_READ);
+          if (m && m.error) return refuse(friendlyError(m.error));
+          const got = (Array.isArray(m && m.data) ? m.data : []).filter(isObj);
+          took.push(...got);
+          if (!got.length) break;
+          const seen = new Set(got.map(x => str(x.order_id)));
+          const rest = ask.filter(x => !seen.has(x));
+          if (rest.length === ask.length) break;   // a read naming none of them: nothing more to learn
+          ask = rest;
+        }
         // more: the newest WAITING_MAX orders were read, so older ones of the period were not checked here
-        return { ok: true, orders: waiting(rows, m && m.data), more: rows.length >= WAITING_MAX };
+        return { ok: true, orders: waiting(rows, took), more: rows.length >= WAITING_MAX };
       });
     }
     return { findOrder, openOrder, forOrder, waiting: recentWaiting, take: (id) => call('take_order_stock', id), giveBack: (id) => call('give_back_order_stock', id) };

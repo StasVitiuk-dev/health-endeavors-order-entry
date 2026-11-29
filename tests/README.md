@@ -53,7 +53,7 @@ and at low priority. A test that makes a PDF straight after the click can get Le
 The browser tests run against a stand-in database, so they cannot see a page sending an argument a draft
 does not have. Two checks close that gap:
 - `tools/rpc-contract.js` (run by `specs/rpc-contract-ext28.spec.js`): every call to a database function
-  in `assets/` (also one sending no values) is compared with the function its SQL draft defines (the name, every argument name sent,
+  in `assets/` and in the program drafts of `docs/ops/edge-drafts/` (also one sending no values) is compared with the function its SQL draft defines (the name, every argument name sent,
   every required argument present). A planted mistake must be caught, so it can never pass by reading
   nothing. Production's own functions (no draft) are listed, not judged.
 - `tools/draft-table-contract.js` (same spec): every column the dashboard reads from a table that only a draft

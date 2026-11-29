@@ -19,6 +19,7 @@
 // sleep and now. Works in Deno (the Edge Function) and in Node (the test).
 
 export const API_VERSION = '2026-10';
+export const TX_LEAD_DAYS = 31;      // transactions are read from this many days before the payouts (a monthly payout schedule)
 export const MAX_PAGES = 40;           // 40 pages x 100 = 4,000 transactions per run at most
 export const PAGE_SIZE = 100;
 
@@ -112,13 +113,25 @@ export async function runSync(opts) {
   const problems = [];
   // Shopify's search fields: payouts by issued_at, balance transactions by processed_at
   const P = await pages(o.fetchJson, sleep, PAYOUTS_QUERY, 'payouts', 'issued_at:>=' + since);
-  const T = await pages(o.fetchJson, sleep, TRANSACTIONS_QUERY, 'balanceTransactions', 'processed_at:>=' + since);
+  // Transactions from TX_LEAD_DAYS earlier (Nov 29): a payout pays out transactions processed before it was
+  // issued (days before on a daily schedule, up to a month on a monthly one). Read from the same day as the
+  // payouts, the oldest payouts of the period would lack their earliest transactions on a first run (or after a
+  // long pause) and be recorded as money differences that are not real.
+  const txSince = new Date(Date.parse(since + 'T00:00:00Z') - TX_LEAD_DAYS * 86400000).toISOString().slice(0, 10);
+  const T = await pages(o.fetchJson, sleep, TRANSACTIONS_QUERY, 'balanceTransactions', 'processed_at:>=' + txSince);
   const payouts = [], txs = [];
   P.nodes.forEach(n => { const m = mapPayout(n); if (m.error) problems.push(m.error); else payouts.push(m.row); });
   T.nodes.forEach(n => { const m = mapTransaction(n); if (m.error) problems.push(m.error); else txs.push(m.row); });
-  if (!P.complete || !T.complete) problems.push('more than ' + (MAX_PAGES * PAGE_SIZE) + ' records since ' + since + '; the rest is fetched on the next run');
   if (payouts.length) await o.db.upsert('shopify_payouts', payouts);
   if (txs.length) await o.db.upsert('shopify_balance_transactions', txs);
+  // Nov 29: the payout check compares each payout with its transactions. When not every record of the period
+  // could be read, a payout whose transactions were not read would be recorded as a money difference that is
+  // not real, so the check is not run this time and the run says why (its line comes first, so the 20-line
+  // cap never drops it).
+  if (!P.complete || !T.complete) {
+    problems.unshift('more than ' + (MAX_PAGES * PAGE_SIZE) + ' records since ' + since + ': not every record was read, so the payout check was not run this time (it would report differences that are not real). Ask Claude to shorten the period');
+    return { ok: true, since, payouts: payouts.length, transactions: txs.length, newDifferences: 0, checked: false, problems: problems.slice(0, 20) };
+  }
   const added = await o.db.rpc('check_shopify_payouts');
-  return { ok: true, since, payouts: payouts.length, transactions: txs.length, newDifferences: Number(added) || 0, problems: problems.slice(0, 20) };
+  return { ok: true, since, payouts: payouts.length, transactions: txs.length, newDifferences: Number(added) || 0, checked: true, problems: problems.slice(0, 20) };
 }

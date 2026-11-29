@@ -7,7 +7,9 @@
 //   const bridge = await pgBridge(page, { tables, rpcs, role, setupSql, install })
 //
 // * tables / rpcs: the only REST tables and functions sent to Postgres; every
-//   other call falls through to the stand-in as usual.
+//   other call falls through to the stand-in as usual. Reads on those tables may filter
+//   by eq., gt. and in.(...) (Nov 29) and order by one column; anything else (joins,
+//   other filters) also falls through to the stand-in.
 // * role: the signed-in test person's role IN POSTGRES. Their id is the stand-in
 //   owner's id, so "who recorded it" lines up with the page. The page's own idea
 //   of the role comes from the stand-in profile, which a test may set differently
@@ -146,7 +148,10 @@ async function pgBridge(page, opts) {
     const table = parts[0];
     if (!(o.tables || []).includes(table) || (req.method() !== 'GET' && req.method() !== 'PATCH')) return route.fallback();
     const cols = (url.searchParams.get('select') || '*').split(',').map(s => s.trim());
-    if (!cols.every(c => c === '*' || IDENT.test(c))) return route.fallback();   // joins etc. stay with the stand-in
+    // Nov 29: a read of a bridged table that cannot be passed on is noted in calls ('stand-in <table> …'), so a
+    // test can tell it was answered by made-up data, not the database (HE_PG_TRACE=1 also prints it)
+    const standIn = (why) => { const line = 'stand-in ' + table + ' (' + why + ')'; calls.push(line); if (process.env.HE_PG_TRACE) console.error('[pg-bridge] ' + line + ': ' + url.search.slice(0, 200)); return route.fallback(); };
+    if (!cols.every(c => c === '*' || IDENT.test(c))) return standIn('select with joins');   // joins etc. stay with the stand-in
     const where = [];
     let order = null, limit = null;
     for (const [k, v] of url.searchParams) {
@@ -154,16 +159,23 @@ async function pgBridge(page, opts) {
       if (k === 'order') { const [c, dir] = v.split('.'); if (IDENT.test(c)) order = c + (dir === 'desc' ? ' desc' : ''); continue; }
       if (k === 'limit') { limit = Math.max(0, parseInt(v, 10) || 0); continue; }
       if (k === 'offset') continue;
-      const m = v.match(/^eq\.(.*)$/);
-      if (IDENT.test(k) && m) where.push(k + ' = ' + lit(m[1]));
-      else return route.fallback();
+      const m = v.match(/^(eq|gt)\.(.*)$/);
+      // Nov 29: also "one of these" (in.(a,b)) and "after" (gt.x), as the deliveries-and-returns code reads
+      // only the lines of the orders it shows, page by page; PostgREST's list syntax, quotes optional
+      const inList = v.match(/^in\.\((.*)\)$/);
+      if (IDENT.test(k) && m) where.push(k + (m[1] === 'gt' ? ' > ' : ' = ') + lit(m[2]));
+      else if (IDENT.test(k) && inList) {
+        const items = inList[1] === '' ? [] : inList[1].match(/"(?:[^"\\]|\\.)*"|[^,]+/g).map(s => s.startsWith('"') ? s.slice(1, -1).replace(/\\(.)/g, '$1') : s);
+        where.push(items.length ? k + ' in (' + items.map(lit).join(',') + ')' : 'false');
+      }
+      else return standIn('filter ' + k + '=' + String(v).split('.')[0]);
     }
     // Nov 23: an update (supabase-js .update().eq()), as the signed-in person, so
     // the table's own row rules and triggers decide. Never without a filter.
     if (req.method() === 'PATCH') {
       const body = req.postDataJSON() || {};
       const sets = Object.keys(body).filter(k => IDENT.test(k)).map(k => k + ' = ' + val(body[k]));
-      if (!where.length || !sets.length) return route.fallback();
+      if (!where.length || !sets.length) return standIn('update without a filter');
       calls.push('update ' + table);
       const r = await asUser('with u as (update public.' + table + ' set ' + sets.join(', ') + ' where ' + where.join(' and ') + ' returning *) select coalesce(jsonb_agg(to_jsonb(u)), \'[]\'::jsonb) from u', true);
       if (r.error) return reply(route, status(r.error.code), r.error);

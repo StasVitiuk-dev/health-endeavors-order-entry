@@ -257,9 +257,18 @@ if (window.__sbLoadFailed || !window.supabase) {
         .eq('entered_by', user.id).eq('source', 'manual').is('deleted_at', null).gte('created_at', since)
         .order('created_at', { ascending: false }).limit(50);
       if (error || !recent || !recent.length) return;
-      const { data: lines, error: linesErr } = await sb.from('order_items').select('order_id').in('order_id', recent.map(o => o.id));
-      if (linesErr) return;
-      const withLines = new Set((lines || []).map(l => l.order_id));
+      // Nov 29: a reply holds at most 1,000 lines, so one reading could miss the lines of some orders and call them
+      // empty; ask again for the orders not seen yet, until a reply brings none (each round settles at least one)
+      const withLines = new Set();
+      let ask = recent.map(o => o.id);
+      while (ask.length) {
+        const { data: lines, error: linesErr } = await sb.from('order_items').select('order_id').in('order_id', ask).limit(1000);
+        if (linesErr) return;
+        const got = (lines || []).map(l => l && l.order_id).filter(id => ask.includes(id));
+        if (!got.length) break;
+        got.forEach(id => withLines.add(id));
+        ask = ask.filter(id => !withLines.has(id));
+      }
       const empty = recent.filter(o => !withLines.has(o.id));
       if (!empty.length) { box.hidden = true; return; }
       // EXT6: the old advice ("re-enter the same order on this device") made

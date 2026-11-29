@@ -140,3 +140,36 @@ test.describe('Adding a supplier', () => {
     expect(dialogs).toBe(0);
   });
 });
+
+// Nov 29: the two "live signals" under the calendar sync and the AI service never looked at their reply's error, so a
+// read that failed said "No sync recorded yet" / "No AI call logged yet", the same as nothing having happened.
+test.describe('Business Continuity live signals', () => {
+  test.beforeEach(async ({ backend }) => {
+    backend.tables.service_status = [
+      { id: 'svc-c', service_name: 'Apple Calendar Sync', category: 'sync', status: 'operational', notes: null, updated_at: '2026-10-01T10:00:00Z' },
+      { id: 'svc-a', service_name: 'Anthropic AI API', category: 'ai', status: 'operational', notes: null, updated_at: '2026-10-01T10:00:00Z' },
+    ];
+    backend.tables.calendar_events = [];
+    backend.tables.ai_decision_log = [];
+  });
+  const row = (page, id) => page.locator(`#continuityWrap .approvalRow[data-id="${id}"]`);
+
+  test('nothing recorded yet: says so', async ({ page }) => {
+    await login(page);
+    await open(page, 'continuityPanel');
+    await expect(row(page, 'svc-c')).toContainText('No sync recorded yet.');
+    await expect(row(page, 'svc-a')).toContainText('No AI call logged yet.');
+  });
+
+  test('a read that failed says it could not be read, never "nothing recorded"', async ({ page }) => {
+    await login(page);
+    const fail = (route) => route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: 'XX000', message: 'synthetic failure' }) });
+    await page.route(/\/rest\/v1\/calendar_events\?select=synced_at/, fail);
+    await page.route(/\/rest\/v1\/ai_decision_log\?select=created_at&agent_key/, fail);
+    await open(page, 'continuityPanel');
+    await expect(row(page, 'svc-c')).toContainText('Could not read the last sync.');
+    await expect(row(page, 'svc-a')).toContainText('Could not read the last AI call.');
+    await expect(page.locator('#continuityWrap')).not.toContainText('No sync recorded yet.');
+    await expect(page.locator('#continuityWrap')).not.toContainText('No AI call logged yet.');
+  });
+});

@@ -2585,6 +2585,8 @@
       host.replaceChildren(wrap('stored',
         h('p', { class: 'hint u-mt-n2' }, 'Recorded payments from the database. Paid amounts and status follow the recorded payments; a payment entered in error is reversed with a reason, never edited or deleted.'),
         h('p', { class: 'u-fs-12 u-mt-4', role: 'status', 'data-ipmessage': '1' }, invPayMessage),
+        // Nov 29: the newest 200 invoices are read (drafts included); say so when there may be older ones
+        L.truncated ? h('p', { class: 'hint', 'data-iptruncated': '1' }, 'Only the newest 200 invoices are read here, drafts included. An older invoice that is still owed is not on this list.') : null,
         list,
         open ? invPayDetail(open, pays) : null));
     }
@@ -7310,16 +7312,27 @@
     }
     // Nov 23: the 4 x 6 label sheet (assets/print/he-print-label.css) is on only
     // while a label slip prints; everything else keeps US Letter.
+    // Nov 29: every print button of the dashboard chooses the paper itself (these two functions), just
+    // before it prints. A print that did not come from one of them (the browser's own Print, Cmd+P) is
+    // put back on US Letter when it starts ("beforeprint"). Before Nov 29 the sheets were switched off
+    // "after print"; some browsers send that event before the pages are laid out (the test browser's PDF
+    // does, and a 4 x 6 slip then came out Letter on GitHub once), so a label could print on Letter.
+    let printPaperChosen = false;
     function setLabelSheet(on) {
       const l = document.getElementById('labelPrintCss'); if (!l) return;
       l.media = on ? 'print' : 'not all';
+      printPaperChosen = true;
     }
     // Nov 24: the small sticker roll (assets/print/he-print-sticker.css), the same way
     function setStickerSheet(on) {
       const l = document.getElementById('stickerPrintCss'); if (!l) return;
       l.media = on ? 'print' : 'not all';
+      printPaperChosen = true;
     }
-    window.addEventListener('afterprint', function () { setLabelSheet(false); setStickerSheet(false); });
+    window.addEventListener('beforeprint', function () {
+      if (!printPaperChosen) { setLabelSheet(false); setStickerSheet(false); }
+      printPaperChosen = false;
+    });
     document.addEventListener('click', function (e) {
       const t = e.target.closest('[data-print]'); if (!t) return;
       const what = t.getAttribute('data-print');
@@ -7377,10 +7390,14 @@
     }
     function loadOrderStock() { if (osHost(orderStockOn() && !!osMod())) { renderOrderStock(); osLoadWaiting(); } }
     // Nov 28: the recent orders (last 14 days) that have not taken their stock yet, so none is forgotten
+    // Nov 29: a reading asked for while another is on its way (after a take or a give-back) is not dropped: the
+    // one on its way may have been answered before that change, so the list is read once more when it arrives
+    let osWaitAgain = false;
     async function osLoadWaiting() {
       const store = osStore(); if (!store || !(currentUserRole === 'owner' || currentUserRole === 'administrator')) return;
       const r = await store.waiting(14);
-      if (r.busy) return;
+      if (r.busy) { osWaitAgain = true; return; }
+      if (osWaitAgain) { osWaitAgain = false; return osLoadWaiting(); }
       osState.waiting = r.ok ? r.orders : null;
       osState.waitingMore = !!(r.ok && r.more);
       renderOrderStock();
@@ -7755,18 +7772,23 @@
     // window straight away (Safari can refuse a print window opened after a wait).
     // Lot is left blank to write by hand. Not an invoice, not a carrier label (the
     // shipping label with the barcode comes from Shopify). Printing reads only.
-    let slipOrders = [], slipItems = {}, slipItemsError = '', slipItemsLoading = false;
+    // Nov 29: every line of every order on the list, read in batches and page by page (fetchAllRowsIn), so a
+    // slip is never printed with lines missing. Before, one read of at most 2,000 lines in no set order could
+    // cut an order's lines off when the list was long. A newer reading (Show more, a refresh) wins over an
+    // older one that answers late.
+    let slipOrders = [], slipItems = {}, slipItemsError = '', slipItemsLoading = false, slipSeq = 0;
     async function prefetchSlipItems(ids) {
+      const seq = ++slipSeq;
       slipItemsError = '';
-      if (!ids.length) { slipItems = {}; return; }
+      if (!ids.length) { slipItems = {}; slipItemsLoading = false; return; }
       slipItemsLoading = true;
       try {
-        const { data, error } = await supabase.from('order_items').select('id, order_id, sku, product_name, quantity').in('order_id', ids).limit(2000);
-        if (error) throw error;
+        const data = await fetchAllRowsIn('order_items', 'id, order_id, sku, product_name, quantity', 'order_id', ids);
+        if (seq !== slipSeq) return;
         const by = {}; (data || []).forEach(r => { (by[r.order_id] = by[r.order_id] || []).push(r); });
         slipItems = by;
-      } catch (err) { slipItems = {}; slipItemsError = 'The order lines could not be read, so no slip can be printed. Refresh the page and try again.'; }
-      finally { slipItemsLoading = false; }
+      } catch (err) { if (seq !== slipSeq) return; slipItems = {}; slipItemsError = 'The order lines could not be read, so no slip can be printed. Refresh the page and try again.'; }
+      finally { if (seq === slipSeq) slipItemsLoading = false; }
     }
     function loadOrderSlipsHost() {
       const host = document.getElementById('orderSlipsHost'); if (!host) return;
@@ -10935,14 +10957,18 @@
         // In small batches: event ids can be long, and one URL holding
         // hundreds of them is refused by the gateway (all notes vanished).
         // It used to stop at 300 events, silently.
+        // Nov 29: a read that failed for another reason than a missing table used to look like "no notes"
+        let notesUnread = false;
         for (let i = 0; i < uids.length; i += 50) {
-          const { data: notes } = await supabase.from('calendar_notes')
+          const { data: notes, error: notesErr } = await supabase.from('calendar_notes')
             .select('event_uid, note').in('event_uid', uids.slice(i, i + 50));
+          if (notesErr && !(['42P01', 'PGRST205'].includes(String(notesErr.code)) || /does not exist|could not find the table/i.test(notesErr.message || ''))) notesUnread = true;
           (notes || []).forEach(n => { calNotes[n.event_uid] = n.note; });
         }
         if (!isLatest()) return;
         renderCalFilters();
         renderCalendar();
+        if (notesUnread) showDashError('Some calendar notes could not be read, so they are not shown. Reload the page to try again.');
       } catch (err) {
         if (!isLatest()) return;
         document.getElementById('calBody').replaceChildren();
@@ -11260,20 +11286,22 @@
 
         // Two real, live signals — not just manual status — pulled from
         // activity that already exists elsewhere in the system.
-        let lastCalendarSync = null;
+        // Nov 29: a read that failed is said so; it used to read "No sync recorded yet" (the reply's error was never looked at)
+        let lastCalendarSync = null, calSyncUnread = false;
         try {
-          const { data: calRow } = await supabase
+          const { data: calRow, error: calErr } = await supabase
             .from('calendar_events')
             .select('synced_at')
             .order('synced_at', { ascending: false })
             .limit(1)
             .maybeSingle();
+          if (calErr) calSyncUnread = true;
           lastCalendarSync = calRow ? calRow.synced_at : null;
-        } catch (e) { /* calendar_events may be empty — that's fine, just no signal */ }
+        } catch (e) { calSyncUnread = true; }
 
-        let lastAiCall = null;
+        let lastAiCall = null, aiCallUnread = false;
         try {
-          const { data: aiRow } = await supabase
+          const { data: aiRow, error: aiErr } = await supabase
             .from('ai_decision_log')
             .select('created_at')
             .eq('agent_key', 'customer_service_agent')
@@ -11281,8 +11309,9 @@
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle();
+          if (aiErr) aiCallUnread = true;
           lastAiCall = aiRow ? aiRow.created_at : null;
-        } catch (e) { /* no real AI calls logged yet — that's fine, just no signal */ }
+        } catch (e) { aiCallUnread = true; }
 
         // EXT7: a status other than the three (or none) is counted and shown
         // as "Unknown", never folded into Operational.
@@ -11307,9 +11336,9 @@
         const serviceRow = s => {
           let liveSignal = null;
           if (s.service_name === 'Apple Calendar Sync') {
-            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastCalendarSync ? `Last real sync: ${timeAgo(lastCalendarSync)} (${fmtDate(lastCalendarSync)})` : 'No sync recorded yet.');
+            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastCalendarSync ? `Last real sync: ${timeAgo(lastCalendarSync)} (${fmtDate(lastCalendarSync)})` : calSyncUnread ? 'Could not read the last sync.' : 'No sync recorded yet.');
           } else if (s.service_name === 'Anthropic AI API') {
-            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastAiCall ? `Last real AI call: ${timeAgo(lastAiCall)} (${fmtDate(lastAiCall)})` : 'No AI call logged yet.');
+            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastAiCall ? `Last real AI call: ${timeAgo(lastAiCall)} (${fmtDate(lastAiCall)})` : aiCallUnread ? 'Could not read the last AI call.' : 'No AI call logged yet.');
           }
           return h('div', { class: 'approvalRow u-ai-flex-start', 'data-id': s.id },
             h('div', { class: 'info' },
