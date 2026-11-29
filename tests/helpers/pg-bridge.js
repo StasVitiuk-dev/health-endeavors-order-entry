@@ -7,7 +7,9 @@
 //   const bridge = await pgBridge(page, { tables, rpcs, role, setupSql, install })
 //
 // * tables / rpcs: the only REST tables and functions sent to Postgres; every
-//   other call falls through to the stand-in as usual.
+//   other call falls through to the stand-in as usual. Reads on those tables may filter
+//   by eq., gt. and in.(...) (Nov 29) and order by one column; anything else (joins,
+//   other filters) also falls through to the stand-in.
 // * role: the signed-in test person's role IN POSTGRES. Their id is the stand-in
 //   owner's id, so "who recorded it" lines up with the page. The page's own idea
 //   of the role comes from the stand-in profile, which a test may set differently
