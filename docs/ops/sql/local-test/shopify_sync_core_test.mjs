@@ -45,7 +45,10 @@ function fakeShopify(opts) {
     if (o.errors) return { status: 200, body: { errors: [{ message: o.errors }] } };
     const v = payload.variables || {};
     const isPayouts = /payouts\(/.test(payload.query);
-    const all = isPayouts ? (o.payouts || PAYOUTS) : (o.txs || TXS);
+    let all = isPayouts ? (o.payouts || PAYOUTS) : (o.txs || TXS);
+    // byDate: answer like Shopify, only what the query's own date filter asks for (Nov 29)
+    const from = o.byDate && /:>=(\d{4}-\d{2}-\d{2})/.exec(String(v.query || ''));
+    if (from) all = all.filter(n => String(isPayouts ? n.issuedAt : n.transactionDate).slice(0, 10) >= from[1]);
     const start = v.after ? Number(v.after) : 0, size = o.pageSize || 2;
     const nodes = all.slice(start, start + size);
     const more = start + size < all.length;
@@ -86,7 +89,8 @@ function serviceDb() {
   const r1 = await C.runSync({ fetchJson: S1.fn, db: db1, sleep: async (ms) => { waits.push(ms); }, now: '2026-11-24T12:00:00Z' });
   ok('it stores 3 payouts and 5 transactions and finds 1 difference', [r1.payouts, r1.transactions, r1.newDifferences, r1.problems], [3, 5, 1, []]);
   ok('  it paused once for the rate limit and tried again', waits, [1000]);
-  ok('  it asked for the last 35 days, by Shopify\'s own date fields', [S1.calls[1].variables.query, S1.calls[S1.calls.length - 1].variables.query], ['issued_at:>=2026-10-20', 'processed_at:>=2026-10-20']);
+  ok('  it asked for the payouts of the last 35 days, by Shopify\'s own date fields', S1.calls[1].variables.query, 'issued_at:>=2026-10-20');
+  ok('  and for transactions from 31 days earlier, so the oldest payout of the period has all of its own (Nov 29)', S1.calls[S1.calls.length - 1].variables.query, 'processed_at:>=2026-09-19');
   ok('  it followed the pages (2 + 3 calls after the pause)', S1.calls.length, 1 + 2 + 3);
   ok('  the database holds what Shopify said', psql(DB, "select count(*)||'/'||sum(net) from shopify_payouts") + ' ' + psql(DB, "select count(*) from shopify_balance_transactions"), '3/772.94 5');
   ok('  the difference names the payout that does not add up', psql(DB, 'select summary from money_match_issues'), 'Shopify payout of $99.00: its 1 transaction(s) add up to $98.00');
@@ -108,6 +112,18 @@ function serviceDb() {
   const bad = TXS.concat([tx('b9', 'gid://shopify/ShopifyPaymentsPayout/9002', 'CHARGE', 'abc', '0.0', '0.0', 1109)]);
   const r3 = await C.runSync({ fetchJson: fakeShopify({ txs: bad }).fn, db: serviceDb(), sleep: async () => {} });
   ok('an unreadable transaction is reported and left out; the rest is stored', [r3.transactions, r3.problems], [5, ['transaction b9 has no readable amount']]);
+
+  console.log(' 6. a first run: the oldest payout of the period has a transaction from before it (Nov 29)');
+  {
+    // run on Nov 24, so the payouts of the last 35 days start on Oct 20. A payout issued on Oct 21 pays out a
+    // charge processed on Oct 17, before that day: read from the same day as the payouts, the charge would be
+    // missing and the payout recorded as a difference that is not real
+    psql(DB, 'truncate shopify_balance_transactions, shopify_payouts, money_match_issues cascade');
+    const early = [{ id: 'gid://shopify/ShopifyPaymentsPayout/9100', issuedAt: '2026-10-21T18:00:00Z', status: 'PAID', net: { amount: '96.83', currencyCode: 'USD' } }];
+    const earlyTx = [Object.assign(tx('e1', 'gid://shopify/ShopifyPaymentsPayout/9100', 'CHARGE', '100.0', '3.17', '96.83', 1200), { transactionDate: '2026-10-17T15:00:00Z' })];
+    const re = await C.runSync({ fetchJson: fakeShopify({ payouts: early, txs: earlyTx, byDate: true }).fn, db: serviceDb(), sleep: async () => {}, now: '2026-11-24T12:00:00Z' });
+    ok('  the charge is read with its payout, and no difference is recorded', [re.payouts, re.transactions, re.newDifferences, psql(DB, 'select count(*) from money_match_issues')], [1, 1, 0, '0']);
+  }
 
   console.log(' 5. more records than one run reads (Nov 29)');
   {

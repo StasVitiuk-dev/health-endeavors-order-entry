@@ -19,6 +19,7 @@
 // sleep and now. Works in Deno (the Edge Function) and in Node (the test).
 
 export const API_VERSION = '2026-10';
+export const TX_LEAD_DAYS = 31;      // transactions are read from this many days before the payouts (a monthly payout schedule)
 export const MAX_PAGES = 40;           // 40 pages x 100 = 4,000 transactions per run at most
 export const PAGE_SIZE = 100;
 
@@ -112,7 +113,12 @@ export async function runSync(opts) {
   const problems = [];
   // Shopify's search fields: payouts by issued_at, balance transactions by processed_at
   const P = await pages(o.fetchJson, sleep, PAYOUTS_QUERY, 'payouts', 'issued_at:>=' + since);
-  const T = await pages(o.fetchJson, sleep, TRANSACTIONS_QUERY, 'balanceTransactions', 'processed_at:>=' + since);
+  // Transactions from TX_LEAD_DAYS earlier (Nov 29): a payout pays out transactions processed before it was
+  // issued (days before on a daily schedule, up to a month on a monthly one). Read from the same day as the
+  // payouts, the oldest payouts of the period would lack their earliest transactions on a first run (or after a
+  // long pause) and be recorded as money differences that are not real.
+  const txSince = new Date(Date.parse(since + 'T00:00:00Z') - TX_LEAD_DAYS * 86400000).toISOString().slice(0, 10);
+  const T = await pages(o.fetchJson, sleep, TRANSACTIONS_QUERY, 'balanceTransactions', 'processed_at:>=' + txSince);
   const payouts = [], txs = [];
   P.nodes.forEach(n => { const m = mapPayout(n); if (m.error) problems.push(m.error); else payouts.push(m.row); });
   T.nodes.forEach(n => { const m = mapTransaction(n); if (m.error) problems.push(m.error); else txs.push(m.row); });
