@@ -44,6 +44,42 @@ test.describe('the rules on the dashboard side (no browser)', () => {
     expect(await M.createStore({ client: client({}), enabled: false }).take(id(1))).toMatchObject({ ok: false, off: true });
   });
 
+  test('the waiting list: a few large orders filling one read never make another order look waiting', async ({}, ti) => {
+    node(ti);
+    // made-up database: each 'take' record is one line of an order. Order 1 has 900 lines taken (more than one
+    // read of 800 holds), order 2 has taken nothing, order 3 has 5 lines taken. The fake reads like the
+    // database: only the orders asked for, at most `limit` records, in its own order (order 1's records first).
+    const recent = new Date(Date.now() - 86400000).toISOString();
+    const orders = [1, 2, 3].map(n => ({ id: id(n), order_number: '#100' + n, status: 'paid', placed_at: recent, deleted_at: null }));
+    const moves = [];
+    for (let i = 0; i < 900; i++) moves.push({ order_id: id(1), kind: 'take' });
+    for (let i = 0; i < 5; i++) moves.push({ order_id: id(3), kind: 'take' });
+    const reads = [];
+    const client = (failSecond) => ({ from: (t) => { const q = { t };
+      const chain = { select: () => chain, gte: () => chain, is: () => chain, order: () => chain, eq: () => chain,
+        in: (k, v) => { q.ids = v; return chain; },
+        limit: async (n) => {
+          if (t === 'orders') return { data: orders };
+          reads.push(q.ids.slice());
+          if (failSecond && reads.length === 2) return { error: { message: 'TypeError: Failed to fetch' } };
+          return { data: moves.filter(m => q.ids.includes(m.order_id)).slice(0, n) };
+        } };
+      return chain; } });
+    const got = await M.createStore({ client: client(false) }).waiting(14);
+    expect(got).toMatchObject({ ok: true, more: false });
+    expect(got.orders.map(o => o.order_number)).toEqual(['#1002']);   // order 3 has taken its stock: not waiting
+    // the first read came back full (800 of order 1's records), so it asked again for orders 2 and 3 only
+    expect(reads).toEqual([[id(1), id(2), id(3)], [id(2), id(3)]]);
+    // a failed second read is said, never shown as a list that may be wrong
+    reads.length = 0;
+    expect(await M.createStore({ client: client(true) }).waiting(14)).toMatchObject({ ok: false });
+    // small orders: one read only, as before
+    moves.splice(0, 900);
+    reads.length = 0;
+    expect((await M.createStore({ client: client(false) }).waiting(14)).orders.map(o => o.order_number)).toEqual(['#1001', '#1002']);
+    expect(reads.length).toBe(1);
+  });
+
   test('finding an order: a live one first; a deleted one only when it is the only one, marked deleted', async ({}, ti) => {
     node(ti);
     const asked = [];

@@ -137,6 +137,27 @@ const avail = () => q("select string_agg(available::text, ',' order by product_i
   ok('  giving back again changes nothing', [b2.ok, b2.changed, avail()], [true, 0, '10,4']);
   ok('  the record holds one take and one give-back per line', q("select string_agg(kind || ':' || n, ' ' order by kind) from (select kind, count(*) n from order_stock_moves where order_id = '" + O1 + "' group by kind) x"), 'give_back:2 take:2');
 
+  console.log(' the waiting list with large orders (Nov 29): more "taken" records than one read holds');
+  // five orders of 200 lines each, all taken (1,000 records, more than the 800 one read asks for, so the
+  // last order's records all come after the 800th), and one
+  // small order not taken. Before Nov 29 the list read 800 records once, so a taken order whose records
+  // fell past the 800th was listed as waiting.
+  const P3 = '00000000-0000-4000-8000-0000000077b3';
+  const big = [1, 2, 3, 4, 5].map(n => '00000000-0000-4000-8000-0000000077d' + n);
+  const O7 = '00000000-0000-4000-8000-0000000077c7';
+  q("insert into products (id, sku, name, status) values ('" + P3 + "','SYN-SAMPLE-5','SYNTHETIC sample','active');" +
+    " insert into inventory (product_id, available) values ('" + P3 + "', 10000);" +
+    big.map((b, i) => " insert into orders (id, channel, external_order_id, order_number, status, total, placed_at) values ('" + b + "','shopify','S-B" + i + "','#300" + i + "','paid',200, now() - interval '" + (i + 2) + " hours');" +
+      " insert into order_items (order_id, sku, product_name, quantity) select '" + b + "', 'SYN-SAMPLE-5', 'Sample ' || g, 1 from generate_series(1, 200) g;").join('') +
+    " insert into orders (id, channel, external_order_id, order_number, status, total, placed_at) values ('" + O7 + "','shopify','S-7','#2007','paid',20, now() - interval '1 hour');" +
+    " insert into order_items (order_id, sku, product_name, quantity) values ('" + O7 + "','SYN-SAMPLE-5','Sample',1);");
+  const takes = [];
+  for (const b of big) takes.push(await store(O).take(b));
+  ok('the owner takes the five large orders: 200 lines each, 1,000 samples off stock', [takes.map(x => x.changed), q("select available from inventory where product_id = '" + P3 + "'")], [[200, 200, 200, 200, 200], '9000']);
+  ok('  1,000 "taken" records, more than one read of ' + (M.MAX_LINES * 4) + ' holds', q("select count(*) from order_stock_moves where order_id in (" + big.map(lit).join(',') + ") and kind = 'take'"), '1000');
+  const w3 = await store(O).waiting(14);
+  ok('  the waiting list names only the orders that have not taken their stock, newest first', [w3.ok, w3.orders.map(o => o.order_number)], [true, ['#2007', '2001', '#2006']]);
+
   ok('the code made only the calls it is meant to (reads, and the two functions)', [...new Set(calls)].sort(), ['give_back_order_stock', 'order_items', 'order_stock_moves', 'orders', 'take_order_stock']);
   psql('postgres', 'drop database if exists ' + DB + ' with (force)');
   console.log('order stock store: ' + pass + ' passed, ' + fail + ' failed');
