@@ -615,6 +615,7 @@
     "agent-truth",
     "guarded-toggles",
     "operations-pages",
+    "query-c-reader-ext27",
     "schema-contract-ext19"
    ]
   },
@@ -2598,6 +2599,7 @@
     "agent-truth",
     "guarded-toggles",
     "operations-pages",
+    "query-c-reader-ext27",
     "schema-contract-ext19"
    ]
   },
