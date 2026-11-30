@@ -78,7 +78,9 @@ request keys (drafts 19 and 27), and [Item 22](ITEM_22_NIGHTLY_CHECK.md) for the
 check (drafts 23, 25, 29).
 
 **Each sitting, in short:** tell Claude "ready for step N" → Claude re-checks the fingerprint →
-open Supabase → SQL Editor → New query → paste the file → check the last line is `commit;` → Run →
+open Supabase → SQL Editor → New query → paste the file → check the last line of SQL is `commit;` (some
+files, for example drafts 21, 27 and 82, end with a few check lines starting with `--` after it; those do nothing,
+that is expected) → Run →
 screenshot → paste Claude's read-only check → screenshot. **Stop** if anything differs, and send a
 screenshot. **If a draft changes after you reviewed it,** Claude tells you what changed and the new
 fingerprint, and you review that new version first.
