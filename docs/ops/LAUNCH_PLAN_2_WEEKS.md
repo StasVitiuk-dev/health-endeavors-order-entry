@@ -22,7 +22,7 @@ manager accounts, email campaigns, customer reviews store, extra agents, phone e
 
 | # | Item | Who | Needed by | Why it blocks |
 |---|---|---|---|---|
-| 1 | **Product list from the lab**: name, size, flavour, exact code (SKU), price, cost, photos | **Stas** | **Day 3 (Mon Nov 30)** | No products, no store, no stock counts (R8) |
+| 1 | **Product list from the lab**: name, size, flavour, exact code (SKU), price, cost, photos. **Nov 30: mostly in.** One product at launch (Sea Foam Cocoa lotion with MSM, 258 mL), $36.99 with free shipping, barcode and photos ready; **still waiting** for the SKU (partner) and the final ingredient list (lab). `OWNER_DECISION_2026-11-30_LAUNCH_PRODUCT.md` | **Stas** | **Day 3 (Mon Nov 30)** | No products, no store, no stock counts (R8) |
 | 2 | Launch-critical database steps (below), 2–4 per evening | Stas runs, Claude prepares | Days 2–7 | Stock must be right from the first order (R1–R5) |
 | 3 | Sales tax: your Illinois registration and the rate(s) you charge | **Stas** (or accountant) | Day 5 | Invoices and tax records (steps 6 and 8) |
 | 4 | Store settings in Shopify: payments, shipping rates, policies (**click-by-click steps written Nov 28: `SHOPIFY_STORE_SETUP_GUIDE.md`**) | **Stas**, Claude writes the texts | Day 8 | Checkout |

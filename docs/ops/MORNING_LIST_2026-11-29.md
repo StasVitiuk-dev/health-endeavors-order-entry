@@ -33,7 +33,7 @@ installed yet, so nothing live was affected. Each fix has a test that fails on t
 
 | # | Question | Unblocks | Effort |
 |---|---|---|---|
-| 1 | **Which day does the lab send the product list?** (name, size, SKU exactly as on the label, price, cost, photos) | the store (R8): the plan assumed Nov 30 | a text to the lab |
+| 1 | ~~Which day does the lab send the product list?~~ **Answered Nov 30:** one product at launch, $36.99 with free shipping, photos and barcode ready (`OWNER_DECISION_2026-11-30_LAUNCH_PRODUCT.md`). **Still waiting:** the SKU (your partner) and the final ingredient list (the lab) | the store (R8) | — |
 | 2 | **How do Shopify orders reach the dashboard: path A (today's import) or path B (the read-only order program, prepared Nov 28)?** Is today's import (private backups repository) on and working? Three read-only looks help (counts only, `R9_SHOPIFY_ORDERS_DESIGN.md`, questions 1 and 4). Note: the dashboard's "Shopify Order Sync" switch is off before launch; if today's import obeys it, it is not bringing orders in now. Known from September: today's import uses the "Health Endeavors Order Sync" app, whose key expires about March 6, 2027 (a renewal reminder is set for Feb 20), so it is fine for launch | "every order lands on the dashboard"; the test order | tell Claude what you know, or a screenshot of the backups repository's Actions page |
 | 3 | **When should an order take its bottles off stock: when paid, or when shipped?** (recommendation: when paid, as Shopify does) | using Stock per order | one word |
 | 4 | **Stock steps in the launch: yes / not yet?** (`sql-review/ITEM_20_STOCK_STEPS_R1_R5.md`; recommendation: yes) | the database evenings | one word |
