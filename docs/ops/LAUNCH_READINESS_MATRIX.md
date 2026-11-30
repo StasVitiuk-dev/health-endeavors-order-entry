@@ -1,4 +1,4 @@
-# Launch readiness matrix (the one authoritative page) — as of Sun Nov 29, 2026, evening, Central
+# Launch readiness matrix (the one authoritative page) — as of Mon Nov 30, 2026, 12:30 AM, Central
 
 Status: **CURRENT.** This page replaces, for launch readiness, `PRODUCTION_READINESS_MATRIX.md` (historical, Oct),
 `READINESS_GATE.md` and the readiness rows of older pages. Dates are **America/Chicago**. Plan and dates:
@@ -21,8 +21,8 @@ production.
 | A2 | FIX 3 (visitors cannot run owner-rights functions) | Y | Y | Y | Y | Y | Y | **Y** | — | **Y** | owner, Nov 27 8:34 PM; 24-hour job check Nov 29 12:13 AM | privacy log at the first real order |
 | A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite | owner runs Query C + `feature_flags` look (read-only) first, then 3 sittings |
 | A4 | Stock per order, Take / Give back (drafts 76/77) | Y | Y | Y | Y | Y | Y | N | N | N | `order_stock_moves_test.sh` (DB suite) | after A3 |
-| A5 | Shopify orders saved once, path B (drafts 78/79) **with the Nov 29 out-of-order guard** | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | program 59/59, rehearsal 55/55 (old code failed 6) | merge #168 (blocked by B1), then owner's step 1 |
-| A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29, CONFIRMED) | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | `paid_order_stock_test.mjs` 44/44 (incl. the overselling boundary, simulated Shopify gate); page journeys `order-journey-pg-ext29.spec.js` (cancel and refund) | merge #168, then after A4 + A5; Shopify's own stock settings: owner approval later |
+| A5 | Shopify orders saved once, path B (drafts 78/79) **with the Nov 29 out-of-order guard** | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | program 59/59, rehearsal 55/55 (old code failed 6) | merge this bundle (B1 resolved), then owner's step 1 |
+| A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29, CONFIRMED) | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | `paid_order_stock_test.mjs` 44/44 (incl. the overselling boundary, simulated Shopify gate); page journeys `order-journey-pg-ext29.spec.js` (cancel and refund) | merge this bundle, then after A4 + A5; Shopify's own stock settings: owner approval later |
 | A7 | The order program (Edge Function), read-only Shopify app, secrets | Y | Y (Node, stand-in for Deno) | Y (wrapper 21/21) | partly (#167; #168 pending) | — | wrapper only | N | N | N | `shopify_orders_edge_test.mjs` | owner creates the app; Claude guides the deploy |
 | A8 | The 15-minute schedule for the program | N (drafted at that sitting) | N | N | N | N | N | N | N | N | — | needs the read-only `pg_extension` look (item 24, step 3) |
 | A9 | Request keys + switch (drafts 19, 27) | Y | Y | Y | Y | Y | Y | N | N | N | item 21 | after A3 |
@@ -38,8 +38,8 @@ order lines' Shopify ids and order times when any exist.
 
 | # | Item | State | Evidence | Blocker / next |
 |---|---|---|---|---|
-| B1 | **Merging without bypass** | **BLOCKED** | verified Nov 29: session = `StasVitiuk-dev`; #168 author = `StasVitiuk-dev`; only collaborator = `StasVitiuk-dev` (admin); `stasvitiuk-reos` is **not** a collaborator | owner's choice: `stasvitiuk-reos`, Health Endeavors only. Needs two owner-approved access changes: invite it with **Write**, then connect Claude with it (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9) |
-| B2 | Pull request #168 (this bundle) | open; GitHub's checks per commit are in its description (each result belongs to its own commit) | `b915aaa`: static ✓, database ✓, browser groups 2 and 4 ✓; groups 1 and 3 failed on this PR's own slip (write-path inventory not refreshed; fixed in the next commit) | B1 |
+| B1 | **Merging without bypass** | **Y (resolved Nov 30, 12:10 AM)** | collaborators: `StasVitiuk-dev` admin, `healthendeavors-claude` write; the session acts as `healthendeavors-claude` and sees only this repository; `stasvitiuk-reos` is Real Estate only (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §10) | owner approves and merges each pull request normally |
+| B2 | This bundle (was #168) | re-opened by `healthendeavors-claude` so the owner can approve it | `0975056`: GitHub green (4,081 passed, 0 failed); this records commit re-checked on its own run | owner's review and merge; then #169 (lost-press fix) |
 | B3 | Red "Screenshots" check | **red** (informational) | measured cause: fallback font (Inter here, Liberation Sans on GitHub) + browser 153 vs 141; all 20 reviewed visually: lettering only (`SCREENSHOT_CHECK_2026-11-29.md`) | exact files missing: owner uploads the 20 `.png` to `claude/screenshot-refs-ci` |
 | B4 | Revenue figures correct for refunds and unpaid orders | **N** (today's rule overstates) | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` | owner + accountant (5 questions) |
 | B5 | Stock timing | **decided: when paid** (Nov 29) | `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md` | sub-questions S1–S4 |
