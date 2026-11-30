@@ -60,7 +60,7 @@ and write orders (Supabase gives it that by default), or if the service key woul
 new function. Only the program can run it: visitors and signed-in people (you included) are refused by
 name. Tested on a throwaway copy with made-up Shopify answers: 59 of 59 checks (Nov 29: newest first in a busy stretch; Nov 30: a column it did not create stops it)
 (`docs/ops/sql/local-test/shopify_orders_test.mjs`); it installs in its place on a copy shaped like your
-real database (`production_shape_install_test.sh`, 35 of 35).
+real database (`production_shape_install_test.sh`, 36 of 36 with drafts/80).
 
 ## Exactly what changes in the database (drafts/78)
 
@@ -111,7 +111,8 @@ need new accounts, so they are the owner's choice (not needed for the proofs bel
 | `shopify_orders_rehearsal_test.mjs`: the owner's Nov 30 list and the Nov 30 review gaps (below) | **55 of 55** (on the code before the Nov 30 fix: 49 passed, **6 failed**, below) |
 | `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **59 of 59** |
 | `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **21 of 21** |
-| `production_shape_install_test.sh`: drafts install in their place on the production-shape copy | **35 of 35** |
+| `production_shape_install_test.sh`: drafts install in their place on the production-shape copy (drafts/80 included) | **36 of 36** |
+| `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **36 of 36** |
 
 What the rehearsal proves, each with a check that fails if it is not so:
 
