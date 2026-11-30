@@ -64,6 +64,8 @@ reviewed, approved, installed or verified.
 | 19 | Backup status on Home: a small table the backup job writes after each run, read by you and administrators (then one step in the backups repository) | nothing | `70_DRAFT_backup_reports.sql` | 73 | `fef6f3402edfcbf6` | `71_…` | — | `docs/ops/RECOVERY_AND_BACKUP_READINESS.md` §3a |
 | 20 | Stock per order (Nov 28): an order takes its bottles off the stock count once, all or nothing, and gives them back once if cancelled (launch promise 2; the Orders button waits for it) | nothing | `76_DRAFT_order_stock_moves.sql` | 308 | `ec4bbe2de2f13853` | `77_…` | [Item 23](ITEM_23_STOCK_PER_ORDER.md), "Before running" | [Item 23](ITEM_23_STOCK_PER_ORDER.md), "After running" |
 | 21 | Shopify orders saved once (Nov 28; **only if you choose R9 path B**, a new read-only order program instead of today's import) | nothing (item 23 first is better) | `78_DRAFT_shopify_orders.sql` | 242 | `2a432c8dbc80d4db` | `79_…` | — | [Item 24](ITEM_24_SHOPIFY_ORDERS_PATH_B.md) |
+| 22 | Stock when paid (Nov 29, your rule): a paid Shopify order takes its bottles off "available" once per line, by itself (**path B only**; added to this table Nov 30) | **20** and **21** | `80_DRAFT_paid_order_stock.sql` | 174 | `49aaa80e07bdc293` | `81_…` | — | [Item 24](ITEM_24_SHOPIFY_ORDERS_PATH_B.md), "After drafts/80" |
+| 23 | The 15-minute schedule for the order program (Nov 30; **path B only**) | **22** and the program deployed (item 24, "Step 2") | `82_DRAFT_shopify_sync_schedule.sql` | 107 | `fd0bd8ad71697437` | `83_…` | Item 24, "Step 3" (one read-only look) | Item 24, "Step 3" |
 | — | Your private history hidden from administrators | — | **not needed**: already true in production (your second read-only look, Nov 25) | | | | | |
 
 Real dependencies (all others are independent): 38 needs 36 · 64 needs 62 · 66 needs 40 and 62 · the helper needs 64 ·
@@ -76,7 +78,9 @@ request keys (drafts 19 and 27), and [Item 22](ITEM_22_NIGHTLY_CHECK.md) for the
 check (drafts 23, 25, 29).
 
 **Each sitting, in short:** tell Claude "ready for step N" → Claude re-checks the fingerprint →
-open Supabase → SQL Editor → New query → paste the file → check the last line is `commit;` → Run →
+open Supabase → SQL Editor → New query → paste the file → check the last line of SQL is `commit;` (some
+files, for example drafts 21, 27 and 82, end with a few check lines starting with `--` after it; those do nothing,
+that is expected) → Run →
 screenshot → paste Claude's read-only check → screenshot. **Stop** if anything differs, and send a
 screenshot. **If a draft changes after you reviewed it,** Claude tells you what changed and the new
 fingerprint, and you review that new version first.

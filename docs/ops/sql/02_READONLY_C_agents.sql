@@ -1,8 +1,10 @@
 -- =============================================================================
 -- Health Endeavors — READ-ONLY agents, schedules and stock-paths check (Query C)
--- Version 3 (2026-10-06). Replaces version 2: also runs when the pg_cron
--- extension is not installed (section 5 then says so instead of the whole
--- query failing), and masks long token-like strings in agent error text.
+-- Version 4 (2026-11-30). Replaces version 3: also runs when agent_controls,
+-- feature_flags, system_mode or ai_decision_log is missing (each then says
+-- "table not found" instead of the whole query failing; none of the four was
+-- ever confirmed by a read-only look). Version 3 (2026-10-06): runs without
+-- pg_cron; masks long token-like strings in agent error text.
 --
 -- ONE SELECT statement. It reads tables and the system catalog and changes
 -- NOTHING. Three named columns (section, item, result) so the CSV export
@@ -106,6 +108,28 @@ last_run as (
     false, false, '')
     columns jobid bigint, status text) x
 ),
+-- Four tables never confirmed by a read-only look (Query A2 not run) are read
+-- the same way: only if they exist, through query_to_xml, as one JSON list
+-- (small tables) or already counted per agent (the decision log).
+src as (
+  select t, x.j::jsonb as rows
+  from unnest(array['agent_controls','feature_flags','system_mode']) t
+  left join lateral xmltable('/table/row' passing query_to_xml(
+    case when to_regclass('public.' || t) is not null
+         then format('select coalesce(jsonb_agg(to_jsonb(x)), ''[]''::jsonb)::text as j from public.%I x', t)
+         else 'select null::text as j where false' end,
+    false, false, '')
+    columns j text) x on true
+),
+decision_log as (
+  select x.* from xmltable('/table/row' passing query_to_xml(
+    case when to_regclass('public.ai_decision_log') is not null
+         then 'select coalesce(to_jsonb(l)->>''agent_key'', ''(none)'') as agent_key, count(*) as n, max(to_jsonb(l)->>''created_at'') as latest
+               from public.ai_decision_log l group by 1'
+         else 'select null::text as agent_key, 0::bigint as n, null::text as latest where false' end,
+    false, false, '')
+    columns agent_key text, n bigint, latest text) x
+),
 trg as (
   select c.relname, t.tgname, t.tgfoid,
          case t.tgenabled when 'O' then 'enabled' when 'D' then 'DISABLED'
@@ -127,22 +151,28 @@ from unnest(array['products','inventory','inventory_lots','inventory_adjustments
   'daily_reports','manual_attention_items','audit_log','profiles']) as t
 -- 1 agents ------------------------------------------------------------------
 union all
-select '1 agents', 'agent #' || lpad(coalesce(to_jsonb(a)->>'agent_num', '?'), 2, '0'),
+select '1 agents', 'agent #' || lpad(coalesce(a->>'agent_num', '?'), 2, '0'),
        concat_ws('; ',
-         'switch=' || case when (to_jsonb(a)->>'enabled')::boolean then 'ON' when (to_jsonb(a)->>'enabled')::boolean = false then 'off' else 'unknown' end,
-         'last_run_at=' || coalesce(to_jsonb(a)->>'last_run_at', 'never recorded'),
-         'last_run_status=' || coalesce(to_jsonb(a)->>'last_run_status', 'none'),
-         'switch_changed_at=' || coalesce(to_jsonb(a)->>'updated_at', 'unknown'),
-         'last_error=' || coalesce(nullif(left(regexp_replace(regexp_replace(coalesce(to_jsonb(a)->>'last_error', ''), '[^[:space:]@]+@[^[:space:]@]+', '[email]', 'g'), '[A-Za-z0-9_.=+/-]{24,}', '[token]', 'g'), 120), ''), 'none'))
-from agent_controls a
+         'switch=' || case when (a->>'enabled')::boolean then 'ON' when (a->>'enabled')::boolean = false then 'off' else 'unknown' end,
+         'last_run_at=' || coalesce(a->>'last_run_at', 'never recorded'),
+         'last_run_status=' || coalesce(a->>'last_run_status', 'none'),
+         'switch_changed_at=' || coalesce(a->>'updated_at', 'unknown'),
+         'last_error=' || coalesce(nullif(left(regexp_replace(regexp_replace(coalesce(a->>'last_error', ''), '[^[:space:]@]+@[^[:space:]@]+', '[email]', 'g'), '[A-Za-z0-9_.=+/-]{24,}', '[token]', 'g'), 120), ''), 'none'))
+from src s cross join lateral jsonb_array_elements(s.rows) a where s.t = 'agent_controls'
+union all
+select '1 agents', 'agent_controls', 'table not found' from src where t = 'agent_controls' and rows is null
 -- 2 switches ----------------------------------------------------------------
 union all
-select '2 switches', 'flag ' || coalesce(to_jsonb(f)->>'flag_key', '?'),
-       case when (to_jsonb(f)->>'enabled')::boolean then 'ON' when (to_jsonb(f)->>'enabled')::boolean = false then 'off' else 'unknown' end
-from feature_flags f
+select '2 switches', 'flag ' || coalesce(f->>'flag_key', '?'),
+       case when (f->>'enabled')::boolean then 'ON' when (f->>'enabled')::boolean = false then 'off' else 'unknown' end
+from src s cross join lateral jsonb_array_elements(s.rows) f where s.t = 'feature_flags'
+union all
+select '2 switches', 'feature_flags', 'table not found' from src where t = 'feature_flags' and rows is null
 union all
 select '2 switches', 'system mode',
-       coalesce((select (to_jsonb(m)->>'mode') || ' since ' || coalesce(to_jsonb(m)->>'changed_at', '?') from system_mode m limit 1), 'no mode row')
+       coalesce((select (m->>'mode') || ' since ' || coalesce(m->>'changed_at', '?')
+                   from src s cross join lateral jsonb_array_elements(s.rows) m where s.t = 'system_mode' limit 1),
+                case when (select rows from src where t = 'system_mode') is null then 'table system_mode not found' else 'no mode row' end)
 -- 3 agent #1 invoices -------------------------------------------------------
 union all
 select '3 agent #1 invoices', 'trigger ' || trg.relname || '.' || trg.tgname,
@@ -157,8 +187,10 @@ select '3 agent #1 invoices', 'invoice trigger present',
 -- 4 shopify sync ------------------------------------------------------------
 union all
 select '4 shopify sync', 'flag shopify_order_sync',
-       coalesce((select case when (to_jsonb(f)->>'enabled')::boolean then 'ON' else 'off' end
-                 from feature_flags f where to_jsonb(f)->>'flag_key' = 'shopify_order_sync' limit 1), 'flag row not found')
+       coalesce((select case when (f->>'enabled')::boolean then 'ON' else 'off' end
+                   from src s cross join lateral jsonb_array_elements(s.rows) f
+                  where s.t = 'feature_flags' and f->>'flag_key' = 'shopify_order_sync' limit 1),
+                case when (select rows from src where t = 'feature_flags') is null then 'table feature_flags not found' else 'flag row not found' end)
 union all
 select '4 shopify sync', 'orders that came from Shopify (including deleted)',
        (select count(*)::text from orders o
@@ -170,9 +202,10 @@ select '4 shopify sync', 'scheduled jobs named like shopify / order sync',
                  from jobs j left join runs r on r.jobid = j.jobid
                  where j.jobname ilike '%shopify%' or j.jobname ilike '%order%sync%' or j.jobname ilike '%intake%'), 'none')
 union all
-select '4 shopify sync', 'ai_decision_log ' || coalesce(to_jsonb(l)->>'agent_key', '(none)'),
-       'rows=' || count(*) || '; latest=' || max(to_jsonb(l)->>'created_at')
-from ai_decision_log l group by to_jsonb(l)->>'agent_key'
+select '4 shopify sync', 'ai_decision_log ' || d.agent_key, 'rows=' || d.n || '; latest=' || coalesce(d.latest, '')
+from decision_log d
+union all
+select '4 shopify sync', 'ai_decision_log', 'table not found' where to_regclass('public.ai_decision_log') is null
 -- 5 scheduled jobs ----------------------------------------------------------
 union all
 select '5 scheduled jobs', j.jobname,

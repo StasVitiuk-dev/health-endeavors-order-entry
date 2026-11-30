@@ -77,6 +77,9 @@ ok "  one job, 4/19/34/49 past each hour, active" "$(q "select count(*)||'|'||ma
 ok "  the job's text has neither the secret nor the web address" "$(q "select (position('$SECRET' in command) = 0 and position('$URL' in command) = 0 and position('supabase.co' in command) = 0)::text from cron.job")" "true"
 ok "  the job reads both from Vault" "$(q "select (command like '%vault.decrypted_secrets%he_shopify_sync_url%' and command like '%vault.decrypted_secrets%he_shopify_sync_secret%')::text from cron.job")" "true"
 ok "  the file's after-check reads as expected" "$(q "select jobname||'|'||active||'|'||(position('vault.decrypted_secrets' in command) > 0)||'|'||(position((select decrypted_secret from vault.decrypted_secrets where name = 'he_shopify_sync_secret') in command) = 0) from cron.job where jobname = 'he_shopify_orders_sync'")" "he_shopify_orders_sync|true|true|true"
+# Item 24, "Step 3", step 4 prints this check as a block to paste (Nov 30): run the block exactly as printed.
+I24B=$(awk '/^```sql/{p=1; b=""; next} /^```/{if (p && b ~ /cron\.job/) print b; p=0; next} p{b=b $0 "\n"}' "$DIR/../sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md")
+ok "  item 24's printed check, as printed: '... | true | true | true'" "$(psql "${CONN[@]}" -d "$DB" -qtAX -c "$I24B" 2>&1)" "he_shopify_orders_sync|4,19,34,49 * * * *|t|t|t"
 JOB=$(q "select command from cron.job where jobname = 'he_shopify_orders_sync'")
 ok "switch off: a run of the job calls nothing" "$(psql "${CONN[@]}" -d "$DB" -qtAX -c "$JOB" >/dev/null 2>&1; q "select count(*) from net.calls")" "0"
 q "update public.feature_flags set enabled = true where flag_key = 'shopify_order_sync'" >/dev/null

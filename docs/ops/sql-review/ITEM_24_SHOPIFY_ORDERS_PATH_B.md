@@ -114,7 +114,7 @@ need new accounts, so they are the owner's choice (not needed for the proofs bel
 | `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **59 of 59** |
 | `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **33 of 33** (Nov 30, with the 24-hour key and the read-only rule; was 21 of 21) |
 | `production_shape_install_test.sh`: drafts install in their place on the production-shape copy (drafts/80 included) | **36 of 36** |
-| `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **39 of 39** |
+| `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **44 of 44** (39 on Nov 29; 5 added later the same night, incl. the overselling boundary) |
 
 What the rehearsal proves, each with a check that fails if it is not so:
 
@@ -184,7 +184,7 @@ What the rehearsal proves, each with a check that fails if it is not so:
 | # | Step | Who | Reversible by |
 |---|---|---|---|
 | 1 | **Database step:** run drafts/78 (fingerprint above), then the read-only check below | owner, Claude guides | drafts/79 |
-| 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 29). Tested: `paid_order_stock_test.mjs` 39 of 39 | owner, Claude guides | drafts/81 (keeps every stock record) |
+| 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 29). Tested: `paid_order_stock_test.mjs` 44 of 44 | owner, Claude guides | drafts/81 (keeps every stock record) |
 | 2 | **The program** (see "Step 2" below): create the read-only app in Shopify's Dev Dashboard, type its client ID and secret into Supabase secrets, deploy the Edge Function **with JWT verification off** (the program's own trigger-secret check is its gate; the schedule sends no key). The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its keys die) |
 | 3 | **The schedule:** every 15 minutes, **drafts/82** (Nov 30; see "Step 3" below). Starts with one read-only look; the trigger secret is kept in Supabase's Vault, never in the job's text. Tested: `shopify_sync_schedule_test.sh` 41 of 41 (stand-ins) | owner, Claude guides | drafts/83 (removes the job only) |
 | 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |
@@ -199,11 +199,17 @@ which Claude never opens.
 
 ## How to run (two sittings, only for path B)
 
-**Sitting 1 (10 minutes): the database step.**
-1. Tell Claude "ready for item 24". Claude re-checks the fingerprint above against the file.
+**Sitting 1 (15 minutes): the two database steps, 78 then 80.**
+1. Tell Claude "ready for item 24". Claude re-checks both fingerprints above against the files.
 2. Supabase → SQL Editor → New query → paste the whole of `78_DRAFT_shopify_orders.sql` → check the last line
    is `commit;` → **Run** → screenshot.
-3. Run the check below → screenshot.
+3. Run the check "After running" below → screenshot. Stop here if it is not exactly as expected.
+4. New query → paste the whole of `80_DRAFT_paid_order_stock.sql` → check the last line is `commit;` → **Run**
+   → screenshot.
+5. Run the check "After drafts/80" below → screenshot.
+
+(Added Nov 30: this sitting used to name drafts/78 only, although the approvals table above has drafts/80 as
+step 1b. Both files stop by themselves, changing nothing, if what they need is missing.)
 
 **Sitting 2 (30 minutes, Claude guides click by click): the program.** See "Step 2" below.
 
@@ -309,11 +315,22 @@ which is its own approval; Claude does not assume it.
    - `he_shopify_sync_url` = `https://<your project>.supabase.co/functions/v1/shopify-orders-sync`
    - `he_shopify_sync_secret` = exactly the program's `SYNC_TRIGGER_SECRET` (32 characters or more)
 2. Tell Claude "ready for step 3". Claude re-checks the fingerprint above against the file.
-3. SQL Editor -> New query -> paste the whole of `82_DRAFT_shopify_sync_schedule.sql` -> check the last line is
-   `commit;` -> **Run** -> screenshot. It says "Scheduled he_shopify_orders_sync ..." or stops with one plain
-   sentence, changing nothing.
-4. Run the file's last check (it is at the bottom of the file) -> screenshot. Expected:
+3. SQL Editor -> New query -> paste the whole of `82_DRAFT_shopify_sync_schedule.sql` -> check the line `commit;` is
+   there, followed only by a few lines that start with `--` (the after-checks, switched off by the `--`; the very
+   last line is `-- select created, status_code, …`) -> **Run** -> screenshot. (Corrected Nov 30: this step used to
+   say "the last line is `commit;`", which is not true for this file.) Expected: "Success. No rows returned" (the file's own note "Scheduled
+   he_shopify_orders_sync ..." may not be shown by Supabase; step 4 is the proof), or it stops with one plain sentence
+   in red, changing nothing.
+4. New query -> paste this check (the same as the commented lines at the bottom of the file, ready to run; it only
+   reads, and it shows only true/false about the secret, never the secret) -> **Run** -> screenshot. Expected:
    `he_shopify_orders_sync | 4,19,34,49 * * * * | true | true | true`.
+
+```sql
+select jobname, schedule, active,
+       position('vault.decrypted_secrets' in command) > 0 as reads_vault,
+       position((select decrypted_secret from vault.decrypted_secrets where name = 'he_shopify_sync_secret') in command) = 0 as secret_not_in_job_text
+  from cron.job where jobname = 'he_shopify_orders_sync';
+```
 
 **It stops, changing nothing, if:**
 - pg_cron, pg_net (a version with a timeout setting) or Vault is missing;
@@ -366,6 +383,22 @@ select to_regprocedure('public.save_shopify_order(jsonb)') is not null as save_f
 ```
 
 Expected: `true | true | true | false | false | true`.
+
+### After drafts/80: check (read-only; Nov 30)
+
+```sql
+select f is not null as paid_stock_function,
+       f is not null and has_function_privilege('anon', f, 'execute') as visitors_can_run,
+       f is not null and has_function_privilege('authenticated', f, 'execute') as signed_in_can_run,
+       f is not null and has_function_privilege('service_role', f, 'execute') as program_can_run,
+       has_table_privilege('service_role', 'public.order_stock_moves', 'insert') as program_can_add_moves
+from (select to_regprocedure('public._he_paid_order_stock(uuid)')::oid as f) x;
+```
+
+Expected: `true | false | false | true | true`. Tested Nov 30 on a throwaway copy (drafts 72, 10, 76, 78, 80):
+installed → `true | false | false | true | true`; after the undo (drafts/81) → `false | false | false | false |
+false`; with a wrong right planted on purpose (signed-in people allowed to run it) → the third value turned
+`true`, so the check catches it. It only reads; it is safe to run any number of times.
 
 ## Honest limits
 

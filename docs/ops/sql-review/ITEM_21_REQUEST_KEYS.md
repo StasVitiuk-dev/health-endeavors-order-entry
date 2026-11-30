@@ -47,11 +47,14 @@ turn on the switch **Request keys on new records**.
 ## After running: check (read-only)
 
 ```sql
-select count(*) filter (where column_name = 'client_request_id') as tables_with_key
-  from information_schema.columns where table_schema = 'public';
-select flag_key, enabled from public.feature_flags where flag_key = 'request_keys';
+select (select count(*) from information_schema.columns
+         where table_schema = 'public' and column_name = 'client_request_id') as tables_with_key,
+       (select string_agg(flag_key || '=' || enabled, ', ') from public.feature_flags
+         where flag_key = 'request_keys') as request_keys_switch;
 ```
-Expected: first, the number of tables draft 19 reported (up to 22); second, one row `request_keys | false`.
+Expected: one row: a number from 1 to 22 (the tables that got the key; draft 19's own note with the same number may
+not be shown by Supabase, which usually says only "Success. No rows returned"), then `request_keys=false`. (Changed Nov 30:
+this check was two questions in one box, and Supabase's SQL Editor shows only the answer to the last one.)
 
 ## Undo
 

@@ -54,3 +54,80 @@ test('the check catches a stale fingerprint (a planted one)', () => {
   const fps = [...planted.matchAll(/`([0-9a-f]{16})`/g)].map(m => m[1]);
   expect(fps.includes(now[f].sha)).toBe(false);
 });
+
+// Nov 30: Supabase's SQL Editor shows only the answer to the LAST statement in a box, so an owner's check with
+// two questions in one box silently hides the first answer (found in items 21 and 22). Every ```sql block a
+// review guide or the launch plan prints for the owner is one statement.
+function sqlBlocks(text) {
+  const out = [];
+  const re = /^```sql\n([\s\S]*?)^```/gm;
+  let m;
+  while ((m = re.exec(text))) out.push({ line: text.slice(0, m.index).split('\n').length, sql: m[1] });
+  return out;
+}
+function statements(sql) {
+  const body = sql.split('\n').filter(l => !/^\s*--/.test(l)).join('\n').replace(/'[^']*'/g, "''").replace(/--[^\n]*/g, '');
+  return body.split(';').filter(x => x.trim()).length;
+}
+
+test('every check printed for the owner in a review guide or the launch plan is one statement (Supabase shows only the last answer)', () => {
+  const docs = fs.readdirSync(REVIEW).filter(x => x.endsWith('.md')).map(x => path.join(REVIEW, x))
+    .concat([path.join(ROOT, 'docs', 'ops', 'LAUNCH_PLAN_2_WEEKS.md'), path.join(ROOT, 'docs', 'ops', 'QUERY_C_OWNER_RUN_GUIDE.md')]);
+  const many = [];
+  let seen = 0;
+  for (const d of docs) {
+    for (const b of sqlBlocks(fs.readFileSync(d, 'utf8'))) {
+      seen++;
+      const n = statements(b.sql);
+      if (n !== 1) many.push(path.relative(ROOT, d) + ':' + b.line + ' has ' + n + ' statements');
+    }
+  }
+  expect(many).toEqual([]);
+  expect(seen).toBeGreaterThan(15);
+  // the counter itself: two questions are two; a ';' inside quotes or a comment is not a second one
+  expect(statements("select 1;\nselect 2;")).toBe(2);
+  expect(statements("select 'a;b' as x; -- one; two")).toBe(1);
+});
+
+// Nov 30: the guides tell the owner to "check the last line is `commit;`" before pressing Run. Drafts 21, 27 and
+// 82 (and some undo files) end with a few `--` check lines after it, so a correct file could look wrong. The
+// guides now say "the last line of SQL". Guard both halves: every draft's last line of SQL really is `commit;`,
+// and a guide that says a named draft's last line is `commit;` is right about that draft, word for word.
+function lastLines(sql) {
+  const lines = sql.split('\n').map(l => l.trim()).filter(Boolean);
+  const code = lines.filter(l => !l.startsWith('--')).map(l => l.replace(/\s*--.*$/, ''));
+  return { literal: lines[lines.length - 1], code: code[code.length - 1] };
+}
+
+test('the "last line is commit;" step in the guides holds for every draft it can be applied to', () => {
+  const drafts = fs.readdirSync(DRAFTS).filter(x => x.endsWith('.sql'));
+  const notCommit = drafts.filter(f => lastLines(fs.readFileSync(path.join(DRAFTS, f), 'utf8')).code !== 'commit;');
+  expect(notCommit).toEqual([]);
+  const wrong = [];
+  let named = 0;
+  const docs = fs.readdirSync(REVIEW).filter(x => x.endsWith('.md')).map(x => path.join(REVIEW, x))
+    .concat([path.join(ROOT, 'docs', 'ops', 'LAUNCH_PLAN_2_WEEKS.md')]);
+  for (const d of docs) {
+    const lines = fs.readFileSync(d, 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      // the step and its file name can wrap onto two lines
+      // only where the step starts on this line, so a wrapped step is counted once
+      if (!/last(\s+line)?\s*$|last\s+line\s+is\s+`commit;`/.test(line)) return;
+      const two = line + ' ' + (lines[i + 1] || '');
+      if (!/last\s+line\s+is\s+`commit;`/.test(two)) return;
+      const files = [...((lines[i - 1] || '') + ' ' + two).matchAll(/(\d{2}_DRAFT_[A-Za-z0-9_]+\.sql)/g)].map(m => m[1]);
+      for (const f of new Set(files)) {
+        if (!drafts.includes(f)) continue;
+        named++;
+        const l = lastLines(fs.readFileSync(path.join(DRAFTS, f), 'utf8'));
+        if (l.literal !== 'commit;') wrong.push(path.relative(ROOT, d) + ':' + (i + 1) + ' says ' + f + ' ends with `commit;`; its last line is ' + l.literal.slice(0, 50));
+      }
+    });
+  }
+  expect(wrong).toEqual([]);
+  expect(named).toBeGreaterThan(0);
+  // the generic step in START_HERE names the line of SQL, not the literal last line
+  const start = fs.readFileSync(path.join(REVIEW, 'START_HERE_GUIDED_RUNS.md'), 'utf8');
+  expect(start).toMatch(/last line of SQL is `commit;`/);
+  expect(start).not.toMatch(/check the last line is `commit;`/);
+});
