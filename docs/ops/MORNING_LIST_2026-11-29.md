@@ -8,7 +8,7 @@ Nothing here was merged, installed, switched on or sent by Claude.
 is installed. FIX 3's 24-hour check passed (section 5). Launch target about **Dec 10**, and it depends above all on
 the product list.
 
-**Overnight Nov 29: one pull request, #167, Ready, all checks green (merge it the usual way; nothing live changes except that a 4 x 6 label can no longer slip onto Letter paper):** four screens could
+**#167: merged by you on Nov 29 evening (`main` `607a9bc`).** Optional live check after a hard refresh: Orders → a 4 x 6 slip → Print preview shows a 4 x 6 label; Cmd+P on the page shows Letter. What it contained: four screens could
 leave things out once the shop is busy, because each read a capped list in one go. All four are switched off or not
 installed yet, so nothing live was affected. Each fix has a test that fails on the old version:
 - **Stock per order:** with a few large orders, an order that had already taken its stock could be listed as waiting.
@@ -33,8 +33,8 @@ installed yet, so nothing live was affected. Each fix has a test that fails on t
 
 | # | Question | Unblocks | Effort |
 |---|---|---|---|
-| 1 | **Which day does the lab send the product list?** (name, size, SKU exactly as on the label, price, cost, photos) | the store (R8): the plan assumed Nov 30 | a text to the lab |
-| 2 | **How do Shopify orders reach the dashboard: path A (today's import) or path B (the read-only order program, prepared Nov 28)?** Is today's import (private backups repository) on and working? Three read-only looks help (counts only, `R9_SHOPIFY_ORDERS_DESIGN.md`, questions 1 and 4). Note: the dashboard's "Shopify Order Sync" switch is off before launch; if today's import obeys it, it is not bringing orders in now. Known from September: today's import uses the "Health Endeavors Order Sync" app, whose key expires about March 6, 2027 (a renewal reminder is set for Feb 20), so it is fine for launch | "every order lands on the dashboard"; the test order | tell Claude what you know, or a screenshot of the backups repository's Actions page |
+| 1 | ~~Which day does the lab send the product list?~~ **Answered Nov 29:** one product at launch, $36.99 with free shipping, photos and barcode ready (`OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md`). **Still waiting:** the SKU (your partner) and the final ingredient list (the lab) | the store (R8) | — |
+| 2 | ~~Path A or path B?~~ **Answered Nov 29: path B** (the old "Shopify Order Sync" in the backups repository is Disabled and stays so). Verified in staging; review package in `sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`. **Next:** your approval of step 1 (the database step), separately from steps 2–4 | "every order lands on the dashboard" | read item 24 |
 | 3 | **When should an order take its bottles off stock: when paid, or when shipped?** (recommendation: when paid, as Shopify does) | using Stock per order | one word |
 | 4 | **Stock steps in the launch: yes / not yet?** (`sql-review/ITEM_20_STOCK_STEPS_R1_R5.md`; recommendation: yes) | the database evenings | one word |
 | 5 | **Tax:** your Illinois sales tax registration and the rate you charge (or your accountant's answer) | Shopify taxes, invoices | accountant |
@@ -69,10 +69,11 @@ last 26 hours); Claude sends it in the chat; you run it and paste the result. It
 ## 6. Still open from earlier (skip any you already answered)
 
 - The two-week plan: **go**, or what to change.
-- **The always-red "Screenshots" check (#144, about 10 minutes, after merging #164–#166):** GitHub → **Actions** →
-  **Dashboard CI** → **Run workflow** → branch `main` → tick **update_screenshots** → **Run workflow**. When it finishes,
-  open the run → **Artifacts** → download `screenshots-…` and send me the file (made-up data only). I check every
-  picture and put them in a pull request; then the check turns green and catches real look changes again.
+- **The always-red "Screenshots" check (#144), now about 1 minute:** Claude started the picture run on `main` on Nov 29
+  (run 1040). Open https://github.com/StasVitiuk-dev/health-endeavors-order-entry/actions/runs/46313727406 → scroll to
+  **Artifacts** → click `screenshots-6725963…` (2.6 MB, made-up data only) and send the .zip in the chat (available until
+  Dec 6). Claude checks every picture and puts them in a pull request; then the check turns green and catches real look
+  changes again.
 - **New, small (Nov 28 afternoon):** should the Ready to launch line "The database steps are installed" also check the
   stock steps R1–R5, the request keys and the nightly check? Today it checks the 5 record-saving steps only; those seven
   are on your launch-day list (question 5) and you look at them by hand. The dashboard can already tell whether they are
@@ -82,7 +83,7 @@ last 26 hours); Claude sends it in the chat; you run it and paste the result. It
 - The refund rule N4 (a question for your accountant, `N4_DECISION_ONE_PAGE.md`): needed before the report totals step
   (draft 13) and before the first real refund.
 - The Washington mail details from your partner (a few days; fine).
-- Connect Claude as `stasvitiuk-reos` (claude.ai → Settings → Connectors → GitHub), so you can approve normally.
+- ~~Connect Claude as `stasvitiuk-reos`~~ **Corrected Nov 29 evening:** that is the Real Estate account (owner). Recommended instead: a new GitHub account only for Health Endeavors (`docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9).
 - In Shopify, when convenient: Products → Import → "Download a sample CSV" and send it (to match the columns exactly).
 
 ## Done on Nov 28 (details in `docs/PROJECT_RECORD.md`)

@@ -47,7 +47,7 @@ function serviceDb() {
 // ---- made-up Shopify ------------------------------------------------------------
 const money = (a) => ({ shopMoney: { amount: a } });
 const line = (id, sku, name, qty, price) => ({ id: 'gid://shopify/LineItem/' + id, sku, name, quantity: qty, originalUnitPriceSet: money(price) });
-const order = (id, name, lines, extra) => Object.assign({ id: 'gid://shopify/Order/' + id, name, createdAt: '2026-11-27T15:00:00Z', cancelledAt: null, test: false,
+const order = (id, name, lines, extra) => Object.assign({ id: 'gid://shopify/Order/' + id, name, createdAt: '2026-11-27T15:00:00Z', updatedAt: '2026-11-27T15:00:00Z', cancelledAt: null, test: false,
   displayFinancialStatus: 'PAID', currencyCode: 'USD', subtotalPriceSet: money('60.0'), totalShippingPriceSet: money('5.0'), totalTaxSet: money('3.9'),
   totalPriceSet: money('68.9'), lineItems: { nodes: lines, pageInfo: { hasNextPage: false } } }, extra || {});
 const ORDERS = [
@@ -184,7 +184,7 @@ const sync = (shop, db, now) => C.runSync({ fetchJson: shop.fn, db: db || servic
   const r5 = await sync(fakeShopify({ orders: badOrders }));
   ok('an unreadable order is refused whole and named; the next one is saved', [r5.refused, r5.created, r5.problems[0]], [1, 1, 'order #1020 has a line with an unreadable quantity or price']);
   has('the database refuses a line without a Shopify line id, and saves nothing of that order',
-      as(SERVICE, "select public.save_shopify_order('{\"external_order_id\":\"gid://shopify/Order/5030\",\"order_number\":\"#1030\",\"status\":\"paid\",\"currency\":\"USD\",\"subtotal\":1,\"shipping_total\":0,\"tax_total\":0,\"total\":1,\"placed_at\":\"2026-11-28T00:00:00Z\",\"lines\":[{\"external_line_id\":\"x\",\"quantity\":1}]}'::jsonb)"),
+      as(SERVICE, "select public.save_shopify_order('{\"external_order_id\":\"gid://shopify/Order/5030\",\"order_number\":\"#1030\",\"status\":\"paid\",\"currency\":\"USD\",\"subtotal\":1,\"shipping_total\":0,\"tax_total\":0,\"total\":1,\"placed_at\":\"2026-11-28T00:00:00Z\",\"shopify_updated_at\":\"2026-11-28T00:00:00Z\",\"lines\":[{\"external_line_id\":\"x\",\"quantity\":1}]}'::jsonb)"),
       'a line has no Shopify line id');
   ok('  order #1030 is not there', q("select count(*) from orders where external_order_id = 'gid://shopify/Order/5030'"), '0');
   ok('  none of the failures wrote a line', q('select count(*) from order_items'), String(Number(before) + 1));
@@ -210,6 +210,15 @@ const sync = (shop, db, now) => C.runSync({ fetchJson: shop.fn, db: db || servic
   q('alter table orders drop constraint if exists orders_channel_external_order_id_key; drop index if exists orders_channel_external_order_id_key');
   ok('without the one-order-per-Shopify-id rule, drafts/78 stops', file(D('78_DRAFT_shopify_orders.sql')), 3);
   ok('  and created nothing', q("select count(*) from pg_proc where proname = 'save_shopify_order'"), '0');
+  // Nov 29: a column of the same name that this file did not make (someone else's) stops the install, changing nothing
+  for (const [tbl, col] of [['order_items', 'external_line_id'], ['orders', 'external_updated_at']]) {
+    run('postgres', 'drop database if exists ' + DB + ' with (force)');
+    run('postgres', 'create database ' + DB + ' template ' + SRC);
+    serviceRights();
+    q('alter table public.' + tbl + ' add column ' + col + ' text');
+    ok('a ' + tbl + '.' + col + ' column drafts/78 did not create: it stops and creates nothing',
+       [file(D('78_DRAFT_shopify_orders.sql')), q("select count(*) from pg_proc where proname = 'save_shopify_order'")], [3, '0']);
+  }
 
   console.log(' 6. a busy stretch (Nov 29): more orders changed than one run reads');
   ok('the query reads the newest changes first', /sortKey: UPDATED_AT, reverse: true/.test(C.ORDERS_QUERY), true);

@@ -1,5 +1,7 @@
 # Build tracker — the 2-week plan (started Nov 23, 2026)
 
+> **SUPERSEDED (owner rule of Nov 29, 2026): never use GitHub's bypass ("Merge without waiting for requirements to be met").** The merge instruction below is historical. Current rule and the fix: `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md`, section 8.
+
 **One place for what we are building, what is done, what is next, and what waits
 on the owner.** Updated as work lands. Detail per area: the linked docs.
 Plans: `docs/ops/OPERATIONS_CHAIN_ALL_CHANNELS.md` (chain and gaps),

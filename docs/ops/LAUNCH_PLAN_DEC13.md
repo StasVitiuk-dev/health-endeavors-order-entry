@@ -1,0 +1,136 @@
+# Launch plan: Sun Nov 29 → Sun Dec 13, 2026 (14 calendar days, America/Chicago)
+
+Status: **CURRENT plan · a target, not a promise** (owner's maximum: Dec 13). Written Sun Nov 29, evening. It
+replaces the dates of `LAUNCH_PLAN_2_WEEKS.md` (Nov 27 → about Dec 10); that page keeps the exact database steps,
+fingerprints and sittings. Readiness per item: `LAUNCH_READINESS_MATRIX.md`. **New optional features are frozen.**
+
+**"Staging ready"** (everything tested on the production-shape copy, merged, reviewed) and **"production approved and
+verified"** (installed, switched on and checked by the owner) are different milestones. **Neither authorizes any
+production work**: every install, switch, deploy and merge waits for the owner's own approval of that specific step.
+Dashboard tests do not prove the business, website, legal or product launch.
+
+## 0. Status — Sun Nov 29, about 9:30 PM Central (no percentages; nothing installed, merged or sent)
+
+**Completed and evidenced (non-production):**
+- Stock when paid (the owner's confirmed rule): once per line; repeated, simultaneous, shipped and late updates never
+  take again; shortages and unknown SKUs take nothing and are named; overselling boundary documented and simulated
+  (`paid_order_stock_test.mjs` 44/44; two deliberate breakages fail it).
+- Path B importer: repeats, refunds, cancellations, Emergency stop/resume, stale and out-of-order updates (bug found
+  and fixed), interrupted runs, failed calls, unknown SKU, overlap, role refusals, undo keeping records (rehearsal
+  55/55, program 59/59, wrapper 21/21, installs 36/36; database suite 79/79 on a clean copy of `c7fa933`).
+- The page journeys on the local database: paid order → stock taken by itself → Orders shows it → packing slip →
+  cancelled → Give back once; and refunds (full and partial) → stock unchanged → Home revenue by today's rule
+  (`order-journey-pg-ext29.spec.js`). This was Tue Dec 1's milestone; done early.
+- Screenshot cause measured (font fallback + browser version); all 20 pictures reviewed: lettering only.
+- Read-only account check (session, author, collaborators).
+
+**Still being tested:** GitHub's checks on #168's newest commit (the fix for its own write-path inventory slip, the
+refund journey and these records, pushed as one batch after the `b915aaa` run finished).
+
+**Blocked, with the exact owner action:**
+1. ~~Merging: the GitHub account for Claude~~ **resolved Mon Nov 30, 12:10 AM**: Claude works as `healthendeavors-claude`
+   (write, this repository only); `stasvitiuk-reos` is Real Estate only. Owner action left: approve and merge each
+   pull request normally (`docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §10).
+2. Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`.
+3. Product: SKU (partner), final ingredient list and **filling date** of sellable bottles (lab).
+4. Money: the five accountant questions (revenue proposal); sales tax registration.
+5. Messages: evidence about the outside Customer Notification Agent (**UNVERIFIED** until then).
+6. Shopify store setup, its stock settings and payments (later, each with its own approval).
+
+**Deadline risk:** the filling date of sellable bottles is unknown; Shopify payments approval takes 1–3 days; every
+merge waits on blocker 1.
+
+## Date labels, audited
+
+- Every date here is **Central time**. Labels written today as "Nov 30" were the UTC date; corrected to **Nov 29**.
+- The "Dec 2 bundle" is **#167** (branch `claude/daily-2026-12-02`), built Nov 28–29, **merged Sun Nov 29 evening**.
+  The "Dec 3 bundle" is **#168** (branch `claude/daily-2026-12-03`), opened **Sun Nov 29**, not merged. The branch
+  names are labels for the planned review day, not the dates the work happened.
+- In `LAUNCH_PLAN_2_WEEKS.md`, Day 3 is **Sun Nov 29** and Day 4 **Mon Nov 30** (one cell said "Day 3 (Mon Nov 30)";
+  corrected).
+
+## 1. Must-have scope ("launched" = all of these)
+
+1. A customer can buy the lotion in the Shopify store (products, payments, shipping, taxes, policies, legal pages).
+2. Every Shopify order arrives on the dashboard **once** (path B, drafts 78 + program + schedule), stale or repeated
+   updates never overwrite newer ones.
+3. Stock goes down **when the order is paid**, once per line (drafts 76 + 80), never below zero; stock steps R1–R5
+   (drafts 10, 21, 17) installed so receiving and adjusting are safe.
+4. A packing slip prints (done: printing confirmed); the daily recap prints.
+5. Money: revenue figures are either corrected per the accountant's answer, **or** shown with a clear "refunds and
+   unpaid orders not yet separated" label (owner's go/no-go choice). Sales tax registration done.
+6. Customer messages: only Shopify's own, and the outside Customer Notification Agent proven log-only or off.
+7. Safety: rollback practised; one backup restore tested; Emergency stop works (tested in staging; checked once live).
+8. Test orders: one fake-card order end to end; one real small order, refunded.
+
+**Deferred until after launch:** invoices (wholesale), Shopify payout matching (draft 42), stock-count approval /
+staff POs / partial receiving (34, 44, 40), the nightly integrity check (23, 25, 29; recommended soon after), the
+custom website design, email campaigns, extra agents, the import-health view if it does not fit in Dec 1–2, the
+non-production Shopify chain (level 3), every optional feature.
+
+## 2. Critical path (what decides the date)
+
+**GitHub reconnect (B1) → merge #168 → Query C + `feature_flags` look → stock steps → 76 → 78 → 80 → program +
+read-only Shopify app → schedule → test order → real small order → go/no-go**, in parallel with
+**SKU + final ingredient list → stickers → filled bottles counted → products in Shopify** and **Shopify payments
+approved**. The latest of those three chains sets the launch day.
+
+## 3. Day by day
+
+| Day | Claude (autonomous, non-production) | Owner (each approval separate) | Milestone / acceptance evidence |
+|---|---|---|---|
+| **Sun Nov 29** | gap fixes (out-of-order guard, stock when paid), records, this plan | — | #168 CI green on its last commit |
+| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | ~~GitHub account for Claude~~ **done 12:10 AM** (`healthendeavors-claude`, write on this repository only; `stasvitiuk-reos` back to Real Estate only); review and merge #168, then #169; ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
+| **Tue Dec 1** | browser journey finished (order → Orders → stock when paid → slip → refund/cancel → stock/money); screenshot pictures reviewed one by one | review + merge #168; Query C + `feature_flags` look (read-only, 10 min) | **staging ready** for path B + stock |
+| **Wed Dec 2** | guides for the stock sittings re-checked against today's files; import-health view only if small | stock sitting 1: R1–R5 + switches (drafts 10, 21, 17) | read-only checks match |
+| **Thu Dec 3** | Shopify store texts updated with the final product facts | stock sitting 2: drafts 76, then 19/27; tax answers; accountant questions sent | read-only checks match |
+| **Fri Dec 4** | program deploy steps written for the owner's exact screens | path B step 1: drafts 78 + 80; Shopify: products, payments (approval can take 1–3 days) | item 24 check `true…` |
+| **Sat Dec 5** | — (buffer) | Shopify: shipping, taxes, policies, legal pages; **SKU and final list must be in by today** | store settings complete |
+| **Sun Dec 6** | rollback guide re-checked | rollback practice (15 min); one backup **restore** drill (Claude guides) | rollback and restore evidence |
+| **Mon Dec 7** | — | path B step 2: read-only Shopify app + secrets + deploy (switch **off**); Customer Notification Agent evidence | function deployed, switch off |
+| **Tue Dec 8** | — | path B step 3: the schedule; stickers on filled bottles; count them into stock | first scheduled run reports "switch off" |
+| **Wed Dec 9** | watch | path B step 4: switch on; **fake-card test order** with the owner's own email (`TEST_ORDER_CHECKLIST.md`) | order once, stock −1 once, slip prints |
+| **Thu Dec 10** | fix anything the test order shows | one **real small order**, refunded in Shopify | money and stock as expected; Shopify messages only |
+| **Fri Dec 11** | launch-day checklist; readiness matrix filled with production evidence | **go / no-go** (below) | every must-have has evidence |
+| **Sat Dec 12** | watch orders, stock, money | **launch** (publish the store) — or Sun Dec 13 | — |
+| **Sun Dec 13** | watch | latest launch day of the target | — |
+
+## 4. Go / no-go (Fri Dec 11): GO only if every line is yes
+
+1. #168 merged normally (no bypass); every install step 1–4 approved, run and checked read-only.
+2. Fake-card order: arrived once; stock down once; slip printed; Emergency switch tested once live.
+3. Real small order: arrived once; the refund shows correctly; no message except Shopify's own.
+4. Customer Notification Agent proven log-only, or switched off.
+5. Rollback practised and one restore tested.
+6. Filled bottles counted into stock; SKU in Shopify equals the dashboard's.
+7. Revenue: corrected, or the owner accepts the labelled limitation in writing.
+8. Legal pages, shipping policy and product page say the same (free shipping, no medical claims).
+
+## 5. What Claude can finish now, without waiting
+
+#168 evidence on a clean checkout, the browser journey on the staging database, the screenshot review (once the file
+arrives), guides for every sitting re-checked against the exact files, the revenue change prepared behind a switch
+(off) **if** the accountant answers, records.
+
+## 6. What could make Dec 13 slip (earliest warning first) and the smallest owner action
+
+| Risk | Effect | Smallest action |
+|---|---|---|
+| ~~GitHub stays connected as the owner's account~~ | resolved Mon Nov 30, 12:10 AM (`healthendeavors-claude`) | — |
+| **No date for filled, stickered bottles** | no sellable stock = no launch, whatever the dashboard does | ask the lab for the final list and the filling date (Mon Nov 30) |
+| SKU or final ingredient list late | no product page, no stickers | partner + lab, by Sat Dec 5 at the latest |
+| Shopify payments review (1–3 days) | no checkout | start payments setup by Fri Dec 4 |
+| Tax registration not ready | cannot collect sales tax correctly | owner/accountant by Thu Dec 3 |
+| Accountant does not answer | revenue figures stay overstated for refunds/unpaid orders | accept the labelled limitation at go/no-go |
+| A database step surprises us in production | one day lost | each step stops by itself; one buffer day (Sat Dec 5) |
+| Owner evenings unavailable | each missed sitting moves its chain one day | the sittings are 15–30 minutes |
+
+## 7. Honest forecast
+
+- **Dashboard core "staging ready": likely by Tue Dec 1**, from work Claude can do alone.
+- **Dashboard core "production approved and verified": possible by Thu Dec 10** if GitHub is reconnected Mon Nov 30
+  and the owner can do about 8 short sittings.
+- **The whole store launch by Dec 13: at risk.** The deciding items are outside the dashboard: filled sellable
+  bottles (no date yet), the final ingredient list and SKU, Shopify payments approval, and sales tax registration. If
+  the filled bottles cannot be ready by about Dec 8, the honest launch date moves with them; nothing in the dashboard
+  can make up for it.

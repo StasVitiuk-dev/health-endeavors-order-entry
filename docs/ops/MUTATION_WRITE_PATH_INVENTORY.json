@@ -2353,6 +2353,7 @@
     "malformed-data-ext15",
     "manual-order-entry",
     "order-channels-ext24",
+    "order-journey-pg-ext29",
     "order-stock-ext28",
     "pages-data",
     "reauth-double-submit",
@@ -2398,6 +2399,7 @@
     "malformed-data-ext15",
     "manual-order-entry",
     "order-channels-ext24",
+    "order-journey-pg-ext29",
     "order-stock-ext28",
     "pages-data",
     "reauth-double-submit",
@@ -3748,6 +3750,7 @@
     "malformed-data-ext15",
     "manual-order-entry",
     "order-channels-ext24",
+    "order-journey-pg-ext29",
     "order-stock-ext28",
     "pages-data",
     "reauth-double-submit",
@@ -3787,6 +3790,7 @@
    "testFiles": [
     "day-pack-ext24",
     "manual-order-entry",
+    "order-journey-pg-ext29",
     "order-slips-ext22",
     "returns-storage-ext22",
     "unsaved-changes"
@@ -3881,6 +3885,7 @@
     "malformed-data-ext15",
     "manual-order-entry",
     "order-channels-ext24",
+    "order-journey-pg-ext29",
     "order-stock-ext28",
     "pages-data",
     "reauth-double-submit",
@@ -3920,6 +3925,7 @@
    "testFiles": [
     "day-pack-ext24",
     "manual-order-entry",
+    "order-journey-pg-ext29",
     "order-slips-ext22",
     "returns-storage-ext22",
     "unsaved-changes"

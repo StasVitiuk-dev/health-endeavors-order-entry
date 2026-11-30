@@ -2,6 +2,8 @@
 
 This is a permanent record of the read-only access check that Claude Code ran before doing any development work on this repository. Any future update to this record must go through a normal pull request that the owner approves.
 
+> **Update, Nov 30, 2026 (owner's decision):** Claude no longer works as `stasvitiuk-reos`. It works as `healthendeavors-claude` (write, this repository only); `stasvitiuk-reos` is the Real Estate OS account and has no access here. The record below is the original check, kept as it was. Current state and evidence: `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §10.
+
 ## Summary
 
 | Item | Result |

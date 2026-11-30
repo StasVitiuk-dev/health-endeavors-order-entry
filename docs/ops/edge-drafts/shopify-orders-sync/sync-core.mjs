@@ -25,7 +25,7 @@ export const MAX_LINES = 100;         // lines asked per order; an order with mo
 export const ORDERS_QUERY = `query Orders($first: Int!, $after: String, $query: String) {
   orders(first: $first, after: $after, query: $query, sortKey: UPDATED_AT, reverse: true) {
     nodes {
-      id name createdAt cancelledAt test displayFinancialStatus currencyCode
+      id name createdAt updatedAt cancelledAt test displayFinancialStatus currencyCode
       subtotalPriceSet { shopMoney { amount } }
       totalShippingPriceSet { shopMoney { amount } }
       totalTaxSet { shopMoney { amount } }
@@ -52,6 +52,7 @@ const isObj = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
 const amt = (set) => money(isObj(set) && isObj(set.shopMoney) ? set.shopMoney.amount : null);
 const ORDER_ID = /^gid:\/\/shopify\/Order\/\d{1,20}$/;
 const LINE_ID = /^gid:\/\/shopify\/LineItem\/\d{1,20}$/;
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$/;
 
 // Shopify's financial status in the dashboard's words; a cancelled order says "cancelled" whatever was paid.
 export function statusOf(n) {
@@ -67,6 +68,9 @@ export function mapOrder(n) {
   const totals = { subtotal: amt(n.subtotalPriceSet), shipping_total: amt(n.totalShippingPriceSet), tax_total: amt(n.totalTaxSet), total: amt(n.totalPriceSet) };
   if (Object.values(totals).some(v => v == null)) return { error: 'order ' + label + ' has an unreadable amount' };
   if (typeof n.createdAt !== 'string' || isNaN(Date.parse(n.createdAt))) return { error: 'order ' + label + ' has no readable date' };
+  // when Shopify last changed it (Nov 29): the database keeps the newest and never lets an older snapshot (a late or
+  // overlapping run) overwrite it; without it the order is not saved
+  if (typeof n.updatedAt !== 'string' || !ISO.test(n.updatedAt) || isNaN(Date.parse(n.updatedAt))) return { error: 'order ' + label + ' has no readable "last changed" time' };
   if (typeof n.currencyCode !== 'string' || !/^[A-Z]{3}$/.test(n.currencyCode)) return { error: 'order ' + label + ' has no readable currency' };
   const li = n.lineItems;
   if (!isObj(li) || !Array.isArray(li.nodes)) return { error: 'order ' + label + ' has no readable lines' };
@@ -82,7 +86,7 @@ export function mapOrder(n) {
       product_name: typeof l.name === 'string' ? l.name.slice(0, 200) : null, quantity: q, unit_price: unit,
       line_total: money((Math.round(Number(unit) * 100) * q) / 100) });
   }
-  return { row: Object.assign({ external_order_id: n.id, order_number: label, placed_at: n.createdAt, status: statusOf(n),
+  return { row: Object.assign({ external_order_id: n.id, order_number: label, placed_at: n.createdAt, shopify_updated_at: n.updatedAt, status: statusOf(n),
     currency: n.currencyCode, lines }, totals), test: n.test === true };
 }
 
@@ -121,7 +125,7 @@ export async function runSync(opts) {
   const since = new Date(now.getTime() - days * 86400000).toISOString();
   const sleep = o.sleep || ((ms) => new Promise(r => setTimeout(r, ms)));
   const problems = [];
-  const out = { ok: true, since, orders_seen: 0, created: 0, lines_added: 0, lines_changed: 0, held: [], other_import: [], test_orders: 0, skipped_deleted: 0, refused: 0, problems };
+  const out = { ok: true, since, orders_seen: 0, created: 0, lines_added: 0, lines_changed: 0, held: [], other_import: [], test_orders: 0, skipped_deleted: 0, older_skipped: 0, refused: 0, stock_taken: 0, stock_not_taken: [], problems };
   let after = null, complete = false;
   for (let page = 0; page < MAX_PAGES; page++) {
     const conn = await ask(o.fetchJson, sleep, ORDERS_QUERY, { first: PAGE_SIZE, after, query: "updated_at:>='" + since + "'" });
@@ -135,10 +139,15 @@ export async function runSync(opts) {
       catch (e) { problems.push('order ' + m.row.order_number + ' was not saved: ' + String(e && e.message || e).slice(0, 200)); out.refused++; continue; }
       if (res && res.skipped === 'deleted_on_the_dashboard') { out.skipped_deleted++; continue; }
       if (res && res.skipped === 'saved_by_another_import') { out.other_import.push(m.row.order_number); continue; }
+      if (res && res.skipped === 'older_than_saved') { out.older_skipped++; continue; }   // a newer snapshot is already saved
       if (res && res.created) out.created++;
       out.lines_added += Number(res && res.lines_added) || 0;
       out.lines_changed += Number(res && res.lines_changed) || 0;
       if (res && Array.isArray(res.lines_held) && res.lines_held.length) out.held.push(m.row.order_number + ': ' + res.lines_held.join(', '));
+      // stock when paid (drafts/80, the owner's rule of Nov 29): taken once, or named here when it could not be
+      const st = res && res.stock;
+      if (st && st.stock === 'taken') out.stock_taken++;
+      if (st && (st.stock === 'not_enough' || st.stock === 'unmatched_sku')) out.stock_not_taken.push(m.row.order_number + ' (' + (st.stock === 'not_enough' ? 'not enough in stock' : 'no product has this SKU') + ': ' + String(st.detail || '').slice(0, 80) + ')');
     }
     if (!(conn.pageInfo && conn.pageInfo.hasNextPage && conn.pageInfo.endCursor)) { complete = true; break; }
     after = conn.pageInfo.endCursor;
@@ -151,6 +160,7 @@ export async function runSync(opts) {
   if (!complete) summary.push('more than ' + (MAX_PAGES * PAGE_SIZE) + ' orders changed since ' + since + '; the newest ' + (MAX_PAGES * PAGE_SIZE) + ' were read (the runs before this one read the older ones; after a pause, look at the oldest orders of that time in Shopify)');
   const problemsPerOrder = problems.splice(0);
   if (out.held.length) problems.push('Shopify changed ' + out.held.length + ' order line(s) whose stock was already taken; they were left as they were (look at them on Orders)');
+  if (out.stock_not_taken.length) problems.push(out.stock_not_taken.length + ' paid order(s) could not take their bottles off stock: ' + out.stock_not_taken.slice(0, 5).join('; ') + (out.stock_not_taken.length > 5 ? '; …' : '') + '. They wait on Orders → Stock per order; the next import tries again');
   if (out.other_import.length) problems.push(out.other_import.length + ' order(s) were already saved by another import (' + out.other_import.slice(0, 5).join(', ') + (out.other_import.length > 5 ? ', …' : '') + '); left as they were. Two imports must never run at once: switch one off');
   out.problems = summary.concat(problems, problemsPerOrder).slice(0, 20);
   return out;

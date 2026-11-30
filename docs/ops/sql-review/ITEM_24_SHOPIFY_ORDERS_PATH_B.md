@@ -1,9 +1,10 @@
 # Review item 24 — Shopify orders saved once (R9 path B: draft 78 and the order program)
 
-Status: **PROPOSED · OWNER DECISION REQUIRED** (path A or path B, `docs/ops/R9_SHOPIFY_ORDERS_DESIGN.md`) ·
-production run PENDING your separate approval · written 2026-11-28 (morning). Nothing here is installed,
-deployed or scheduled. **Use it only if you choose path B.** If today's order import works (path A), this
-item is set aside.
+Status: **OWNER DECISION (Nov 29, 2026): path B chosen.** Prepared and **verified in staging** (the local
+production-shape copy, see "Staging rehearsal" below). **Nothing is installed, deployed, scheduled or switched on.**
+Every production step below needs its **own separate written approval** from the owner; the owner's words of
+Nov 29: "Wait for my separate approval before production database changes or activation." The old order sync
+in the backups repository stays **Disabled**; nothing here touches the backups repository or the backups.
 
 ## What it does, in plain words
 
@@ -26,13 +27,18 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 5. It obeys the dashboard's own **Shopify Order Sync** switch (Feature Flags): while that is off it asks
    Shopify nothing and writes nothing, and **System mode → Emergency** (which turns that switch off) stops it
    too. The switch stays off until the test order.
-6. It never changes stock. Taking bottles off stock is still item 23 (the button, or later an automatic
-   step once you choose "when paid" or "when shipped").
+6. Stock: the owner chose **"when paid"** (Nov 29, `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md`). With
+   drafts/80 installed, a paid order takes its bottles off "available" once, with the same record as the Take
+   button (item 23); without drafts/80, the importer never changes stock and the button is the only way.
 
 ## Before you decide
 
-- **Never two importers at once.** If you choose path B while today's import still runs, that one is
-  switched off first, in the backups repository (by you), or order lines would be written twice.
+- **One active importer is the intended design.** If today's import were running too, drafts/78 skips any
+  order it finds saved under Shopify's plain number or the order name (tested), so orders are not written
+  twice by path B. What the other import itself does with path B's orders is **not known** (its code is in
+  the backups repository, which Claude never opens), so "no duplicates" with two importers is **not proven**:
+  keep the old one Disabled and confirm by reconciliation (Shopify's order count and total for a day against
+  the dashboard's), not by inference.
 - Customer names on the dashboard's orders: path B keeps none. If you want names on packing slips, say so;
   it needs one more Shopify permission (customers) and your privacy text to cover it.
 - How often: every 15 minutes is enough for a small store and stays well inside Shopify's limits.
@@ -41,8 +47,10 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 
 | File | Lines | Fingerprint (SHA-256, first 16) |
 |---|---|---|
-| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 210 | `3738c0142c925194` |
-| `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 46 | `1194a52d0bab5470` |
+| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 242 | `2a432c8dbc80d4db` |
+| `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 55 | `9fd817ddcdd0d33a` |
+| `docs/ops/sql/drafts/80_DRAFT_paid_order_stock.sql` (stock when paid, Nov 29) | 174 | `49aaa80e07bdc293` |
+| `docs/ops/sql/drafts/81_DRAFT_rollback_paid_order_stock.sql` (undo of 80) | 41 | `0cceaf23307683ed` |
 
 The program: `docs/ops/edge-drafts/shopify-orders-sync/` (`index.ts`, `sync-core.mjs`).
 
@@ -50,9 +58,142 @@ It stops by itself, changing nothing, if your orders or order lines differ from 
 showed, if the rule "one order per Shopify order id" is missing, if the database's service key may not read
 and write orders (Supabase gives it that by default), or if the service key would not be allowed to run the
 new function. Only the program can run it: visitors and signed-in people (you included) are refused by
-name. Tested on a throwaway copy with made-up Shopify answers: 57 of 57 checks (Nov 29: newest first in a busy stretch)
+name. Tested on a throwaway copy with made-up Shopify answers: 59 of 59 checks (Nov 29: newest first in a busy stretch; Nov 29: a column it did not create stops it)
 (`docs/ops/sql/local-test/shopify_orders_test.mjs`); it installs in its place on a copy shaped like your
-real database (`production_shape_install_test.sh`, 35 of 35).
+real database (`production_shape_install_test.sh`, 36 of 36 with drafts/80).
+
+## Exactly what changes in the database (drafts/78)
+
+1. **One new column** `order_items.external_line_id` (text, empty for every existing line), with the comment
+   "Health Endeavors drafts/78: the Shopify line id".
+2. **One new unique rule** `order_items_external_line_key` on `(order_id, external_line_id)`: one line per
+   Shopify line per order, so a line can never be written twice. Existing lines (all empty) are not affected.
+2b. **One new column** `orders.external_updated_at` (timestamp, empty for every existing order; added Nov 29),
+   with the comment "Health Endeavors drafts/78: when Shopify last changed the order": the time of the newest
+   Shopify snapshot saved. An **older** snapshot (a run that read Shopify earlier and finishes later, or two
+   schedules overlapping) is left alone, order and lines, and the run counts it as `older_skipped`; a save
+   without a readable time is refused. Undo (drafts/79) keeps it if any order has one.
+3. **One new function** `save_shopify_order(jsonb)` (runs with the caller's own rights, `security invoker`): the
+   only way the program writes. It writes an order once by Shopify's order id (the existing rule
+   `orders(channel, external_order_id)`) and each line once by Shopify's line id; never rewrites a line whose
+   stock was taken; never lets an older Shopify snapshot overwrite a newer one; never brings back a deleted
+   order; never writes an order another import saved; keeps no customer details.
+4. **Who may run it:** taken away from everyone (`public`, visitors, signed-in people, the owner included);
+   only the database's own service key (the program) keeps it. The file checks both before it finishes, and
+   undoes everything if either is wrong.
+
+Nothing else: no existing row is changed, no table is created or removed, no permission is widened, no
+scheduled job is added. The existing history trigger records every order and line the program writes.
+
+## Exactly which permissions it needs
+
+| Where | What | Why |
+|---|---|---|
+| Shopify | a custom app (Settings → Apps and sales channels → Develop apps) with **only** the `read_orders` scope | reads orders; cannot change anything in Shopify; sees no card data, and the program asks for no customer details |
+| Supabase → Edge Functions → Secrets | `SHOPIFY_STORE_DOMAIN` (your-store.myshopify.com), `SHOPIFY_ORDERS_TOKEN` (the app's key), `SYNC_TRIGGER_SECRET` (a long random string) | typed by the owner straight into Supabase, **never** into chat, code or GitHub |
+| Supabase (automatic) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | given to every Edge Function by Supabase; used server side only, to read the switch and call the save function |
+| Database | the service key's existing right to read, add and change `orders` and `order_items` (Supabase default; drafts/78 checks it) and to read `feature_flags` | to save orders and obey the switch |
+| Schedule | something that starts the program every 15 minutes, sending `SYNC_TRIGGER_SECRET` | **a new scheduled job: its own approval** (Claude drafts it at that sitting) |
+
+The program contacts exactly two addresses: your store's Shopify Admin API and your Supabase project (proven
+by `shopify_orders_edge_test.mjs`, which refuses every other address).
+
+## Staging rehearsal (Nov 29)
+
+"Staging" here is what exists without new accounts: a **throwaway copy of the database built in the shape of
+production** (from the owner's Query A), the **real program code** (core and wrapper), and **made-up Shopify
+answers** shaped like the launch product (one lotion, $36.99, free shipping). All data is SYNTHETIC; nothing is
+sent anywhere. A real Shopify development store and a Supabase test project would be a further level; both
+need new accounts, so they are the owner's choice (not needed for the proofs below).
+
+| Test (all in `docs/ops/sql/local-test/`, run by GitHub on every change) | Result |
+|---|---|
+| `shopify_orders_rehearsal_test.mjs`: the owner's Nov 29 list and the Nov 29 review gaps (below) | **55 of 55** (on the code before the Nov 29 fix: 49 passed, **6 failed**, below) |
+| `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **59 of 59** |
+| `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **21 of 21** |
+| `production_shape_install_test.sh`: drafts install in their place on the production-shape copy (drafts/80 included) | **36 of 36** |
+| `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **39 of 39** |
+
+What the rehearsal proves, each with a check that fails if it is not so:
+
+- **Repeated imports duplicate nothing.** After the first run (4 orders, 7 bottles, $258.93), 5 more runs one
+  after another and 3 at the same moment leave **exactly** the same picture: orders, lines, bottles, the
+  money total (counted with the dashboard's own rule, loaded from `assets/owner-login-helpers.js`), the
+  stock and the history log (not one extra entry).
+- **Stock moves only when the owner presses Take or Give back, each once.** Imports never move stock; a
+  second Take, a second Give back, or a Take after Give back changes nothing; 3 more imports change nothing.
+- **Refunds.** A partial refund before the stock was taken: status "partially_refunded", the line follows
+  Shopify (3 → 2 bottles). After the stock was taken: the line is held as taken and the run says so; no
+  bottle comes back by itself (returned bottles come back through Returns, once). A full refund: status
+  "refunded", the order leaves the revenue. Re-imported 3 times: nothing changes.
+- **Cancellations.** Status "cancelled" whatever was paid; not revenue; the owner's Give back returns the
+  bottles once; an order cancelled before its stock was taken has nothing to take. Re-imported 3 times:
+  nothing changes.
+- **Emergency stop.** With the dashboard's Shopify Order Sync switch off (what System mode → Emergency does,
+  tested on the page in `admin-pages.spec.js`), 3 runs ask Shopify nothing and write nothing; switched back
+  on, the order placed during the stop comes in **once**; a 10-day catch-up brings nothing twice.
+- **No customer messaging.** Every question to Shopify is a read-only query asking for no customer details; the
+  program makes only two kinds of database call (read the switch, save an order); no customer detail is
+  kept; the only tables that get new rows are orders, their lines, the history log and the owner's own stock
+  presses; the production-shape database has no message or email table at all. The dashboard's own shipping
+  email never goes to Shopify orders (owner's decision of Nov 25; `staging-rehearsal-ext25.spec.js`).
+- **Undo** (drafts/79) keeps every order, line, total and stock count; a run after it saves nothing and says
+  why; installing again finds everything in place.
+- **Stale and out-of-order updates (Nov 29 review gap, fixed).** An order placed, then partly refunded, then a
+  late run carrying the older "paid" snapshot: the order stays "partially_refunded" with 1 bottle, and the run
+  says it left one older snapshot alone. Two overlapping schedules, 6 runs at the same moment with the old and
+  the new snapshot of a cancelled order: the newest wins, one order, exactly one history entry for the order and
+  one for its line. **Before the fix this failed:** a 10-day catch-up fed the original snapshots turned the
+  refunded and cancelled orders back into "paid" (5 orders) and the dashboard's revenue rose from $258.93 to
+  **$406.89** (saved output of both runs: the Nov 29 project record row).
+- **Interrupted runs and failed calls.** Shopify failing on the second page (500): the run stops and says so,
+  the first page is saved whole; the network failing on the first page: nothing more written; the next run
+  saves the rest, each order once. One save failing mid-run (connection reset): the other orders are saved, the
+  run names the one that was not, the next run saves it once.
+- **An unknown SKU.** The order and its line are saved as Shopify sent them; Take refuses and names the SKU; no
+  bottle moves and no stock record is written. Once the SKU is corrected in Shopify, the next run corrects the
+  line (its stock was never taken) and Take works once.
+
+### What this rehearsal did NOT run (so it is not proof of these)
+
+- **Shopify itself:** no real Shopify store, no real Admin API, no real app key or its `read_orders` scope, no
+  real webhook or rate limit. Shopify's answers are made up in the shape of its documented API.
+- **Supabase's hosted runtime:** the program's wrapper ran in Node with a stand-in for Deno, not as a deployed
+  Edge Function; Supabase's secrets, its service key and its network were stand-ins.
+- **The schedule:** no 15-minute job ran; overlap was tested by starting runs at the same moment, not by a scheduler.
+- **The live chain together:** Shopify → Edge Function → database → dashboard has never run end to end. The
+  first real proof is the fake-card test order in step 4, or a non-production chain (a Shopify development store
+  and a Supabase test project, both new accounts: `docs/ops/NON_PRODUCTION_E2E_PLAN.md`).
+- **Customer messages outside the dashboard:** see `docs/ops/CUSTOMER_MESSAGING_MAP.md`.
+
+## Findings (reported, not changed: they are money rules, so the owner decides)
+
+1. **A partial refund is not subtracted from revenue** (the order stays at its full total, marked "needs
+   review"). This is today's rule, open question **N4** for the accountant (`N4_DECISION_ONE_PAGE.md`).
+2. **An order whose payment expired, was voided without the order being cancelled, or is still pending is
+   counted as revenue** by today's rule (it only leaves out "cancelled" and full refunds). With Shopify Payments
+   charging at checkout these should be rare, but they can happen. Proposed fix (needs the owner's approval,
+   money logic): leave "expired" and "voided" out of revenue, and show "pending" as "needs review".
+3. Known limit (unchanged): a line Shopify changed after its stock was taken is named in the program's run
+   report, not yet on the dashboard. Showing it in Needs Your Attention is a small follow-up.
+
+## Approvals, one at a time (nothing happens without each)
+
+| # | Step | Who | Reversible by |
+|---|---|---|---|
+| 1 | **Database step:** run drafts/78 (fingerprint above), then the read-only check below | owner, Claude guides | drafts/79 |
+| 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 29). Tested: `paid_order_stock_test.mjs` 39 of 39 | owner, Claude guides | drafts/81 (keeps every stock record) |
+| 2 | **The program:** create the read-only Shopify app, type its key into Supabase secrets, deploy the Edge Function. The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its key dies) |
+| 3 | **The schedule:** every 15 minutes (a new scheduled job). Production already runs six scheduled jobs (pg_cron, FIX 3); whether it can call a web address from the database (the `pg_net` extension) is not known, so this step starts with one read-only look: `select extname from pg_extension where extname in ('pg_cron', 'pg_net', 'supabase_vault');`. The trigger secret is kept in Supabase's Vault, never in the job's text | owner, Claude drafts it | remove the job |
+| 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |
+
+**Before step 1:** check that last night's database backup succeeded (backups repository → Actions →
+Nightly Database Backup, green). A green backup is not proof a restore works (see the readiness matrix).
+**Before step 4:** the old "Shopify Order Sync" in the backups repository stays Disabled (one active importer
+is the design), and the backups repository's **Customer Notification Agent** (enabled on Nov 29) is checked
+with the evidence listed in `docs/ops/CUSTOMER_MESSAGING_MAP.md`: this program stores no customer email, so
+it cannot message a Shopify customer, but that says nothing about the agent, which is outside the dashboard and
+which Claude never opens.
 
 ## How to run (two sittings, only for path B)
 
@@ -74,12 +215,13 @@ real database (`production_shape_install_test.sh`, 35 of 35).
 ```sql
 select to_regprocedure('public.save_shopify_order(jsonb)') is not null as save_function,
        exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'order_items' and column_name = 'external_line_id') as line_ids,
+       exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'external_updated_at') as shopify_times,
        has_function_privilege('anon', 'public.save_shopify_order(jsonb)', 'execute') as visitors_can_run,
        has_function_privilege('authenticated', 'public.save_shopify_order(jsonb)', 'execute') as signed_in_can_run,
        has_function_privilege('service_role', 'public.save_shopify_order(jsonb)', 'execute') as program_can_run;
 ```
 
-Expected: `true | true | false | false | true`.
+Expected: `true | true | true | false | false | true`.
 
 ## Honest limits
 
@@ -101,11 +243,18 @@ that in 3 days, the runs before (every 15 minutes) have already read the older o
 come in; the run's first problem line says when the limit was reached. Before Nov 29 it read oldest first, and
 every run would have read the same oldest 1,000 again, keeping the newest out until the stretch had passed.
 
-## If something is wrong: undo
+## If something is wrong: undo (fastest first)
 
-Paste `79_DRAFT_rollback_shopify_orders.sql` and run it, and stop the program's schedule. It removes the
-function, so the program can no longer write. It **does not delete any order or line**. The Shopify line ids
-stay on lines that have them (they prevent a line being written twice if the step comes back).
+1. **Stop at once:** Feature Flags → Shopify Order Sync **off** (or System mode → **Emergency**). The next run asks
+   Shopify nothing and writes nothing (proven). Nothing already saved is changed.
+2. **Stop the schedule** (step 3's job), so the program is not even started.
+3. **Undo the database step:** paste `79_DRAFT_rollback_shopify_orders.sql` and run it. It removes the
+   function, so the program can no longer write. It **does not delete any order or line**. The Shopify line ids
+   stay on lines that have them (they prevent a line being written twice if the step comes back).
+4. **Remove the program and its access:** delete the Edge Function; uninstall the Shopify app (its key stops
+   working at once); delete the three secrets.
+
+The backups are never touched by any of this; the nightly backup keeps running as before.
 
 ## Related
 

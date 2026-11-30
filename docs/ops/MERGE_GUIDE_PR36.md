@@ -1,5 +1,7 @@
 # Merging PR #36: step by step, live check, undo
 
+> **SUPERSEDED (owner rule of Nov 29, 2026): never use GitHub's bypass ("Merge without waiting for requirements to be met").** The merge instruction below is historical. Current rule and the fix: `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md`, section 8.
+
 Status: DONE (merged Nov 23, 2026 as `b4ebb4b`, checked live by the owner; PRs #5–#35 closed) · kept for the undo steps below · written Nov 23, 2026 · for Stas. Replaces `docs/ops/pr-merge-order.md` (DEPRECATED:
 that order was for PRs #5–#24, which are all inside #36).
 

@@ -1,5 +1,7 @@
 # Two-week launch plan (Nov 27 → about Dec 11, 2026)
 
+> **Dates SUPERSEDED (Sun Nov 29, 2026, evening):** the current plan and dates are `LAUNCH_PLAN_DEC13.md` (target Dec 13, Central). This page still holds the exact database steps, fingerprints and sittings.
+
 Status: **PROPOSED, a target that depends on your inputs (not a promise)** · written Nov 27, 2026 (night) after the owner asked "is there any way we can finish in 2
 weeks?" · owner decision required: launch a **smaller first version** with a simple Shopify theme, the
 custom website and the extras following after launch.
@@ -22,7 +24,7 @@ manager accounts, email campaigns, customer reviews store, extra agents, phone e
 
 | # | Item | Who | Needed by | Why it blocks |
 |---|---|---|---|---|
-| 1 | **Product list from the lab**: name, size, flavour, exact code (SKU), price, cost, photos | **Stas** | **Day 3 (Mon Nov 30)** | No products, no store, no stock counts (R8) |
+| 1 | **Product list from the lab**: name, size, flavour, exact code (SKU), price, cost, photos. **Nov 29: mostly in.** One product at launch (Sea Foam Cocoa lotion with MSM, 258 mL), $36.99 with free shipping, barcode and photos ready; **still waiting** for the SKU (partner) and the final ingredient list (lab). `OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md` | **Stas** | **Day 3 (Sun Nov 29)** | No products, no store, no stock counts (R8) |
 | 2 | Launch-critical database steps (below), 2–4 per evening | Stas runs, Claude prepares | Days 2–7 | Stock must be right from the first order (R1–R5) |
 | 3 | Sales tax: your Illinois registration and the rate(s) you charge | **Stas** (or accountant) | Day 5 | Invoices and tax records (steps 6 and 8) |
 | 4 | Store settings in Shopify: payments, shipping rates, policies (**click-by-click steps written Nov 28: `SHOPIFY_STORE_SETUP_GUIDE.md`**) | **Stas**, Claude writes the texts | Day 8 | Checkout |
@@ -97,7 +99,7 @@ if a page shows an old one). The pages named give the read-only check to run aft
 | 2 | The five stock switches, off | `21_DRAFT_stock_function_switches.sql` | 79 | `c0d789cc056b7f27` | no drafts/10, or `feature_flags` cannot fill its own id | 5 rows, all off | `22_…` |
 | 3 | PO line guard (optional) | `17_DRAFT_po_line_delete_guard.sql` | 139 | `3c09d100648ba588` | the purchase-order tables are missing | the guard is there | `18_…` |
 | 3b | Stock per order (Nov 28) | `76_DRAFT_order_stock_moves.sql` | 308 | `ec4bbe2de2f13853` | orders, order lines, products or stock differ from Query A, or a needed index or helper is missing | [Item 23](sql-review/ITEM_23_STOCK_PER_ORDER.md) | `77_…` |
-| 3c | Shopify orders saved once (**R9 path B only**) | `78_DRAFT_shopify_orders.sql` | 210 | `3738c0142c925194` | orders or order lines differ from Query A, the one-order-per-Shopify-id rule is missing, or the service key may not write orders or run the function | [Item 24](sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md) | `79_…` |
+| 3c | Shopify orders saved once (**R9 path B only**) | `78_DRAFT_shopify_orders.sql` | 242 | `2a432c8dbc80d4db` | orders or order lines differ from Query A, the one-order-per-Shopify-id rule is missing, or the service key may not write orders or run the function | [Item 24](sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md) | `79_…` |
 | 4 | Request keys | `19_DRAFT_request_keys.sql` | 88 | `dd917fab8111e5b1` | the dashboard could not write the new column (a missing table is skipped and named) | item 21 | `20_…` |
 | 5 | Request-keys switch, off | `27_DRAFT_request_keys_switch.sql` | 51 | `0447f2ae7d10c478` | no drafts/19, or `feature_flags` | 1 row, off | `28_…` |
 | 6 | Stock-count approval | `34_DRAFT_stock_count_adjustments.sql` | 456 | `c94c2174afba71d0` | a helper or the products table is missing | item 2 | `35_…` |
