@@ -24,6 +24,31 @@ async function settle(page) {
   await page.mouse.move(0, 0);
 }
 
+// Nov 29 (owner's review): record the exact rendering environment on every run, so a difference in the pictures can
+// be traced to the browser build or to the font the machine actually used. It compares nothing and changes nothing;
+// it prints one line per element: which font FILE the browser drew the text with (Chrome DevTools protocol).
+test('rendering environment (diagnostic: browser version and the fonts actually used)', async ({ page, browser }, testInfo) => {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('/owner-login.html');
+  await expect(page.locator('#loginForm')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable'); await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+  const out = { project: testInfo.project.name, browser: browser.version(), platform: process.platform,
+    cssFontFamily: await page.evaluate(() => getComputedStyle(document.body).fontFamily), fonts: {} };
+  for (const sel of ['#loginForm h1, #loginForm h2, .loginCard h1, h1', '#loginForm label', '#loginForm button']) {
+    const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: sel });
+    if (!nodeId) { out.fonts[sel] = 'not found'; continue; }
+    const r = await cdp.send('CSS.getPlatformFontsForNode', { nodeId });
+    out.fonts[sel] = r.fonts.map(f => f.familyName + (f.postScriptName ? ' (' + f.postScriptName + ')' : '') + ' x' + f.glyphCount);
+  }
+  console.log('RENDERING-ENVIRONMENT ' + JSON.stringify(out));
+  // on GitHub, also as a notice on the run's summary page (a workflow command; nothing else)
+  if (process.env.GITHUB_ACTIONS) console.log('::notice title=Rendering environment (' + out.project + ')::' + JSON.stringify(out));
+  testInfo.annotations.push({ type: 'rendering-environment', description: JSON.stringify(out) });
+});
+
 test('login screen', async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/owner-login.html');
