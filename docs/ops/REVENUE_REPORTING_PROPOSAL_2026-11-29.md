@@ -51,7 +51,7 @@ Today's figure ($258.93) is **$110.97 higher** than the proposed net sales ($147
 ## 3b. Until then: the label option (Nov 30, built, switch off)
 
 Launch plan must-have 5 allows launching on today's rule **if** every revenue figure says so plainly (the
-owner's go/no-go choice). Built behind the preview switch **"Revenue: say today's rule"** (`he_revenue_note`,
+owner's go/no-go choice). Built behind the preview switch **Revenue: show what it includes** (`he_revenue_note`,
 off): Home, Orders, Daily Summary and Accounting add "(today's rule: includes sales tax and unpaid orders; partly
 refunded orders may count in full)" to the revenue label. **No figure changes** (proven: the same data shows the
 same figures with the switch off and on, `tests/specs/revenue-note-ext30.spec.js`). Tax Records is unchanged (it
