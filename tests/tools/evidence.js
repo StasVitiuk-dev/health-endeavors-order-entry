@@ -92,7 +92,7 @@ function kv(text) {
   return o;
 }
 // GitHub access (X6-17). Closed only when ALL of: the session account is
-// stasvitiuk-reos, its role is write (not admin / maintain), it cannot see the
+// healthendeavors-claude (since Nov 30, 2026; stasvitiuk-reos is the Real Estate account and now fails), its role is write (not admin / maintain), it cannot see the
 // backups repository, and the protect-main bypass list is admin-only.
 function interpretGithub(text) {
   const o = kv(text);
@@ -100,7 +100,7 @@ function interpretGithub(text) {
   const miss = need.filter(k => !(k in o));
   if (miss.length) return { status: 'INCOMPLETE', rows: [], note: 'missing: ' + miss.join(', ') + ' (see OWNER_EVIDENCE_GUIDE_EXT12.md, GitHub)' };
   const rows = [
-    { name: 'account', status: /^stasvitiuk-reos$/i.test(o.account) ? 'PASS' : 'FAIL', note: o.account },
+    { name: 'account', status: /^healthendeavors-claude$/i.test(o.account) ? 'PASS' : 'FAIL', note: o.account },
     { name: 'role', status: /^write$/i.test(o.role) ? 'PASS' : /^(admin|maintain)$/i.test(o.role) ? 'FAIL' : 'UNKNOWN', note: o.role },
     { name: 'backups repository hidden', status: /^(no|false)$/i.test(o.backups_repo_visible) ? 'PASS' : /^(yes|true)$/i.test(o.backups_repo_visible) ? 'FAIL' : 'UNKNOWN', note: o.backups_repo_visible },
     { name: 'protect-main bypass admin-only', status: /^admin[- ]only$/i.test(o.bypass) ? 'PASS' : /^(none)$/i.test(o.bypass) ? 'PASS' : 'FAIL', note: o.bypass },

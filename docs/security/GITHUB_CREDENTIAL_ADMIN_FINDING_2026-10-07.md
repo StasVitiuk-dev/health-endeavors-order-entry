@@ -136,3 +136,20 @@ nothing: until the Real Estate project is moved, that account still reaches the 
 Claude never opens a Real Estate repository. Neither change is a reason to bypass review: after (1) and (2), Claude's
 pull requests are authored by `stasvitiuk-reos`, the owner approves as code owner, and every rule stays on.
 
+## 10. Resolved, Mon Nov 30, 2026, about 12:10 AM Central (CURRENT)
+
+The owner chose option A of section 9 after all ("can we just create 3th account … real estate in reos and health
+endeavors 2 accounts"). Done by the owner, step by step, each step checked:
+
+| Account | Role | Evidence |
+|---|---|---|
+| `StasVitiuk-dev` (owner) | admin of this repository; code owner; the approver. Also an owner of the Real Estate organization (added during the change; optional to remove later, a Real Estate matter) | collaborators list; organization People page |
+| `healthendeavors-claude` (new, Health Endeavors only) | **write** on this repository only; two-step login on; Claude is connected with it | collaborators list; `get_me` = `healthendeavors-claude`; repositories visible to the session: only this one, push yes |
+| `stasvitiuk-reos` (Real Estate only) | owner of the Real Estate organization again; **no access to this repository** (removed) | collaborators list after removal: `StasVitiuk-dev` admin, `healthendeavors-claude` write |
+
+The Real Estate repository was never opened, moved or changed by Claude; its name appears only as the owner's
+screenshots showed it. A public repository stays readable by everyone, so its name can still appear in another
+account's "recently visited" list; that is not access. Merging now works without bypass: Claude's pull requests are
+opened and pushed by `healthendeavors-claude`, the owner approves as code owner, every rule stays on. #168 and #169
+were opened while Claude still acted as `StasVitiuk-dev`, so they are re-opened from the same branches by
+`healthendeavors-claude` (nothing lost; the old ones are closed with a link).

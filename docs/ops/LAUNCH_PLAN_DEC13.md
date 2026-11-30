@@ -28,7 +28,9 @@ Dashboard tests do not prove the business, website, legal or product launch.
 refund journey and these records, pushed as one batch after the `b915aaa` run finished).
 
 **Blocked, with the exact owner action:**
-1. Merging (#168 and all later): approve two access changes for `stasvitiuk-reos` (invite with Write; connect Claude).
+1. ~~Merging: the GitHub account for Claude~~ **resolved Mon Nov 30, 12:10 AM**: Claude works as `healthendeavors-claude`
+   (write, this repository only); `stasvitiuk-reos` is Real Estate only. Owner action left: approve and merge each
+   pull request normally (`docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §10).
 2. Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`.
 3. Product: SKU (partner), final ingredient list and **filling date** of sellable bottles (lab).
 4. Money: the five accountant questions (revenue proposal); sales tax registration.
@@ -78,7 +80,7 @@ approved**. The latest of those three chains sets the launch day.
 | Day | Claude (autonomous, non-production) | Owner (each approval separate) | Milestone / acceptance evidence |
 |---|---|---|---|
 | **Sun Nov 29** | gap fixes (out-of-order guard, stock when paid), records, this plan | — | #168 CI green on its last commit |
-| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | **approve the two access changes for `stasvitiuk-reos`** (verified Nov 29: it is not a collaborator here yet): invite it with the Write role, then connect Claude with it (owner's decision: Health Endeavors only; Real Estate moves within a few days); ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
+| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | ~~GitHub account for Claude~~ **done 12:10 AM** (`healthendeavors-claude`, write on this repository only; `stasvitiuk-reos` back to Real Estate only); review and merge #168, then #169; ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
 | **Tue Dec 1** | browser journey finished (order → Orders → stock when paid → slip → refund/cancel → stock/money); screenshot pictures reviewed one by one | review + merge #168; Query C + `feature_flags` look (read-only, 10 min) | **staging ready** for path B + stock |
 | **Wed Dec 2** | guides for the stock sittings re-checked against today's files; import-health view only if small | stock sitting 1: R1–R5 + switches (drafts 10, 21, 17) | read-only checks match |
 | **Thu Dec 3** | Shopify store texts updated with the final product facts | stock sitting 2: drafts 76, then 19/27; tax answers; accountant questions sent | read-only checks match |
@@ -114,7 +116,7 @@ arrives), guides for every sitting re-checked against the exact files, the reven
 
 | Risk | Effect | Smallest action |
 |---|---|---|
-| GitHub stays connected as the owner's account | nothing can merge without bypass, so nothing new goes live | connect Claude with `stasvitiuk-reos`, now Health Endeavors-only (owner decision Nov 29; about 10 min, Mon Nov 30) |
+| ~~GitHub stays connected as the owner's account~~ | resolved Mon Nov 30, 12:10 AM (`healthendeavors-claude`) | — |
 | **No date for filled, stickered bottles** | no sellable stock = no launch, whatever the dashboard does | ask the lab for the final list and the filling date (Mon Nov 30) |
 | SKU or final ingredient list late | no product page, no stickers | partner + lab, by Sat Dec 5 at the latest |
 | Shopify payments review (1–3 days) | no checkout | start payments setup by Fri Dec 4 |

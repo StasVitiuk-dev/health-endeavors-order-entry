@@ -86,10 +86,11 @@ const BACKUP = {
   incomplete: 'nightly green:2026-10-14',
 };
 const GITHUB = {
-  correct: 'account: stasvitiuk-reos\nrole: write\nbackups_repo_visible: no\nbypass: admin-only\n',
+  correct: 'account: healthendeavors-claude\nrole: write\nbackups_repo_visible: no\nbypass: admin-only\n',
   stillAdmin: 'account: StasVitiuk-dev\nrole: admin\nbackups_repo_visible: yes\nbypass: admin-only\n',
-  backupsVisible: 'account: stasvitiuk-reos\nrole: write\nbackups_repo_visible: yes\nbypass: admin-only\n',
-  bypassAnyone: 'account: stasvitiuk-reos\nrole: write\nbackups_repo_visible: no\nbypass: write roles\n',
+  backupsVisible: 'account: healthendeavors-claude\nrole: write\nbackups_repo_visible: yes\nbypass: admin-only\n',
+  bypassAnyone: 'account: healthendeavors-claude\nrole: write\nbackups_repo_visible: no\nbypass: write roles\n',
+  formerAccount: 'account: stasvitiuk-reos\nrole: write\nbackups_repo_visible: no\nbypass: admin-only\n',   // the Real Estate account (Nov 30): must fail
   wrongAccount: 'account: someone-else\nrole: write\nbackups_repo_visible: no\nbypass: admin-only\n',
   ambiguous: 'it says write I think\n',
 };

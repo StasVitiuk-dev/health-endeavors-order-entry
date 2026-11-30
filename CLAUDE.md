@@ -7,7 +7,7 @@ Last updated: September 29, 2026.
 ## Who is who
 
 - **Repository:** `StasVitiuk-dev/health-endeavors-order-entry` (public).
-- **Claude works as:** the GitHub account `stasvitiuk-reos`, a collaborator with write access. It is not an admin.
+- **Claude works as:** the GitHub account `healthendeavors-claude` (since Nov 30, 2026), a collaborator with write access on this repository only. It is not an admin and has no access to any other repository.
 - **Owner and only approver:** Stas (GitHub account `StasVitiuk-dev`). Stas is also the code owner of every file (see `.github/CODEOWNERS`).
 - Stas has no coding background. See "How to work with Stas" below.
 
@@ -33,7 +33,7 @@ The first verification record is saved in `docs/security/claude-access-verificat
 
 - No shared databases, secrets, backups, production integrations, customer data or deployment environments.
 - Never copy code, data, config or credentials between the two projects.
-- The account `stasvitiuk-reos` is also used for Real Estate OS, so Real Estate OS repositories may be visible to it. In a Health Endeavors session, work only on this repository and never open, clone or add a Real Estate OS repository.
+- `stasvitiuk-reos` is the owner's **Real Estate OS** account and has no access to this repository (removed Nov 30, 2026). `healthendeavors-claude` has no access to any Real Estate OS repository. In a Health Endeavors session, work only on this repository and never open, clone or add a Real Estate OS repository.
 - The private Health Endeavors backups repository holds database backups and workflows with production secrets. It is off-limits. Do not request access to it.
 
 ## Connectors
