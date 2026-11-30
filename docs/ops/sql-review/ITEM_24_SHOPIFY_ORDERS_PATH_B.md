@@ -51,6 +51,8 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 | `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 55 | `9fd817ddcdd0d33a` |
 | `docs/ops/sql/drafts/80_DRAFT_paid_order_stock.sql` (stock when paid, Nov 29) | 174 | `49aaa80e07bdc293` |
 | `docs/ops/sql/drafts/81_DRAFT_rollback_paid_order_stock.sql` (undo of 80) | 41 | `0cceaf23307683ed` |
+| `docs/ops/sql/drafts/82_DRAFT_shopify_sync_schedule.sql` (the 15-minute schedule, step 3; Nov 30) | 107 | `fd0bd8ad71697437` |
+| `docs/ops/sql/drafts/83_DRAFT_rollback_shopify_sync_schedule.sql` (undo of 82) | 35 | `e3c6374bc1eea45b` |
 
 The program: `docs/ops/edge-drafts/shopify-orders-sync/` (`index.ts`, `sync-core.mjs`).
 
@@ -183,8 +185,8 @@ What the rehearsal proves, each with a check that fails if it is not so:
 |---|---|---|---|
 | 1 | **Database step:** run drafts/78 (fingerprint above), then the read-only check below | owner, Claude guides | drafts/79 |
 | 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 29). Tested: `paid_order_stock_test.mjs` 39 of 39 | owner, Claude guides | drafts/81 (keeps every stock record) |
-| 2 | **The program:** create the read-only Shopify app, type its key into Supabase secrets, deploy the Edge Function. The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its key dies) |
-| 3 | **The schedule:** every 15 minutes (a new scheduled job). Production already runs six scheduled jobs (pg_cron, FIX 3); whether it can call a web address from the database (the `pg_net` extension) is not known, so this step starts with one read-only look: `select extname from pg_extension where extname in ('pg_cron', 'pg_net', 'supabase_vault');`. The trigger secret is kept in Supabase's Vault, never in the job's text | owner, Claude drafts it | remove the job |
+| 2 | **The program:** create the read-only Shopify app, type its key into Supabase secrets, deploy the Edge Function **with JWT verification off** (the program's own trigger-secret check is its gate; the schedule sends no key). The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its key dies) |
+| 3 | **The schedule:** every 15 minutes, **drafts/82** (Nov 30; see "Step 3" below). Starts with one read-only look; the trigger secret is kept in Supabase's Vault, never in the job's text. Tested: `shopify_sync_schedule_test.sh` 41 of 41 (stand-ins) | owner, Claude guides | drafts/83 (removes the job only) |
 | 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |
 
 **Before step 1:** check that last night's database backup succeeded (backups repository → Actions →
@@ -209,6 +211,74 @@ which Claude never opens.
    Secrets), never into chat.
 2. Deploy the program and give it its schedule (Claude gives the exact steps then).
 3. Place the fake-card test order (`TEST_ORDER_CHECKLIST.md`) and watch it arrive once.
+
+## Step 3: the schedule (drafts/82), Nov 30
+
+**What it is.** One scheduled job, `he_shopify_orders_sync`, at 4, 19, 34 and 49 minutes past every hour (not
+on the hour, when many jobs start). While Feature Flags -> Shopify Order Sync is **off** it calls nothing at all;
+while it is on, it starts the program with an empty request (the normal 3-day look back). The program's web
+address and its trigger secret are read from Supabase's Vault each time the job runs, so neither is in the file,
+the job's text, chat or this repository, and changing the secret in Vault needs no reinstall.
+
+**Read-only look first** (before the sitting; changes nothing):
+
+```sql
+select extname, extversion from pg_extension where extname in ('pg_cron', 'pg_net', 'supabase_vault') order by 1;
+```
+
+Expected: three rows. If `pg_net` is missing, it is one switch in Supabase (Database -> Extensions -> pg_net),
+which is its own approval; Claude does not assume it.
+
+**The sitting (15 minutes, after step 2):**
+1. Supabase -> Vault (Project Settings -> Vault, or Integrations -> Vault) -> add two secrets, typed there, never
+   in chat:
+   - `he_shopify_sync_url` = `https://<your project>.supabase.co/functions/v1/shopify-orders-sync`
+   - `he_shopify_sync_secret` = exactly the program's `SYNC_TRIGGER_SECRET` (32 characters or more)
+2. Tell Claude "ready for step 3". Claude re-checks the fingerprint above against the file.
+3. SQL Editor -> New query -> paste the whole of `82_DRAFT_shopify_sync_schedule.sql` -> check the last line is
+   `commit;` -> **Run** -> screenshot. It says "Scheduled he_shopify_orders_sync ..." or stops with one plain
+   sentence, changing nothing.
+4. Run the file's last check (it is at the bottom of the file) -> screenshot. Expected:
+   `he_shopify_orders_sync | 4,19,34,49 * * * * | true | true | true`.
+
+**It stops, changing nothing, if:**
+- pg_cron, pg_net (a version with a timeout setting) or Vault is missing;
+- drafts/78 is not installed;
+- the Shopify Order Sync switch is missing, or the installing role cannot see it. The job runs as the role that
+  installs it, so what the check sees is what the job sees;
+- a Vault secret is missing or appears twice, the address is not the program's, or the secret is shorter than
+  32 characters. The secret is never shown;
+- the job already exists.
+
+**What was tested, and what was not** (`docs/ops/sql/local-test/shopify_sync_schedule_test.sh`, 41 of 41,
+throwaway copy). The local database has no pg_cron, pg_net or Vault, so stand-ins with the same names and
+arguments were used.
+- Proven:
+  - every stop above;
+  - the job's text holds neither the secret nor the address;
+  - with the switch off a run calls nothing; with it on, exactly one call with the address and secret from
+    Vault, an empty body, a 60-second wait and no other header;
+  - a changed secret is used at the next run;
+  - no business data changes;
+  - the undo removes only the job, and is harmless twice and without pg_cron.
+- Two deliberate breakages fail the test:
+  - the switch check removed: 7 failed;
+  - the address check removed: 3 failed.
+- **Not proven:** the real scheduler, the real web call and the real Vault. The Supabase documentation could not
+  be re-read from Claude's session on Nov 30, so the Vault menu name and the "JWT verification off" setting are
+  from earlier knowledge and are confirmed on screen at the sitting.
+
+**After the switch is on (step 4), the program's answers** (read-only; they never contain a key):
+
+```sql
+select created, status_code, left(content, 300) from net._http_response order by created desc limit 3;
+```
+
+What the answer means:
+- `200` with `"ok": true`: it worked.
+- `403`: the secret in Vault differs from the program's.
+- `401`: the function still checks for a sign-in (JWT verification is on).
+- `500`: a secret of the program is missing.
 
 ## After running: check (read-only)
 
@@ -247,7 +317,8 @@ every run would have read the same oldest 1,000 again, keeping the newest out un
 
 1. **Stop at once:** Feature Flags → Shopify Order Sync **off** (or System mode → **Emergency**). The next run asks
    Shopify nothing and writes nothing (proven). Nothing already saved is changed.
-2. **Stop the schedule** (step 3's job), so the program is not even started.
+2. **Stop the schedule:** paste `83_DRAFT_rollback_shopify_sync_schedule.sql` and run it, so the program is not even
+   started. It removes the job only (no order, line, stock, switch or Vault secret is changed) and is harmless twice.
 3. **Undo the database step:** paste `79_DRAFT_rollback_shopify_orders.sql` and run it. It removes the
    function, so the program can no longer write. It **does not delete any order or line**. The Shopify line ids
    stay on lines that have them (they prevent a line being written twice if the step comes back).

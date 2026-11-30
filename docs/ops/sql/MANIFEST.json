@@ -1000,6 +1000,31 @@
       "precheck": "stops, changing nothing, if drafts/80 is not installed",
       "effect": "removes _he_paid_order_stock() and the service key's right to add stock moves; changes no stock count, stock-move record or order (bottles already taken stay taken)",
       "postcheck": "the function is gone"
+    },
+    {
+      "file": "drafts/82_DRAFT_shopify_sync_schedule.sql",
+      "id": "82",
+      "class": "PRODUCTION-CHANGE-DRAFT",
+      "step": "The 15-minute schedule that starts the order program (R9 path B step 3)",
+      "dependsOn": ["78"],
+      "risk": "LOW",
+      "rollback": "83",
+      "precheck": "stops, changing nothing, if pg_cron, pg_net (with a timeout setting) or Vault is missing, if drafts/78 is not installed, if the shopify_order_sync switch is missing or not visible to the installing role, if the two Vault secrets (he_shopify_sync_url, he_shopify_sync_secret) are missing, doubled, the wrong address or a secret under 32 characters, or if the job already exists; never shows the secret",
+      "effect": "one pg_cron job he_shopify_orders_sync at 4, 19, 34 and 49 minutes past each hour: while the switch is on it calls the order program with the trigger secret read from Vault at run time (never in the job's text); while it is off it calls nothing; changes no business data",
+      "postcheck": "cron.job has exactly 1 he_shopify_orders_sync row, active, reading Vault, without the secret in its text; after the switch is on, net._http_response shows the program's answers",
+      "dynamicSql": "a fixed Vault read (two fixed names), so nothing about Vault is planned before Vault is known to exist; and cron.schedule through format(%L) with a fixed job name, a fixed schedule and the fixed job text in this file"
+    },
+    {
+      "file": "drafts/83_DRAFT_rollback_shopify_sync_schedule.sql",
+      "id": "83",
+      "class": "ROLLBACK",
+      "rollbackOf": "82",
+      "dependsOn": [],
+      "risk": "LOW",
+      "precheck": "none: harmless when the job or pg_cron is missing",
+      "effect": "removes the job he_shopify_orders_sync; changes no order, line, stock, switch or Vault secret",
+      "postcheck": "no he_shopify_orders_sync row in cron.job",
+      "dynamicSql": "cron.unschedule through format(%L) with the fixed job name, so it is not even planned where pg_cron is missing (as drafts/26)"
     }
   ],
   "local": [
