@@ -51,5 +51,5 @@ stock (section 6), and whether the Shopify Order Sync switch row exists once, of
 ## 5. Still open from before (no change overnight)
 
 - Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci` (the red "Screenshots" check).
-- Evidence about the outside Customer Notification Agent (`CUSTOMER_MESSAGING_MAP.md`): needed before the test order.
+- The outside Customer Notification Agent: before the test order, either **switch it off** in the backups repository (1 minute, reversible; `CUSTOMER_MESSAGING_MAP.md` §2, first paragraph) or send the evidence listed there.
 - Optional: GitHub Support removal of the old email commit (details in chat only).

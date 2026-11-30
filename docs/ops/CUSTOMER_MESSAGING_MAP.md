@@ -22,6 +22,14 @@ triggers does not establish that external workflows cannot send mail." Correct. 
 
 ## 2. What the owner or the authorized maintainer supplies about the Customer Notification Agent
 
+**Fastest way to close it (added Nov 30; about 1 minute, reversible):** switch the job off until after launch. GitHub →
+the private backups repository → **Actions** → the "Customer Notification Agent" workflow in the left list → the
+**⋯** menu (top right) → **Disable workflow**. Screenshot the workflow page showing it disabled; send only that. Turning
+it back on later is the same menu → **Enable workflow**. Nothing is deleted. Shopify's own emails are not affected.
+Customers then hear only from Shopify at launch, which is what launch must-have 6 asks for.
+
+**Or keep it on, with evidence** (only if you want it running at launch):
+
 Claude does not open the backups repository. To close this item, the owner (or whoever maintains that repository)
 looks and sends these, **without any secret values**:
 
