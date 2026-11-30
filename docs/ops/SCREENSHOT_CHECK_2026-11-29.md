@@ -64,8 +64,15 @@ failure log (e.g. iPhone Accounting 358 × 1107, log: "received 1107"; reference
 | Business health, desktop | same 8 tiles (red "2 Overdue tasks"), same 3 checks and buttons | **text drawing only** |
 | Expenses, desktop | same 4 expenses, amounts, dates, buttons | **text drawing only** |
 | Tax Records, desktop | same 5 tiles ($180.00 / $130.00 / $45.50 / $4.50 / $14.00) and category table | **text drawing only** |
-| Business health iPhone, Returns, Tasks, Orders, Orders dark, Tax iPhone | received; same content as the pages above, same pattern | **text drawing only** (one, Business health iPhone, arrived converted to JPG: to be re-sent as PNG) |
-| Expenses iPhone, Inventory desktop and iPhone, Login desktop and iPhone | **not yet received** | pending |
+| Business health iPhone, Tax iPhone, Expenses iPhone | same tiles, numbers, checks, rows as their desktop pictures | **text drawing only** |
+| Returns, desktop and iPhone | same tiles (4 total, 4 open, 0 refunded) and the same "Log a new return" form | **text drawing only** |
+| Tasks, desktop and iPhone | same 4 tasks, priorities, dates, red overdue rows, buttons | **text drawing only** |
+| Orders, desktop and iPhone; Orders dark, desktop and iPhone | same 5 orders, statuses, totals ($380.00), recycle bin entry; dark colours unchanged | **text drawing only** |
+| Inventory, desktop and iPhone | same tiles (2 products, 1 low-stock alert) and "Add a product" form | **text drawing only** |
+| Login, desktop and iPhone | same sign-in card, fields, button and link | **text drawing only** |
+
+**All 20 reviewed (Nov 29, ~9 PM Central): text drawing only, no page change.** Same code produced the Nov 25
+references exactly in the container's browser (20 of 20 match), which confirms that only the machine differs.
 
 **Root cause, refined:** the references were drawn with the **Inter** font, which is installed in the cloud container
 that made them (`fc-match sans-serif` → Inter). GitHub's machine has no Inter, so the page's font list
@@ -74,7 +81,10 @@ browser version (Chrome 153 vs Chromium 141) adds small differences. Text wraps 
 pixels. **No intended or unintended change to the pages** is visible in any picture reviewed. (On the owner's Mac the
 dashboard uses Apple's system font, which neither set shows.)
 
-**Next:** once all 20 are reviewed, the references are replaced **with GitHub's own pictures, in one pull request**,
+**Next:** only 5 of the 20 reached this session as files (the others were shown, not saved; the tallest one was converted
+to JPG), so the exact files come in through GitHub instead: the owner uploads the 20 `.png` files from the unzipped
+folder to the branch `claude/screenshot-refs-ci` (folder `tests/specs/visual.spec.js-snapshots`); Claude opens the pull
+request. Then the references are replaced **with GitHub's own pictures, in one pull request**,
 each line of this table as its justification, and GitHub's Screenshots check itself proves the files are exact (it turns
 green only if they equal what GitHub draws). No tolerance is changed.
 
