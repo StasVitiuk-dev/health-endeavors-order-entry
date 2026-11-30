@@ -38,7 +38,7 @@ order lines' Shopify ids and order times when any exist.
 
 | # | Item | State | Evidence | Blocker / next |
 |---|---|---|---|---|
-| B1 | **Merging without bypass** | **BLOCKED** | the session acts as the owner's own GitHub account (re-checked Nov 29), so the owner cannot approve Claude's pull requests | owner decides which account Claude uses: recommended a new GitHub account only for Health Endeavors, **not** the Real Estate account `stasvitiuk-reos` (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9); its own approval |
+| B1 | **Merging without bypass** | **BLOCKED** | the session acts as the owner's own GitHub account (re-checked Nov 29), so the owner cannot approve Claude's pull requests | owner's decision (Nov 29): `stasvitiuk-reos` becomes Health Endeavors-only (Real Estate moves to another account in a few days); owner checks its Write role, then connects Claude with it (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9) |
 | B2 | Pull request #168 (this bundle) | open; CI running on `202abbb` | — | B1 |
 | B3 | Red "Screenshots" check | **red** (informational) | browser drift, `SCREENSHOT_CHECK_2026-11-29.md` | owner downloads the Nov 29 picture set (1 min) |
 | B4 | Revenue figures correct for refunds and unpaid orders | **N** (today's rule overstates) | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` | owner + accountant (5 questions) |

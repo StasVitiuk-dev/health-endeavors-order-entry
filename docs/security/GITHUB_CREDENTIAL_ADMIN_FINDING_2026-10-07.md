@@ -111,3 +111,10 @@ account from the one that **pushes**. Any account other than `StasVitiuk-dev` wo
 
 Until the owner decides, nothing is merged and no account, access or permission is changed by Claude.
 
+**Owner decision, same evening (CURRENT):** "lets keep using this account for healthendeavors only ill transfer my
+real estate project to another GitHub account". So: `stasvitiuk-reos` becomes the **Health Endeavors-only** account
+(role Write on this repository only), and the owner moves the Real Estate project to another GitHub account within a
+few days. Until that move, the account can still see Real Estate repositories; Claude never opens them (CLAUDE.md
+rule). Each step (checking the role, reconnecting) is the owner's own action. `CLAUDE.md`'s line "also used for
+Real Estate OS" is corrected in a pull request once the move is done.
+

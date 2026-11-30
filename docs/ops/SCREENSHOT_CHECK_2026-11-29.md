@@ -52,3 +52,29 @@ network does not allow (it answers 403). Asking to widen the network is a change
 Once the references are made in GitHub's browser and justified, the check turns green and again catches real look
 changes. Then: whenever Playwright (and so its Chromium) is updated in the lock file, the references are remade the
 same way in the same pull request.
+
+## Picture-by-picture review (Nov 29, evening; GitHub's own Nov 29 pictures, sent by the owner)
+
+The owner sent the pictures GitHub made in its own browser (run 46313727406). Their sizes equal the sizes in GitHub's
+failure log (e.g. iPhone Accounting 358 × 1107, log: "received 1107"; reference 1148), so they are GitHub's renderings.
+
+| Picture | Reference (Nov 25) vs GitHub | Verdict |
+|---|---|---|
+| Accounting, desktop and iPhone | same title, text, 4 tiles ($100.00 / $30.00 / $70.00 / $0.00), sections, colours, layout | **text drawing only** |
+| Business health, desktop | same 8 tiles (red "2 Overdue tasks"), same 3 checks and buttons | **text drawing only** |
+| Expenses, desktop | same 4 expenses, amounts, dates, buttons | **text drawing only** |
+| Tax Records, desktop | same 5 tiles ($180.00 / $130.00 / $45.50 / $4.50 / $14.00) and category table | **text drawing only** |
+| Business health iPhone, Returns, Tasks, Orders, Orders dark, Tax iPhone | received; same content as the pages above, same pattern | **text drawing only** (one, Business health iPhone, arrived converted to JPG: to be re-sent as PNG) |
+| Expenses iPhone, Inventory desktop and iPhone, Login desktop and iPhone | **not yet received** | pending |
+
+**Root cause, refined:** the references were drawn with the **Inter** font, which is installed in the cloud container
+that made them (`fc-match sans-serif` → Inter). GitHub's machine has no Inter, so the page's font list
+(`-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`) falls back to an Arial-like font; the
+browser version (Chrome 153 vs Chromium 141) adds small differences. Text wraps differently, so heights move by a few
+pixels. **No intended or unintended change to the pages** is visible in any picture reviewed. (On the owner's Mac the
+dashboard uses Apple's system font, which neither set shows.)
+
+**Next:** once all 20 are reviewed, the references are replaced **with GitHub's own pictures, in one pull request**,
+each line of this table as its justification, and GitHub's Screenshots check itself proves the files are exact (it turns
+green only if they equal what GitHub draws). No tolerance is changed.
+
