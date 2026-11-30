@@ -24,6 +24,13 @@ Dashboard tests do not prove the business, website, legal or product launch.
 - Screenshot cause measured (font fallback + browser version); all 20 pictures reviewed: lettering only.
 - Read-only account check (session, author, collaborators).
 
+**Update, Mon Nov 30, early morning (owner asleep; nothing installed, merged or sent):** #168 and #169 are
+re-opened by `healthendeavors-claude` as **#170** and **#171** (same work), so the owner can approve them. Path B
+step 3 drafted (`drafts/82`/83, the schedule; 41/41 with stand-ins). Step 2 ready: Shopify no longer lets a store
+create "Develop apps" apps, so the program now uses a Dev Dashboard app's 24-hour key and refuses any app that can
+change the store (wrapper 33/33); click-by-click guide in item 24. On branch `claude/path-b-steps-2-3`, its pull
+request opened after #170 is merged.
+
 **Still being tested:** GitHub's checks on #168's newest commit (the fix for its own write-path inventory slip, the
 refund journey and these records, pushed as one batch after the `b915aaa` run finished).
 
@@ -70,7 +77,7 @@ non-production Shopify chain (level 3), every optional feature.
 
 ## 2. Critical path (what decides the date)
 
-**GitHub reconnect (B1) → merge #168 → Query C + `feature_flags` look → stock steps → 76 → 78 → 80 → program +
+**GitHub reconnect (B1, done) → merge #170 (was #168) → Query C + `feature_flags` look → stock steps → 76 → 78 → 80 → program +
 read-only Shopify app → schedule → test order → real small order → go/no-go**, in parallel with
 **SKU + final ingredient list → stickers → filled bottles counted → products in Shopify** and **Shopify payments
 approved**. The latest of those three chains sets the launch day.
@@ -84,11 +91,11 @@ approved**. The latest of those three chains sets the launch day.
 | **Tue Dec 1** | browser journey finished (order → Orders → stock when paid → slip → refund/cancel → stock/money); screenshot pictures reviewed one by one | review + merge #168; Query C + `feature_flags` look (read-only, 10 min) | **staging ready** for path B + stock |
 | **Wed Dec 2** | guides for the stock sittings re-checked against today's files; import-health view only if small | stock sitting 1: R1–R5 + switches (drafts 10, 21, 17) | read-only checks match |
 | **Thu Dec 3** | Shopify store texts updated with the final product facts | stock sitting 2: drafts 76, then 19/27; tax answers; accountant questions sent | read-only checks match |
-| **Fri Dec 4** | program deploy steps written for the owner's exact screens | path B step 1: drafts 78 + 80; Shopify: products, payments (approval can take 1–3 days) | item 24 check `true…` |
+| **Fri Dec 4** | program deploy steps written for the owner's exact screens (**done early, Mon Nov 30**: item 24 "Step 2", for Shopify's Dev Dashboard app) | path B step 1: drafts 78 + 80; Shopify: products, payments (approval can take 1–3 days) | item 24 check `true…` |
 | **Sat Dec 5** | — (buffer) | Shopify: shipping, taxes, policies, legal pages; **SKU and final list must be in by today** | store settings complete |
 | **Sun Dec 6** | rollback guide re-checked | rollback practice (15 min); one backup **restore** drill (Claude guides) | rollback and restore evidence |
-| **Mon Dec 7** | — | path B step 2: read-only Shopify app + secrets + deploy (switch **off**); Customer Notification Agent evidence | function deployed, switch off |
-| **Tue Dec 8** | — | path B step 3: the schedule; stickers on filled bottles; count them into stock | first scheduled run reports "switch off" |
+| **Mon Dec 7** | — | path B step 2: read-only app in Shopify's **Dev Dashboard** + four secrets + deploy (switch **off**); Customer Notification Agent evidence | function deployed, switch off |
+| **Tue Dec 8** | — | path B step 3: the schedule (drafts/82, **drafted Mon Nov 30**); stickers on filled bottles; count them into stock | the job is listed and active; while the switch is off it calls nothing (item 24, "Step 3") |
 | **Wed Dec 9** | watch | path B step 4: switch on; **fake-card test order** with the owner's own email (`TEST_ORDER_CHECKLIST.md`) | order once, stock −1 once, slip prints |
 | **Thu Dec 10** | fix anything the test order shows | one **real small order**, refunded in Shopify | money and stock as expected; Shopify messages only |
 | **Fri Dec 11** | launch-day checklist; readiness matrix filled with production evidence | **go / no-go** (below) | every must-have has evidence |
@@ -97,7 +104,7 @@ approved**. The latest of those three chains sets the launch day.
 
 ## 4. Go / no-go (Fri Dec 11): GO only if every line is yes
 
-1. #168 merged normally (no bypass); every install step 1–4 approved, run and checked read-only.
+1. #170 (was #168) merged normally (no bypass); every install step 1–4 approved, run and checked read-only.
 2. Fake-card order: arrived once; stock down once; slip printed; Emergency switch tested once live.
 3. Real small order: arrived once; the refund shows correctly; no message except Shopify's own.
 4. Customer Notification Agent proven log-only, or switched off.

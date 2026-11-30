@@ -24,8 +24,9 @@ function, the scheduler and the live connection work together: only level 3 or 4
 2. A **second Supabase project** (free plan), **in a separate organization or at least a separate project** from
    production, with no production data. Claude provides the schema script (the local production-shape copy, all
    made-up data).
-3. In the development store: a custom app with **only** `read_orders`; its key typed by the owner **straight into the
-   test project's secrets** (never chat, never GitHub).
+3. In the development store: an app made in Shopify's **Dev Dashboard** (Nov 30: the older "Develop apps" kind can no
+   longer be created) with **only** `read_orders`; its client ID and secret typed by the owner **straight into the
+   test project's secrets** (never chat, never GitHub). Steps: item 24, "Step 2".
 
 **What it proves that level 1 cannot:** Shopify's real API answers and authentication, the hosted Edge Function
 (Deno), its secrets, the real scheduler and overlapping runs, Shopify's real refund and cancellation snapshots,
