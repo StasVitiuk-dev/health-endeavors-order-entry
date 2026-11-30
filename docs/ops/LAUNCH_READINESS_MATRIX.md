@@ -1,4 +1,4 @@
-# Launch readiness matrix (the one authoritative page) — as of Mon Nov 30, 2026, about 5 AM, Central
+# Launch readiness matrix (the one authoritative page) — as of Mon Nov 30, 2026, about 5:30 PM, Central
 
 Status: **CURRENT.** This page replaces, for launch readiness, `PRODUCTION_READINESS_MATRIX.md` (historical, Oct),
 `READINESS_GATE.md` and the readiness rows of older pages. Dates are **America/Chicago**. Plan and dates:
@@ -19,7 +19,7 @@ production.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | A1 | Steps 0, A, A2, 18, 19 (helpers, shared settings, history search path, backup reports table) | Y | Y | Y | Y | Y | Y | **Y** | Y | **Y** | owner's read-only checks, Nov 26–27 (`PRODUCTION_CHANGE_LOG.md`) | — |
 | A2 | FIX 3 (visitors cannot run owner-rights functions) | Y | Y | Y | Y | Y | Y | **Y** | — | **Y** | owner, Nov 27 8:34 PM; 24-hour job check Nov 29 12:13 AM | privacy log at the first real order |
-| A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite; every owner after-check as printed: `owner_readonly_checks_test.sh` 20/20 (Nov 30, #176) | owner runs Query C **version 4** (#176: version 3 stopped if any of four unconfirmed tables was missing) + `feature_flags` look (read-only) first, then 3 sittings |
+| A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite; every owner after-check as printed: `owner_readonly_checks_test.sh` 21/21 (Nov 30, #176, merged); 24/24 with the check after draft 17 (#178, open) | owner runs Query C **version 4** (on `main` since Nov 30 afternoon; version 3 stopped if any of four unconfirmed tables was missing) + `feature_flags` look (read-only) first, then the stock sitting (Wed Dec 2) |
 | A4 | Stock per order, Take / Give back (drafts 76/77) | Y | Y | Y | Y | Y | Y | N | N | N | `order_stock_moves_test.sh` (DB suite) | after A3 |
 | A5 | Shopify orders saved once, path B (drafts 78/79) **with the Nov 29 out-of-order guard** | Y | Y | Y (#170) | **Y** (#170, Nov 30) | Y | Y | N | N | N | program 59/59, rehearsal 55/55 (old code failed 6) | owner's step 1 (item 24) |
 | A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29, CONFIRMED) | Y | Y | Y (#170) | **Y** (#170, Nov 30) | Y | Y | N | N | N | `paid_order_stock_test.mjs` 44/44 (incl. the overselling boundary, simulated Shopify gate); page journeys `order-journey-pg-ext29.spec.js` (cancel and refund) | after A4 + A5; Shopify's own stock settings: owner approval later |
