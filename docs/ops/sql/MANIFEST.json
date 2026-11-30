@@ -977,6 +977,29 @@
       "precheck": "stops, changing nothing, if drafts/78 is not installed",
       "effect": "removes save_shopify_order(); keeps the Shopify line ids and their unique rule if any line has one, removes them if none; the same for orders.external_updated_at; no order or line is deleted",
       "postcheck": "the function is gone"
+    },
+    {
+      "file": "drafts/80_DRAFT_paid_order_stock.sql",
+      "id": "80",
+      "class": "PRODUCTION-CHANGE-DRAFT",
+      "step": "Stock taken off when a Shopify order is paid (the owner's rule of Nov 30; R9 path B only)",
+      "dependsOn": ["76", "78"],
+      "risk": "MEDIUM",
+      "rollback": "81",
+      "precheck": "stops, changing nothing, if drafts/76 or drafts/78 (with the Shopify 'last changed' time) is not installed, if the service key's role is missing, or if inventory_adjustments.adjusted_by may not be empty",
+      "effect": "adds _he_paid_order_stock(order) for the order program only (the service key): a paid or partly refunded Shopify order takes its bottles off 'available' once per line, with the same record as the Take button (drafts/76); all or nothing per order; an unknown SKU or too few bottles takes nothing and is named; never gives bottles back",
+      "postcheck": "local-test/paid_order_stock_test.mjs passes on a throwaway copy; in production: the function exists, visitors and signed-in people cannot run it, the service key can"
+    },
+    {
+      "file": "drafts/81_DRAFT_rollback_paid_order_stock.sql",
+      "id": "81",
+      "class": "ROLLBACK",
+      "rollbackOf": "80",
+      "dependsOn": [],
+      "risk": "LOW",
+      "precheck": "stops, changing nothing, if drafts/80 is not installed",
+      "effect": "removes _he_paid_order_stock(); changes no stock count, stock-move record or order (bottles already taken stay taken)",
+      "postcheck": "the function is gone"
     }
   ],
   "local": [

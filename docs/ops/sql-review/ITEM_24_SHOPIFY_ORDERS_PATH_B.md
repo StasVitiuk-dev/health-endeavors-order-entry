@@ -27,8 +27,9 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 5. It obeys the dashboard's own **Shopify Order Sync** switch (Feature Flags): while that is off it asks
    Shopify nothing and writes nothing, and **System mode → Emergency** (which turns that switch off) stops it
    too. The switch stays off until the test order.
-6. It never changes stock. Taking bottles off stock is still item 23 (the button, or later an automatic
-   step once you choose "when paid" or "when shipped").
+6. Stock: the owner chose **"when paid"** (Nov 30, `OWNER_DECISION_2026-11-30_STOCK_WHEN_PAID.md`). With
+   drafts/80 installed, a paid order takes its bottles off "available" once, with the same record as the Take
+   button (item 23); without drafts/80, the importer never changes stock and the button is the only way.
 
 ## Before you decide
 
@@ -46,8 +47,10 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 
 | File | Lines | Fingerprint (SHA-256, first 16) |
 |---|---|---|
-| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 236 | `ceb07c328c646d79` |
+| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 242 | `6c94ae6062a6cfa4` |
 | `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 55 | `3ef4038720be869b` |
+| `docs/ops/sql/drafts/80_DRAFT_paid_order_stock.sql` (stock when paid, Nov 30) | 161 | `ad8cbd31f6b35ca7` |
+| `docs/ops/sql/drafts/81_DRAFT_rollback_paid_order_stock.sql` (undo of 80) | 33 | `2dd69a44d7a77f27` |
 
 The program: `docs/ops/edge-drafts/shopify-orders-sync/` (`index.ts`, `sync-core.mjs`).
 
@@ -178,6 +181,7 @@ What the rehearsal proves, each with a check that fails if it is not so:
 | # | Step | Who | Reversible by |
 |---|---|---|---|
 | 1 | **Database step:** run drafts/78 (fingerprint above), then the read-only check below | owner, Claude guides | drafts/79 |
+| 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 30). Tested: `paid_order_stock_test.mjs` 36 of 36 | owner, Claude guides | drafts/81 (keeps every stock record) |
 | 2 | **The program:** create the read-only Shopify app, type its key into Supabase secrets, deploy the Edge Function. The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its key dies) |
 | 3 | **The schedule:** every 15 minutes (a new scheduled job). Production already runs six scheduled jobs (pg_cron, FIX 3); whether it can call a web address from the database (the `pg_net` extension) is not known, so this step starts with one read-only look: `select extname from pg_extension where extname in ('pg_cron', 'pg_net', 'supabase_vault');`. The trigger secret is kept in Supabase's Vault, never in the job's text | owner, Claude drafts it | remove the job |
 | 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |

@@ -118,6 +118,7 @@ declare
   v_stamp_text text := p_order ->> 'shopify_updated_at';
   v_stamp timestamptz;
   v_saved_stamp timestamptz;
+  v_stock jsonb;
 begin
   if v_ext is null or v_ext !~ '^gid://shopify/Order/[0-9]{1,20}$' then
     raise exception 'Not a Shopify order id: %', left(coalesce(v_ext, '(none)'), 60) using errcode = '22023';
@@ -212,8 +213,13 @@ begin
     end if;
   end loop;
 
+  -- the owner's rule of Nov 30 (drafts/80, if installed): a PAID order takes its bottles off stock, once
+  if to_regprocedure('public._he_paid_order_stock(uuid)') is not null then
+    v_stock := public._he_paid_order_stock(v_id);
+  end if;
+
   return jsonb_build_object('order', p_order ->> 'order_number', 'created', v_created,
-                            'lines_added', v_added, 'lines_changed', v_changed, 'lines_held', to_jsonb(v_held));
+                            'lines_added', v_added, 'lines_changed', v_changed, 'lines_held', to_jsonb(v_held), 'stock', v_stock);
 end $$;
 
 -- Only the program (the database's own service key) calls it; nobody signed in, no visitor (FIX 3 rule).

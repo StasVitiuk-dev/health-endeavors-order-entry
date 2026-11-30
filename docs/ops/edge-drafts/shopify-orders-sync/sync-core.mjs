@@ -125,7 +125,7 @@ export async function runSync(opts) {
   const since = new Date(now.getTime() - days * 86400000).toISOString();
   const sleep = o.sleep || ((ms) => new Promise(r => setTimeout(r, ms)));
   const problems = [];
-  const out = { ok: true, since, orders_seen: 0, created: 0, lines_added: 0, lines_changed: 0, held: [], other_import: [], test_orders: 0, skipped_deleted: 0, older_skipped: 0, refused: 0, problems };
+  const out = { ok: true, since, orders_seen: 0, created: 0, lines_added: 0, lines_changed: 0, held: [], other_import: [], test_orders: 0, skipped_deleted: 0, older_skipped: 0, refused: 0, stock_taken: 0, stock_not_taken: [], problems };
   let after = null, complete = false;
   for (let page = 0; page < MAX_PAGES; page++) {
     const conn = await ask(o.fetchJson, sleep, ORDERS_QUERY, { first: PAGE_SIZE, after, query: "updated_at:>='" + since + "'" });
@@ -144,6 +144,10 @@ export async function runSync(opts) {
       out.lines_added += Number(res && res.lines_added) || 0;
       out.lines_changed += Number(res && res.lines_changed) || 0;
       if (res && Array.isArray(res.lines_held) && res.lines_held.length) out.held.push(m.row.order_number + ': ' + res.lines_held.join(', '));
+      // stock when paid (drafts/80, the owner's rule of Nov 30): taken once, or named here when it could not be
+      const st = res && res.stock;
+      if (st && st.stock === 'taken') out.stock_taken++;
+      if (st && (st.stock === 'not_enough' || st.stock === 'unmatched_sku')) out.stock_not_taken.push(m.row.order_number + ' (' + (st.stock === 'not_enough' ? 'not enough in stock' : 'no product has this SKU') + ': ' + String(st.detail || '').slice(0, 80) + ')');
     }
     if (!(conn.pageInfo && conn.pageInfo.hasNextPage && conn.pageInfo.endCursor)) { complete = true; break; }
     after = conn.pageInfo.endCursor;
@@ -156,6 +160,7 @@ export async function runSync(opts) {
   if (!complete) summary.push('more than ' + (MAX_PAGES * PAGE_SIZE) + ' orders changed since ' + since + '; the newest ' + (MAX_PAGES * PAGE_SIZE) + ' were read (the runs before this one read the older ones; after a pause, look at the oldest orders of that time in Shopify)');
   const problemsPerOrder = problems.splice(0);
   if (out.held.length) problems.push('Shopify changed ' + out.held.length + ' order line(s) whose stock was already taken; they were left as they were (look at them on Orders)');
+  if (out.stock_not_taken.length) problems.push(out.stock_not_taken.length + ' paid order(s) could not take their bottles off stock: ' + out.stock_not_taken.slice(0, 5).join('; ') + (out.stock_not_taken.length > 5 ? '; …' : '') + '. They wait on Orders → Stock per order; the next import tries again');
   if (out.other_import.length) problems.push(out.other_import.length + ' order(s) were already saved by another import (' + out.other_import.slice(0, 5).join(', ') + (out.other_import.length > 5 ? ', …' : '') + '); left as they were. Two imports must never run at once: switch one off');
   out.problems = summary.concat(problems, problemsPerOrder).slice(0, 20);
   return out;
