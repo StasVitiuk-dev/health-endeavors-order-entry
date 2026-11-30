@@ -27,7 +27,7 @@ const fullEnv = () => ({ SHOPIFY_STORE_DOMAIN: SHOP, SHOPIFY_ORDERS_TOKEN: TOKEN
 
 // the network, recorded: Supabase (the switch, the save function) and Shopify; any other address is refused
 let net = [], switchOn = false, shopifyStatus = 200;
-const order = { id: 'gid://shopify/Order/8001', name: '#3001', createdAt: '2026-12-10T15:00:00Z', cancelledAt: null, test: false, displayFinancialStatus: 'PAID', currencyCode: 'USD',
+const order = { id: 'gid://shopify/Order/8001', name: '#3001', createdAt: '2026-12-10T15:00:00Z', updatedAt: '2026-12-10T15:00:00Z', cancelledAt: null, test: false, displayFinancialStatus: 'PAID', currencyCode: 'USD',
   subtotalPriceSet: { shopMoney: { amount: '36.99' } }, totalShippingPriceSet: { shopMoney: { amount: '0.00' } }, totalTaxSet: { shopMoney: { amount: '0.00' } }, totalPriceSet: { shopMoney: { amount: '36.99' } },
   lineItems: { nodes: [{ id: 'gid://shopify/LineItem/80010', sku: 'SYN-SF-COCOA-258', name: 'SYNTHETIC Sea Foam', quantity: 1, currentQuantity: 1, originalUnitPriceSet: { shopMoney: { amount: '36.99' } } }], pageInfo: { hasNextPage: false } } };
 globalThis.fetch = async (url, init) => {

@@ -4,8 +4,8 @@
 -- @environment: production only after the owner's written approval; tested on the local throwaway database
 -- @depends-on:  none
 -- @risk:        MEDIUM
--- @precheck:    stops, changing nothing, if orders or order_items differ from the shape Query A reported, if the unique rule on orders(channel, external_order_id) is missing, if the service key may not read, add and change orders and order lines, or if an order_items.external_line_id column exists that this file did not create
--- @effect:      adds order_items.external_line_id (Shopify's line id) with a unique rule per order, and save_shopify_order(order) for the program only (the service key): writes each order once by Shopify's order id and each line once by Shopify's line id; never rewrites a line whose stock was taken; never brings back a deleted order; no customer details
+-- @precheck:    stops, changing nothing, if orders or order_items differ from the shape Query A reported, if the unique rule on orders(channel, external_order_id) is missing, if the service key may not read, add and change orders and order lines, or if an order_items.external_line_id or orders.external_updated_at column exists that this file did not create
+-- @effect:      adds order_items.external_line_id (Shopify's line id) with a unique rule per order, orders.external_updated_at (when Shopify last changed the order), and save_shopify_order(order) for the program only (the service key): writes each order once by Shopify's order id and each line once by Shopify's line id; never lets an older Shopify snapshot overwrite a newer one; never rewrites a line whose stock was taken; never brings back a deleted order; no customer details
 -- @postcheck:   local-test/shopify_orders_test.mjs passes on a throwaway copy; in production: the function exists, visitors and signed-in people cannot run it
 -- @rollback:    drafts/79
 -- @@ end metadata @@
@@ -78,6 +78,12 @@ begin
          <> 'Health Endeavors drafts/78: the Shopify line id' then
     missing := missing || 'a column order_items.external_line_id that this file did not create'::text;
   end if;
+  if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'external_updated_at')
+     and coalesce(col_description('public.orders'::regclass,
+           (select attnum from pg_attribute where attrelid = 'public.orders'::regclass and attname = 'external_updated_at')), '')
+         <> 'Health Endeavors drafts/78: when Shopify last changed the order' then
+    missing := missing || 'a column orders.external_updated_at that this file did not create'::text;
+  end if;
   if array_length(missing, 1) > 0 then
     raise exception 'Install stopped, nothing was changed. This database is missing or differs: %', array_to_string(missing, '; ')
       using errcode = '42P01', hint = 'The step was written for the shape Query A reported. Send this message to the session.';
@@ -87,6 +93,9 @@ end $pre$;
 alter table public.order_items add column if not exists external_line_id text;
 comment on column public.order_items.external_line_id is 'Health Endeavors drafts/78: the Shopify line id';
 create unique index if not exists order_items_external_line_key on public.order_items (order_id, external_line_id);
+-- Nov 30: when Shopify last changed each order, so an older snapshot (a late or overlapping run) never overwrites a newer one
+alter table public.orders add column if not exists external_updated_at timestamptz;
+comment on column public.orders.external_updated_at is 'Health Endeavors drafts/78: when Shopify last changed the order';
 
 create or replace function public.save_shopify_order(p_order jsonb)
 returns jsonb
@@ -106,6 +115,9 @@ declare
   v_line jsonb;
   v_old record;
   v_status text := lower(coalesce(nullif(btrim(p_order ->> 'status'), ''), 'pending'));
+  v_stamp_text text := p_order ->> 'shopify_updated_at';
+  v_stamp timestamptz;
+  v_saved_stamp timestamptz;
 begin
   if v_ext is null or v_ext !~ '^gid://shopify/Order/[0-9]{1,20}$' then
     raise exception 'Not a Shopify order id: %', left(coalesce(v_ext, '(none)'), 60) using errcode = '22023';
@@ -116,12 +128,22 @@ begin
   if v_status !~ '^[a-z_]{1,30}$' then
     raise exception 'Order %: unreadable status.', v_ext using errcode = '22023';
   end if;
+  -- when Shopify last changed it: required, so the newest snapshot always wins (Nov 30)
+  if v_stamp_text is null or v_stamp_text !~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$' then
+    raise exception 'Order %: no readable "last changed" time from Shopify. Nothing was saved.', v_ext using errcode = '22023';
+  end if;
+  v_stamp := v_stamp_text::timestamptz;
   -- one save per Shopify order at a time (two runs at the same moment wait for each other)
   perform pg_advisory_xact_lock(hashtext('health_endeavors_shopify_order:' || v_ext));
 
-  select id, deleted_at into v_id, v_deleted from orders where channel = 'shopify' and external_order_id = v_ext for update;
+  select id, deleted_at, external_updated_at into v_id, v_deleted, v_saved_stamp from orders where channel = 'shopify' and external_order_id = v_ext for update;
   if v_id is not null and v_deleted is not null then
     return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'deleted_on_the_dashboard');
+  end if;
+  -- an OLDER snapshot than the one saved (a run that read Shopify earlier and finished later): leave the order and its
+  -- lines exactly as they are. The same time again is a plain repeat and changes nothing below.
+  if v_id is not null and v_saved_stamp is not null and v_stamp < v_saved_stamp then
+    return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'older_than_saved');
   end if;
   -- Another import (path A) may have saved this order already, under Shopify's plain number or the order
   -- name instead of the long id. Never write it a second time (its lines too), even if it was deleted:
@@ -134,25 +156,29 @@ begin
     return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'saved_by_another_import');
   end if;
   if v_id is null then
-    insert into orders (channel, external_order_id, order_number, status, currency, subtotal, shipping_total, tax_total, total, placed_at, source)
+    insert into orders (channel, external_order_id, order_number, status, currency, subtotal, shipping_total, tax_total, total, placed_at, source, external_updated_at)
     values ('shopify', v_ext, left(p_order ->> 'order_number', 40), v_status, coalesce(p_order ->> 'currency', 'USD'),
             (p_order ->> 'subtotal')::numeric, (p_order ->> 'shipping_total')::numeric, (p_order ->> 'tax_total')::numeric,
-            (p_order ->> 'total')::numeric, (p_order ->> 'placed_at')::timestamptz, 'shopify')
+            (p_order ->> 'total')::numeric, (p_order ->> 'placed_at')::timestamptz, 'shopify', v_stamp)
     on conflict (channel, external_order_id) do nothing
     returning id into v_id;
-    if v_id is null then   -- written at this very moment by another run: use that row
-      select id into v_id from orders where channel = 'shopify' and external_order_id = v_ext;
+    if v_id is null then   -- written at this very moment by another run: use that row (and its time, checked again)
+      select id, external_updated_at into v_id, v_saved_stamp from orders where channel = 'shopify' and external_order_id = v_ext;
+      if v_saved_stamp is not null and v_stamp < v_saved_stamp then
+        return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'older_than_saved');
+      end if;
     else
       v_created := true;
     end if;
   else
     update orders set status = v_status, currency = coalesce(p_order ->> 'currency', currency),
            subtotal = (p_order ->> 'subtotal')::numeric, shipping_total = (p_order ->> 'shipping_total')::numeric,
-           tax_total = (p_order ->> 'tax_total')::numeric, total = (p_order ->> 'total')::numeric, updated_at = now()
+           tax_total = (p_order ->> 'tax_total')::numeric, total = (p_order ->> 'total')::numeric,
+           external_updated_at = v_stamp, updated_at = now()
      where id = v_id
-       and (status, currency, subtotal, shipping_total, tax_total, total) is distinct from
+       and (status, currency, subtotal, shipping_total, tax_total, total, external_updated_at) is distinct from
            (v_status, coalesce(p_order ->> 'currency', currency), (p_order ->> 'subtotal')::numeric, (p_order ->> 'shipping_total')::numeric,
-            (p_order ->> 'tax_total')::numeric, (p_order ->> 'total')::numeric);
+            (p_order ->> 'tax_total')::numeric, (p_order ->> 'total')::numeric, v_stamp);
   end if;
 
   -- and the same per-order lock as drafts/76, so a stock move and a Shopify edit never pass each other unseen

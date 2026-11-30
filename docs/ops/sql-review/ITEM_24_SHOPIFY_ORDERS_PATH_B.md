@@ -32,8 +32,12 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 
 ## Before you decide
 
-- **Never two importers at once.** If you choose path B while today's import still runs, that one is
-  switched off first, in the backups repository (by you), or order lines would be written twice.
+- **One active importer is the intended design.** If today's import were running too, drafts/78 skips any
+  order it finds saved under Shopify's plain number or the order name (tested), so orders are not written
+  twice by path B. What the other import itself does with path B's orders is **not known** (its code is in
+  the backups repository, which Claude never opens), so "no duplicates" with two importers is **not proven**:
+  keep the old one Disabled and confirm by reconciliation (Shopify's order count and total for a day against
+  the dashboard's), not by inference.
 - Customer names on the dashboard's orders: path B keeps none. If you want names on packing slips, say so;
   it needs one more Shopify permission (customers) and your privacy text to cover it.
 - How often: every 15 minutes is enough for a small store and stays well inside Shopify's limits.
@@ -42,8 +46,8 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 
 | File | Lines | Fingerprint (SHA-256, first 16) |
 |---|---|---|
-| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 210 | `3738c0142c925194` |
-| `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 46 | `1194a52d0bab5470` |
+| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 236 | `ceb07c328c646d79` |
+| `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 55 | `3ef4038720be869b` |
 
 The program: `docs/ops/edge-drafts/shopify-orders-sync/` (`index.ts`, `sync-core.mjs`).
 
@@ -51,7 +55,7 @@ It stops by itself, changing nothing, if your orders or order lines differ from 
 showed, if the rule "one order per Shopify order id" is missing, if the database's service key may not read
 and write orders (Supabase gives it that by default), or if the service key would not be allowed to run the
 new function. Only the program can run it: visitors and signed-in people (you included) are refused by
-name. Tested on a throwaway copy with made-up Shopify answers: 57 of 57 checks (Nov 29: newest first in a busy stretch)
+name. Tested on a throwaway copy with made-up Shopify answers: 59 of 59 checks (Nov 29: newest first in a busy stretch; Nov 30: a column it did not create stops it)
 (`docs/ops/sql/local-test/shopify_orders_test.mjs`); it installs in its place on a copy shaped like your
 real database (`production_shape_install_test.sh`, 35 of 35).
 
@@ -61,11 +65,16 @@ real database (`production_shape_install_test.sh`, 35 of 35).
    "Health Endeavors drafts/78: the Shopify line id".
 2. **One new unique rule** `order_items_external_line_key` on `(order_id, external_line_id)`: one line per
    Shopify line per order, so a line can never be written twice. Existing lines (all empty) are not affected.
+2b. **One new column** `orders.external_updated_at` (timestamp, empty for every existing order; added Nov 30),
+   with the comment "Health Endeavors drafts/78: when Shopify last changed the order": the time of the newest
+   Shopify snapshot saved. An **older** snapshot (a run that read Shopify earlier and finishes later, or two
+   schedules overlapping) is left alone, order and lines, and the run counts it as `older_skipped`; a save
+   without a readable time is refused. Undo (drafts/79) keeps it if any order has one.
 3. **One new function** `save_shopify_order(jsonb)` (runs with the caller's own rights, `security invoker`): the
    only way the program writes. It writes an order once by Shopify's order id (the existing rule
    `orders(channel, external_order_id)`) and each line once by Shopify's line id; never rewrites a line whose
-   stock was taken; never brings back a deleted order; never writes an order another import saved; keeps no
-   customer details.
+   stock was taken; never lets an older Shopify snapshot overwrite a newer one; never brings back a deleted
+   order; never writes an order another import saved; keeps no customer details.
 4. **Who may run it:** taken away from everyone (`public`, visitors, signed-in people, the owner included);
    only the database's own service key (the program) keeps it. The file checks both before it finishes, and
    undoes everything if either is wrong.
@@ -96,8 +105,8 @@ need new accounts, so they are the owner's choice (not needed for the proofs bel
 
 | Test (all in `docs/ops/sql/local-test/`, run by GitHub on every change) | Result |
 |---|---|
-| `shopify_orders_rehearsal_test.mjs`: the owner's Nov 30 list (below) | **38 of 38** |
-| `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **57 of 57** |
+| `shopify_orders_rehearsal_test.mjs`: the owner's Nov 30 list and the Nov 30 review gaps (below) | **55 of 55** (on the code before the Nov 30 fix: 49 passed, **6 failed**, below) |
+| `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **59 of 59** |
 | `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **21 of 21** |
 | `production_shape_install_test.sh`: drafts install in their place on the production-shape copy | **35 of 35** |
 
@@ -126,6 +135,32 @@ What the rehearsal proves, each with a check that fails if it is not so:
   email never goes to Shopify orders (owner's decision of Nov 25; `staging-rehearsal-ext25.spec.js`).
 - **Undo** (drafts/79) keeps every order, line, total and stock count; a run after it saves nothing and says
   why; installing again finds everything in place.
+- **Stale and out-of-order updates (Nov 30 review gap, fixed).** An order placed, then partly refunded, then a
+  late run carrying the older "paid" snapshot: the order stays "partially_refunded" with 1 bottle, and the run
+  says it left one older snapshot alone. Two overlapping schedules, 6 runs at the same moment with the old and
+  the new snapshot of a cancelled order: the newest wins, one order, exactly one history entry for the order and
+  one for its line. **Before the fix this failed:** a 10-day catch-up fed the original snapshots turned the
+  refunded and cancelled orders back into "paid" (5 orders) and the dashboard's revenue rose from $258.93 to
+  **$406.89** (saved output of both runs: the Nov 30 project record row).
+- **Interrupted runs and failed calls.** Shopify failing on the second page (500): the run stops and says so,
+  the first page is saved whole; the network failing on the first page: nothing more written; the next run
+  saves the rest, each order once. One save failing mid-run (connection reset): the other orders are saved, the
+  run names the one that was not, the next run saves it once.
+- **An unknown SKU.** The order and its line are saved as Shopify sent them; Take refuses and names the SKU; no
+  bottle moves and no stock record is written. Once the SKU is corrected in Shopify, the next run corrects the
+  line (its stock was never taken) and Take works once.
+
+### What this rehearsal did NOT run (so it is not proof of these)
+
+- **Shopify itself:** no real Shopify store, no real Admin API, no real app key or its `read_orders` scope, no
+  real webhook or rate limit. Shopify's answers are made up in the shape of its documented API.
+- **Supabase's hosted runtime:** the program's wrapper ran in Node with a stand-in for Deno, not as a deployed
+  Edge Function; Supabase's secrets, its service key and its network were stand-ins.
+- **The schedule:** no 15-minute job ran; overlap was tested by starting runs at the same moment, not by a scheduler.
+- **The live chain together:** Shopify → Edge Function → database → dashboard has never run end to end. The
+  first real proof is the fake-card test order in step 4, or a non-production chain (a Shopify development store
+  and a Supabase test project, both new accounts: `docs/ops/NON_PRODUCTION_E2E_PLAN.md`).
+- **Customer messages outside the dashboard:** see `docs/ops/CUSTOMER_MESSAGING_MAP.md`.
 
 ## Findings (reported, not changed: they are money rules, so the owner decides)
 
@@ -148,10 +183,12 @@ What the rehearsal proves, each with a check that fails if it is not so:
 | 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |
 
 **Before step 1:** check that last night's database backup succeeded (backups repository → Actions →
-Nightly Database Backup, green). **Before step 4:** the old "Shopify Order Sync" in the backups repository
-stays Disabled (it must never run beside this one), and find out what the backups repository's **Customer
-Notification Agent** (enabled on Nov 29) sends: this program stores no customer email, so the dashboard
-cannot message a Shopify customer, but that agent is outside the dashboard and Claude never opens it.
+Nightly Database Backup, green). A green backup is not proof a restore works (see the readiness matrix).
+**Before step 4:** the old "Shopify Order Sync" in the backups repository stays Disabled (one active importer
+is the design), and the backups repository's **Customer Notification Agent** (enabled on Nov 29) is checked
+with the evidence listed in `docs/ops/CUSTOMER_MESSAGING_MAP.md`: this program stores no customer email, so
+it cannot message a Shopify customer, but that says nothing about the agent, which is outside the dashboard and
+which Claude never opens.
 
 ## How to run (two sittings, only for path B)
 
@@ -173,12 +210,13 @@ cannot message a Shopify customer, but that agent is outside the dashboard and C
 ```sql
 select to_regprocedure('public.save_shopify_order(jsonb)') is not null as save_function,
        exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'order_items' and column_name = 'external_line_id') as line_ids,
+       exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'external_updated_at') as shopify_times,
        has_function_privilege('anon', 'public.save_shopify_order(jsonb)', 'execute') as visitors_can_run,
        has_function_privilege('authenticated', 'public.save_shopify_order(jsonb)', 'execute') as signed_in_can_run,
        has_function_privilege('service_role', 'public.save_shopify_order(jsonb)', 'execute') as program_can_run;
 ```
 
-Expected: `true | true | false | false | true`.
+Expected: `true | true | true | false | false | true`.
 
 ## Honest limits
 

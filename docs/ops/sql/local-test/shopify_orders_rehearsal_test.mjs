@@ -15,6 +15,11 @@
 //   F no customer messaging: the program talks only to (made-up) Shopify with read-only queries and to the
 //     two database calls it needs; no other table in the database gets a row; no customer details are kept
 //   G undo (drafts/79) keeps every order, line and total
+//   I (Nov 30) stale and out-of-order updates: an older Shopify snapshot (a late or overlapping run) never
+//     overwrites a newer one, one after another or at the same moment
+//   J (Nov 30) an interrupted run, a failed Shopify call or a failed save: nothing is lost or doubled, and
+//     the next run finishes the job
+//   K (Nov 30) an unknown SKU: the order and its line are saved, Take refuses and names it, stock is unchanged
 // Usage: node shopify_orders_rehearsal_test.mjs -h /var/tmp/hepg -p 5499 -U postgres   (source db: he_real)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -87,9 +92,10 @@ const money = (a) => ({ shopMoney: { amount: a } });
 // qty = units ordered; current = units still to ship (Shopify's currentQuantity: less after a refund or edit)
 const line = (id, qty, current) => ({ id: 'gid://shopify/LineItem/' + id, sku: SKU, name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: qty,
   currentQuantity: current === undefined ? qty : current, originalUnitPriceSet: money('36.99') });
+// updatedAt: when Shopify last changed the order (the default: when it was placed); a refund or a cancellation is later
 const order = (id, name, qty, extra, current) => {
   const total = (Math.round(36.99 * 100) * qty / 100).toFixed(2);
-  return Object.assign({ id: 'gid://shopify/Order/' + id, name, createdAt: '2026-12-10T15:00:00Z', cancelledAt: null, test: false,
+  return Object.assign({ id: 'gid://shopify/Order/' + id, name, createdAt: '2026-12-10T15:00:00Z', updatedAt: '2026-12-10T15:00:00Z', cancelledAt: null, test: false,
     displayFinancialStatus: 'PAID', currencyCode: 'USD', subtotalPriceSet: money(total), totalShippingPriceSet: money('0.00'), totalTaxSet: money('0.00'),
     totalPriceSet: money(total), lineItems: { nodes: [line(id * 10, qty, current)], pageInfo: { hasNextPage: false } } }, extra || {});
 };
@@ -151,7 +157,7 @@ const qtyOf = (n) => q("select string_agg(quantity::text, ',') from order_items 
 
   console.log(' C. refunds');
   // #2003 (3 bottles, stock NOT taken yet): 1 bottle refunded. Shopify keeps the order total and lowers what will ship.
-  const partial = order(7003, '#2003', 3, { displayFinancialStatus: 'PARTIALLY_REFUNDED' }, 2);
+  const partial = order(7003, '#2003', 3, { displayFinancialStatus: 'PARTIALLY_REFUNDED', updatedAt: '2026-12-11T08:00:00Z' }, 2);
   const rP = await sync(fakeShopify([partial]), calls);
   ok('a partial refund before the stock was taken: status "partially_refunded", 2 bottles left to ship (the line follows Shopify)',
      [rP.lines_changed, statusOf(7003), qtyOf(7003)], [1, 'partially_refunded 110.97', '2']);
@@ -159,13 +165,13 @@ const qtyOf = (n) => q("select string_agg(quantity::text, ',') from order_items 
      picture().revenue, 258.93);
   note('FINDING (owner/accountant decision N4, already open): a partial refund is not subtracted from revenue; the order stays at its full total.');
   // #2001 (2 bottles, stock TAKEN): 1 bottle refunded after it was taken
-  const partialTaken = order(7001, '#2001', 2, { displayFinancialStatus: 'PARTIALLY_REFUNDED' }, 1);
+  const partialTaken = order(7001, '#2001', 2, { displayFinancialStatus: 'PARTIALLY_REFUNDED', updatedAt: '2026-12-11T08:10:00Z' }, 1);
   const rPT = await sync(fakeShopify([partialTaken]), calls);
   ok('a partial refund after the stock was taken: the line is held at 2 (never rewritten under a stock move), and the run says so',
      [rPT.held, qtyOf(7001), statusOf(7001)], [['#2001: ' + SKU], '2', 'partially_refunded 73.98']);
   ok('  no bottle comes back by itself (97 on the shelf): a returned bottle comes back through Returns, once', picture().on_shelf, 97);
   // #2002 (1 bottle, stock TAKEN): refunded in full, not cancelled (e.g. it arrived damaged)
-  const full = order(7002, '#2002', 1, { displayFinancialStatus: 'REFUNDED' }, 0);
+  const full = order(7002, '#2002', 1, { displayFinancialStatus: 'REFUNDED', updatedAt: '2026-12-11T08:20:00Z' }, 0);
   const rF = await sync(fakeShopify([full]), calls);
   ok('a full refund: status "refunded"; the line is held (its stock was taken)', [statusOf(7002), qtyOf(7002), rF.held.length], ['refunded 36.99', '1', 1]);
   ok('  money: the order leaves the revenue ($258.93 - $36.99 = $221.94)', picture().revenue, 221.94);
@@ -177,8 +183,8 @@ const qtyOf = (n) => q("select string_agg(quantity::text, ',') from order_items 
   const SHOP2 = [order(7005, '#2005', 1), order(7006, '#2006', 2)];
   await sync(fakeShopify(SHOP2), calls);
   ok('#2005 (1 bottle) taken off stock: 96 on the shelf', [take(idOf(7005)).lines_changed, picture().on_shelf], [1, 96]);
-  const cancelled = [order(7005, '#2005', 1, { cancelledAt: '2026-12-11T09:00:00Z', displayFinancialStatus: 'REFUNDED' }, 0),
-                     order(7006, '#2006', 2, { cancelledAt: '2026-12-11T09:05:00Z', displayFinancialStatus: 'VOIDED' }, 0)];
+  const cancelled = [order(7005, '#2005', 1, { cancelledAt: '2026-12-11T09:00:00Z', updatedAt: '2026-12-11T09:00:00Z', displayFinancialStatus: 'REFUNDED' }, 0),
+                     order(7006, '#2006', 2, { cancelledAt: '2026-12-11T09:05:00Z', updatedAt: '2026-12-11T09:05:00Z', displayFinancialStatus: 'VOIDED' }, 0)];
   const rC = await sync(fakeShopify(cancelled), calls);
   ok('both cancelled in Shopify: status "cancelled" whatever was paid; #2005\'s line held (stock taken), #2006\'s line now 0',
      [statusOf(7005), statusOf(7006), qtyOf(7005), qtyOf(7006), rC.held], ['cancelled 36.99', 'cancelled 73.98', '1', '0', ['#2005: ' + SKU]]);
@@ -202,6 +208,11 @@ const qtyOf = (n) => q("select string_agg(quantity::text, ',') from order_items 
   ok('switched back on: the order placed during the stop comes in once', [rBack.created, Number(q("select count(*) from orders where external_order_id = 'gid://shopify/Order/7007'"))], [1, 1]);
   const rCatch = await sync(fakeShopify(SHOP.concat(SHOP2, during)), calls, { sinceDays: C.daysFrom({ days: 10 }) });
   ok('a catch-up run looking 10 days back brings nothing twice', [rCatch.created, rCatch.lines_added], [0, 0]);
+  // the catch-up above was fed the ORIGINAL (older) snapshots of the refunded and cancelled orders
+  // revenue: the $221.94 after the cancellations plus #2007 ($36.99, placed during the stop) = $258.93
+  ok('  and its older snapshots of refunded and cancelled orders change nothing back (Nov 30 guard)',
+     [statusOf(7001), statusOf(7002), statusOf(7003), statusOf(7005), statusOf(7006), qtyOf(7003), qtyOf(7006), picture().revenue],
+     ['partially_refunded 73.98', 'refunded 36.99', 'partially_refunded 110.97', 'cancelled 36.99', 'cancelled 73.98', '2', '0', 258.93]);
 
   console.log(' F. no customer messaging, no customer details, nothing else written');
   ok('every question to Shopify was a read-only query (no mutation), and asked for no customer details',
@@ -226,6 +237,65 @@ const qtyOf = (n) => q("select string_agg(quantity::text, ',') from order_items 
   ok('an order whose payment expired (not cancelled) is saved as "expired"; one still waiting for payment as "pending"', [statusOf(7009), statusOf(7010)], ['expired 36.99', 'pending 36.99']);
   ok('  the dashboard\'s money rule would count both as revenue today', [counted('expired'), counted('pending'), counted('voided')], [true, true, true]);
   note('FINDING (money logic, owner decision): "expired", "voided" (when not also cancelled) and "pending" orders are counted as revenue by today\'s rule.');
+
+  console.log(' I. stale and out-of-order updates never overwrite newer ones');
+  const T1 = '2026-12-12T10:00:00Z', T2 = '2026-12-12T10:30:00Z';
+  const placed = order(7011, '#2011', 2, { updatedAt: T1 });
+  const refundedLater = order(7011, '#2011', 2, { updatedAt: T2, displayFinancialStatus: 'PARTIALLY_REFUNDED' }, 1);
+  await sync(fakeShopify([placed]), calls);
+  await sync(fakeShopify([refundedLater]), calls);
+  ok('#2011 placed (2 bottles), then 1 bottle refunded: "partially_refunded", 1 bottle left to ship', [statusOf(7011), qtyOf(7011)], ['partially_refunded 73.98', '1']);
+  const late = await sync(fakeShopify([placed]), calls);   // a run that read Shopify before the refund, finishing after it
+  ok('a late run carrying the OLDER snapshot changes nothing back: still "partially_refunded", 1 bottle', [statusOf(7011), qtyOf(7011)], ['partially_refunded 73.98', '1']);
+  ok('  and the run says it left one older snapshot alone', [late.older_skipped, late.lines_changed, late.created], [1, 0, 0]);
+  const c1 = order(7012, '#2012', 1, { updatedAt: T1 }), c2 = order(7012, '#2012', 1, { updatedAt: T2, cancelledAt: T2, displayFinancialStatus: 'VOIDED' }, 0);
+  await sync(fakeShopify([c1]), calls);
+  const hist = Number(q("select count(*) from audit_log where table_name in ('orders', 'order_items')"));
+  await Promise.all([c2, c1, c2, c1, c1, c2].map(s => sync(fakeShopify([s]), calls)));
+  ok('two overlapping schedules, 6 runs at the same moment with the old and the new snapshot: the newest wins ("cancelled", 0 bottles)',
+     [statusOf(7012), qtyOf(7012), Number(q("select count(*) from orders where external_order_id = 'gid://shopify/Order/7012'"))], ['cancelled 36.99', '0', 1]);
+  ok('  the history log has exactly one change for the order and one for its line', Number(q("select count(*) from audit_log where table_name in ('orders', 'order_items')")) - hist, 2);
+  const noStamp = Object.assign({}, placed); delete noStamp.updatedAt;
+  const rNo = await sync(fakeShopify([noStamp]), calls);
+  ok('an order without a readable "last changed" time is not saved, and the run says so', [rNo.refused, rNo.problems.some(p => p.includes('#2011')), statusOf(7011)], [1, true, 'partially_refunded 73.98']);
+  has('  the database refuses a save without one too', as(SERVICE, "select public.save_shopify_order('{\"external_order_id\":\"gid://shopify/Order/7013\",\"order_number\":\"#2013\",\"status\":\"paid\",\"currency\":\"USD\",\"subtotal\":1,\"shipping_total\":0,\"tax_total\":0,\"total\":1,\"placed_at\":\"2026-12-12T00:00:00Z\",\"lines\":[]}'::jsonb)"), 'last changed');
+
+  console.log(' J. an interrupted run, a failed Shopify call or a failed save lose and double nothing');
+  const BATCH = [7021, 7022, 7023, 7024, 7025].map(n => order(n, '#' + (n - 5000), 1, { updatedAt: '2026-12-12T11:00:00Z' }));
+  const broken = (list, failAtPage, how) => { const s = fakeShopify(list); const inner = s.fn; let page = 0;
+    s.fn = async (p) => { if (page++ === failAtPage) { if (how === 'throw') throw new Error('network down'); return { status: 500, body: null }; } return inner(p); }; return s; };
+  let err = null; try { await sync(broken(BATCH, 1), calls); } catch (e) { err = String(e.message); }
+  ok('Shopify fails on the second page (500): the run stops and says so; the first page (2 orders) is saved whole',
+     [err, Number(q("select count(*) from orders where external_order_id in ('gid://shopify/Order/7021','gid://shopify/Order/7022','gid://shopify/Order/7023','gid://shopify/Order/7024','gid://shopify/Order/7025')"))], ['Shopify answered 500.', 2]);
+  err = null; try { await sync(broken(BATCH, 0, 'throw'), calls); } catch (e) { err = String(e.message); }
+  ok('the network fails on the first page: the run stops, nothing more is written', [err, Number(q("select count(*) from orders where external_order_id like 'gid://shopify/Order/702_'"))], ['network down', 2]);
+  const rRestart = await sync(fakeShopify(BATCH), calls);
+  ok('the next run finishes the job: 3 more orders, each once; 5 orders and 5 lines in all',
+     [rRestart.created, Number(q("select count(*) from orders where external_order_id like 'gid://shopify/Order/702_'")),
+      Number(q("select count(*) from order_items oi join orders o on o.id = oi.order_id where o.external_order_id like 'gid://shopify/Order/702_'"))], [3, 5, 5]);
+  const FLAKY = [7031, 7032, 7033].map(n => order(n, '#' + (n - 5000), 1, { updatedAt: '2026-12-12T11:30:00Z' }));
+  const db = serviceDb(calls); const realRpc = db.rpc; let failed = false;
+  db.rpc = async (name, args) => { if (!failed && args.p_order.external_order_id.endsWith('/7032')) { failed = true; throw new Error('connection reset'); } return realRpc(name, args); };
+  const rFlaky = await C.runSync({ fetchJson: fakeShopify(FLAKY).fn, db, sleep: async () => {}, now: '2026-12-12T12:00:00Z' });
+  ok('one save fails (connection reset): the other 2 orders are saved; the run names the one that was not',
+     [rFlaky.created, rFlaky.refused, rFlaky.problems.some(p => p.includes('#2032') && p.includes('connection reset'))], [2, 1, true]);
+  const rFlaky2 = await sync(fakeShopify(FLAKY), calls);
+  ok('  the next run saves it once; 3 orders, 3 lines', [rFlaky2.created, Number(q("select count(*) from orders where external_order_id like 'gid://shopify/Order/703_'")),
+     Number(q("select count(*) from order_items oi join orders o on o.id = oi.order_id where o.external_order_id like 'gid://shopify/Order/703_'"))], [1, 3, 3]);
+
+  console.log(' K. an unknown SKU');
+  const shelf = picture().on_shelf, movesBefore = picture().stock_moves;
+  const odd = order(7041, '#2041', 1, { updatedAt: '2026-12-12T12:00:00Z' });
+  odd.lineItems.nodes[0].sku = 'SYN-NOT-A-PRODUCT';
+  const rOdd = await sync(fakeShopify([odd]), calls);
+  ok('an order whose SKU is not a product is still saved, with its line and SKU as Shopify sent them',
+     [rOdd.created, q("select sku from order_items oi join orders o on o.id = oi.order_id where o.external_order_id = 'gid://shopify/Order/7041'")], [1, 'SYN-NOT-A-PRODUCT']);
+  has('  Take refuses and names the SKU', as('authenticated', "select public.take_order_stock('" + idOf(7041) + "')", OWNER), 'SYN-NOT-A-PRODUCT');
+  ok('  no bottle moved and no stock record was written', [picture().on_shelf, picture().stock_moves], [shelf, movesBefore]);
+  const fixed = order(7041, '#2041', 1, { updatedAt: '2026-12-12T12:30:00Z' });   // the SKU corrected in Shopify
+  const rFixed = await sync(fakeShopify([fixed]), calls);
+  ok('the SKU corrected in Shopify: the next run corrects the line (its stock was never taken), and Take works once',
+     [rFixed.lines_changed, take(idOf(7041)).lines_changed, picture().on_shelf, take(idOf(7041)).lines_already_done, picture().on_shelf], [1, 1, shelf - 1, 1, shelf - 1]);
 
   run('postgres', 'drop database if exists ' + DB + ' with (force)');
   console.log('path B rehearsal: ' + pass + ' passed, ' + fail + ' failed');

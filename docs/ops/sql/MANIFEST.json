@@ -963,8 +963,8 @@
       "dependsOn": [],
       "risk": "MEDIUM",
       "rollback": "79",
-      "precheck": "stops, changing nothing, if orders or order_items differ from the shape Query A reported, if the unique rule on orders(channel, external_order_id) is missing, if the service key may not read, add and change orders and order lines, or if an order_items.external_line_id column exists that this file did not create",
-      "effect": "adds order_items.external_line_id (Shopify's line id) with a unique rule per order, and save_shopify_order(order) for the program only (the service key): writes each order once by Shopify's order id and each line once by Shopify's line id; never rewrites a line whose stock was taken; never brings back a deleted order; no customer details",
+      "precheck": "stops, changing nothing, if orders or order_items differ from the shape Query A reported, if the unique rule on orders(channel, external_order_id) is missing, if the service key may not read, add and change orders and order lines, or if an order_items.external_line_id or orders.external_updated_at column exists that this file did not create",
+      "effect": "adds order_items.external_line_id (Shopify's line id) with a unique rule per order, orders.external_updated_at (when Shopify last changed the order), and save_shopify_order(order) for the program only (the service key): writes each order once by Shopify's order id and each line once by Shopify's line id; never lets an older Shopify snapshot overwrite a newer one; never rewrites a line whose stock was taken; never brings back a deleted order; no customer details",
       "postcheck": "local-test/shopify_orders_test.mjs passes on a throwaway copy; in production: the function exists, visitors and signed-in people cannot run it"
     },
     {
@@ -975,7 +975,7 @@
       "dependsOn": [],
       "risk": "LOW",
       "precheck": "stops, changing nothing, if drafts/78 is not installed",
-      "effect": "removes save_shopify_order(); keeps the Shopify line ids and their unique rule if any line has one, removes them if none; no order or line is deleted",
+      "effect": "removes save_shopify_order(); keeps the Shopify line ids and their unique rule if any line has one, removes them if none; the same for orders.external_updated_at; no order or line is deleted",
       "postcheck": "the function is gone"
     }
   ],
