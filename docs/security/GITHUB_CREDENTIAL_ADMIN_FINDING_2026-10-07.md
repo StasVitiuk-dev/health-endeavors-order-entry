@@ -72,3 +72,21 @@ reasonable.
 
 **The fix is still remediation 1 in section 4:** connect Claude with `stasvitiuk-reos`. After that the
 owner's own **Approve** button works on Claude's pull requests, and the bypass is no longer needed.
+
+## 8. Owner rule of Nov 29, 2026 (CURRENT): never bypass
+
+The owner, after reviewing the work with Codex: **"Never bypass GitHub protections. Earlier replies told me to tick the
+bypass box; that conflicts with my project rules."** Required checks, approvals and branch protection are never
+weakened to get a merge through; Claude never merges its own pull requests and never pushes to `main`.
+
+- **Re-checked Nov 29 (`get_me`):** the session still acts as `StasVitiuk-dev`, the owner's own account. Every pull
+  request it opens (#168 included) is therefore authored by the owner, and GitHub does not let an author approve
+  their own pull request. So **no pull request of Claude's can be merged without a bypass until this is fixed.**
+- **The fix (owner action, about 5 minutes):** connect Claude to GitHub as `stasvitiuk-reos` (remediation 1 in
+  section 4; claude.ai → Settings → Connectors → GitHub, signed in as `stasvitiuk-reos`). Then Claude's pull
+  requests are authored by `stasvitiuk-reos`, the owner's own **Approve** (code owner) is offered, and the normal
+  merge button works with every rule in place.
+- **Until then:** pull requests wait, green and ready; Claude's documents give no bypass instruction. Every older
+  document that did is marked superseded (Merge guide for #36, the Nov 24–25 hand-off, the two-week build tracker,
+  the next-session checklist, the Nov 28 morning list, the launch-day rollback practice).
+

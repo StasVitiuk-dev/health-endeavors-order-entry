@@ -19,7 +19,7 @@ a different thing: that one brings back **data**; this guide brings back the **p
 |---|---|---|---|
 | **A new feature behind a switch** (most new pages) | Feature Flags → turn its switch **off**. Off always works, right away | Done; the code can stay | **under 1 minute** |
 | **An AI agent or the Shopify order sync misbehaving** | Feature Flags → System mode → **No AI** (pauses every AI agent) or **Emergency** (also turns Shopify Order Sync off) → Change mode | Switch back to Normal once Claude has found the cause | **under 1 minute** |
-| **A dashboard change without a switch** (a merged pull request) | On the merged pull request on GitHub: **Revert** → **Create pull request** → merge it the usual way (bypass rules, merge commit) | GitHub publishes the old version in **1–5 minutes**; then a hard refresh (Cmd+Shift+R) | **about 2 minutes of clicks + 1–5 minutes of waiting** |
+| **A dashboard change without a switch** (a merged pull request) | On the merged pull request on GitHub: **Revert** → **Create pull request** → it is approved and merged the normal way (never with GitHub's bypass: owner rule of Nov 29; needs Claude connected as `stasvitiuk-reos`, see `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §8). The switches and undo files above need no merge, which is why they come first | GitHub publishes the old version in **1–5 minutes**; then a hard refresh (Cmd+Shift+R) | **about 2 minutes of clicks + 1–5 minutes of waiting** |
 | **A database step** (one of the numbered drafts) | Open that step's **undo file** (named in the step's guide; usually the next number, for example 71 undoes 70) and run it in Supabase, then the read-only check in its guide | Done; the step can be done again later | **2–5 minutes** |
 | **The website theme** (once the store is live) | Shopify → Online Store → Themes → the previous theme → **Publish** | Done | **about 1 minute** (to be practised on the development theme once the website is approved) |
 
@@ -38,8 +38,9 @@ Nothing in it changes how the live dashboard behaves.
    this file. Notes only.
 2. You merge it the usual way. **Write down the time.**
 3. On the merged pull request, press **Revert**. GitHub opens a new pull request named
-   "Revert …". Press **Create pull request**, then merge it the usual way (bypass rules, merge
-   commit). Don't wait for the checks: in a real emergency you wouldn't. **Write down the time.**
+   "Revert …". Press **Create pull request**; it is approved and merged the normal way, with its
+   checks (never with GitHub's bypass: owner rule of Nov 29). In a real emergency, the switches and
+   undo files come first because they need no merge. **Write down the time.**
 4. Claude confirms that the files on `main` are exactly what they were before step 2 (a
    comparison of the two versions shows no difference). **Write down the time.**
 
