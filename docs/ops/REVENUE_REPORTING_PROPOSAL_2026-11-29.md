@@ -75,6 +75,8 @@ already shows sales tax apart). Once the accountant's answer changes the rule (s
 
 ## 5. Questions for the accountant (the owner forwards; one answer each)
 
+Send-ready email with these and the open sales tax questions (Nov 30): `ACCOUNTANT_QUESTIONS_2026-11-30.md`.
+
 1. Refunds in the month of the **refund**, or the month of the **sale**? (N4)
 2. Is **gross sales** product + shipping charged, without sales tax? (Shipping is $0 at launch.)
 3. "Pending" and "authorized": not revenue until paid? (Recommended: yes.)

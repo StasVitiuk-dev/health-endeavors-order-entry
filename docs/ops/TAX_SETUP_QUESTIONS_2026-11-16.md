@@ -80,6 +80,8 @@ accountant. The dashboard only records what you confirm, with your name and the 
 
 ## What I need from you
 
+Send-ready email to the accountant with the questions still open, short (Nov 30): `ACCOUNTANT_QUESTIONS_2026-11-30.md`.
+
 Please answer in plain words; "I don't know yet" is a fine answer, and the item
 then simply stays pending. Do not send account numbers, passwords or logins.
 
