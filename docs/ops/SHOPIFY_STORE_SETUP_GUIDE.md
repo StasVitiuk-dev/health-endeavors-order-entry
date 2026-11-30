@@ -26,6 +26,8 @@ Order: do the sections in this order. Each is 10–20 minutes. Stop after any se
 1. Shopify admin → **Settings** (bottom left) → **General** (or "Store details").
 2. **Store name:** the brand name customers see.
 3. **Store contact email:** `support@` (until it exists, leave the current one and change it later).
+   **Nov 30:** the current one is a personal address, and Shopify says this email "may be visible to customers through
+   your policies". Change it to the business address before the store opens (section I, step 5).
 4. **Billing information / Business address:** the **official business address**, exactly as registered.
    Not a home address (see `TIKTOK_SHOP_SETUP_CHECKLIST.md`, item 9).
 5. **Store currency:** US dollar. **Time zone:** Central Time (the dashboard counts days in Central time).
@@ -134,7 +136,8 @@ Decide P5–P7 in the store policy drafts first.
 3. **Settings → Payments:** turn **test mode off** (a real order cannot be paid in test mode).
 4. **One real small order, refunded:** `TEST_ORDER_CHECKLIST.md`, Part 2 (Thu Dec 10). The store can stay
    password-protected for this: you open it with the store password yourself.
-5. **Online Store → Preferences → Password protection:** off **only** on launch day, after the go/no-go
+5. **Settings → General → Store contact email** is the business address, not a personal one (section A, step 3).
+6. **Online Store → Preferences → Password protection:** off **only** on launch day, after the go/no-go
    (`LAUNCH_DAY_CHECKLIST.md`).
 
 ## What still needs a decision before these steps can finish
