@@ -1,6 +1,8 @@
 # Query C: owner run guide
 
-**Status:** CURRENT (2026-10-06). Query C version 3 is **prepared, not run**. No production results exist yet, and none are recorded here.
+**Status:** CURRENT (2026-10-06; updated 2026-11-30). Query C version 4 is **prepared, not run**. No production results exist yet, and none are recorded here.
+
+**Nov 30, 2026 (version 4):** version 3 stopped with an error ("relation … does not exist") if any of four tables was missing: `agent_controls`, `feature_flags`, `system_mode`, `ai_decision_log`. None of the four has ever been confirmed by a read-only look (Query A2 was never run), so your first run could have failed for that reason alone. Version 4 reads those four only if they exist and otherwise prints **"table not found"** on their line, like section 0 already did. Tested on a throwaway copy shaped like production with every launch step installed: with all four tables present, versions 3 and 4 give **identical** results (135 of 135 rows, including text with `&`, `<`, `>` and quotes); with all four missing, version 4 finishes (122 rows, five "not found" lines) where version 3 stops. It still only reads. If you see "table not found" for any of the four, that is information for Claude, not a failure.
 
 > **DO NOT RUN AUTOMATICALLY.** Query C is run only by you (Stas), by hand, in the Supabase SQL Editor, when you choose to. No Claude session, workflow, script or scheduled job runs it. A session may improve and test it only on a local copy with synthetic data.
 
@@ -8,21 +10,21 @@
 
 Before the stock functions (R1–R5) can be installed safely, we need to know whether anything else writes stock directly: an agent, a scheduled job or a database trigger. Query C answers that, plus a few other questions about switches and value rules. It only **reads**. It changes nothing.
 
-File: `docs/ops/sql/02_READONLY_C_agents.sql` (version 3).
+File: `docs/ops/sql/02_READONLY_C_agents.sql` (version 4, Nov 30, 2026).
 
 ## The package at a glance
 
 | | |
 |---|---|
-| File | `docs/ops/sql/02_READONLY_C_agents.sql` (version 3), 255 lines |
-| SHA-256 checksum | `5322509e64950bce9df9d54b844cf7433c5d4ef18398f4d51b3c34fb62192849` (kept in step with the file by `sql-readonly.spec.js`; a session that changes the file must update this line in the same PR) |
+| File | `docs/ops/sql/02_READONLY_C_agents.sql` (version 4), 288 lines |
+| SHA-256 checksum | `ba50d777adf432d0f6a510b7da705125bbf00636d8f28ace4b0c4d50c45e07bd` (kept in step with the file by `sql-readonly.spec.js`; a session that changes the file must update this line in the same PR) |
 | First line | `-- =============================================================================` |
 | Last line | `order by 1, 2;` |
 | Writes | **None.** One `SELECT`; proven by the automated check below |
 | Expected output | 3 columns (`section`, `item`, `result`), sections `0 counts` to `10 audit coverage`, usually 50–200 rows |
 | Expected time | A few seconds. It reads the system catalog and counts rows; it does not lock anything |
 
-**How to check the file is the reviewed one (optional, 30 seconds):** on GitHub, open the file, click **Raw**, and compare the line count shown in the GitHub file view (255 lines) and the first and last lines with the table above. The checksum is for a session to verify if you ask; you don't have to compute it.
+**How to check the file is the reviewed one (optional, 30 seconds):** on GitHub, open the file, click **Raw**, and compare the line count shown in the GitHub file view (288 lines) and the first and last lines with the table above. The checksum is for a session to verify if you ask; you don't have to compute it.
 
 ## What NOT to click
 
