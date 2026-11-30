@@ -84,7 +84,11 @@
       nightlyOverall,
     } = window.HE.helpers;
     // @@ EXT15 modules: created in dependency order (assets/app/*.js; see docs/ops/APPLICATION_MODULE_MAP_EXT15.md)
-    const { RET_ORDER_CAP, ROW_CAP, STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_ORDER, THEME_FACE, THEME_NAME, EMPTY_ICONS, SIDEBAR_GROUPS, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, HELP, GO_TO, ACTIVITY_PAGE_SIZE, RECORD_TITLE_KEYS, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, ITEM_TYPE_LABELS, NIGHTLY_PAGES, DB_STEPS, APPLE_CAL_HINT, CAL_COLORS, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, PO_EDITABLE, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, AGENT_REGISTRY, AGENT_STALE_AFTER_HOURS, INQ_STATUS_LABELS, INQ_ANSWERED_CAP, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_LINK_TYPES, DOCUMENT_CATEGORY_LABELS, salesGrowthOn, scanShipmentOn, reorderPlanningOn, reportExportOn, invoicePreviewOn, recoveryDrillOn, savedViewsOn, cycleCountOn, partialReceivingOn, supplierScorecardOn, supplierDocsOn, supplierDocsStoreOn, invoicePaymentsOn, moneyMatchOn, productImportOn, attentionFeedOn, dropoffOn, agentDiaryOn, realProfitOn, channelMoneyOn, SWITCH_EVERYONE, sharedSettingsOn, orderCostsOn, incidentCloseOn, batchLabelsOn, orderBatchesOn, orderStockOn, orderChannelsOn, moneyIssuesOn, taxRatesOn, receivingStoreOn, orderSlipsOn, backupsPageOn, LOOK_CHOICES, reconcileOn, opsWatchOn, PREVIEW_SWITCHES, reportVersionsOn, storeCampaignsOn, receiptReaderOn, contentHelperOn, customerEmailsOn, emailSendingOn, mySettingsOn, handoffHandledOn, reviewInboxOn, reviewStoreOn, customersFirstOn, launchPageOn, askBoxOn, peoplePageOn, adminChangesOn, backupStatusOn } = HE.modules.create('he-config', {  });
+    const { RET_ORDER_CAP, ROW_CAP, STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_ORDER, THEME_FACE, THEME_NAME, EMPTY_ICONS, SIDEBAR_GROUPS, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, HELP, GO_TO, ACTIVITY_PAGE_SIZE, RECORD_TITLE_KEYS, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, ITEM_TYPE_LABELS, NIGHTLY_PAGES, DB_STEPS, APPLE_CAL_HINT, CAL_COLORS, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, PO_EDITABLE, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, AGENT_REGISTRY, AGENT_STALE_AFTER_HOURS, INQ_STATUS_LABELS, INQ_ANSWERED_CAP, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_LINK_TYPES, DOCUMENT_CATEGORY_LABELS, salesGrowthOn, scanShipmentOn, reorderPlanningOn, reportExportOn, invoicePreviewOn, recoveryDrillOn, savedViewsOn, cycleCountOn, partialReceivingOn, supplierScorecardOn, supplierDocsOn, supplierDocsStoreOn, invoicePaymentsOn, moneyMatchOn, productImportOn, attentionFeedOn, dropoffOn, agentDiaryOn, realProfitOn, channelMoneyOn, SWITCH_EVERYONE, sharedSettingsOn, orderCostsOn, incidentCloseOn, batchLabelsOn, orderBatchesOn, orderStockOn, orderChannelsOn, moneyIssuesOn, taxRatesOn, receivingStoreOn, orderSlipsOn, backupsPageOn, LOOK_CHOICES, reconcileOn, opsWatchOn, PREVIEW_SWITCHES, reportVersionsOn, storeCampaignsOn, receiptReaderOn, contentHelperOn, customerEmailsOn, emailSendingOn, mySettingsOn, handoffHandledOn, reviewInboxOn, reviewStoreOn, customersFirstOn, launchPageOn, askBoxOn, peoplePageOn, adminChangesOn, backupStatusOn, revenueNoteOn } = HE.modules.create('he-config', {  });
+    // Nov 30 (behind revenueNoteOn, off): today's revenue rule said next to each revenue figure. Text only;
+    // no figure changes (launch plan must-have 5; docs/ops/REVENUE_REPORTING_PROPOSAL_2026-11-29.md).
+    const REVENUE_RULE_NOTE = "today's rule: includes sales tax and unpaid orders; partly refunded orders may count in full";
+    function revenueLbl(lbl) { return typeof revenueNoteOn === 'function' && revenueNoteOn() ? lbl + ' (' + REVENUE_RULE_NOTE + ')' : lbl; }
     const { keepTyped, toastHost, toast, paintSkeletons, reduceMotion, animateNumber, labelPhoneCards, safeRun, rememberFocus, restoreFocus, focusDialog, decorateEmptyStates, getTheme, applyTheme, isSafeLink, fmtDate, helpMatches, helpOverlay, closeHelp, paletteOverlay, closePalette, shortcutOverlay, openShortcuts, closeShortcuts, typingInField, anyOverlayOpen, quickAdd, openQuickAdd, closeQuickAdd, offlineBar, ptr, closeMobileSidebar, h, pageIconNode } = HE.modules.create('he-ui', { EMPTY_ICONS, HELP, ICON_PATHS, THEME_FACE, THEME_NAME, THEME_ORDER });
     const { writesInFlight, newLoadToken, LIST_LIMITS, listLimit, appendMore, supabase, verifyOnly, updateIfUnchanged, claimOutcomeAfterDrop, changeStock, stockFunctionOn, callStockFunction, STOCK_FN_PROBES, stockFunctionInstalled, requestKeysOn, formRequestKey, clearRequestKey, insertOnce, withRequestKey, isRequestKeyRepeat, REPEAT_NOTE, stockFunctionError, fetchAllRows, fetchAllRowsIn, uploadThenSave, currentUserId, logCustomerAccess, poStatusNow, ACCOUNTING_REFUND_POLICY, returnRefundsIn, manualOrdersWithoutItems, errorKind } = HE.modules.create('he-data', { INVENTORY_BUCKET_LABELS, ROW_CAP, STOCK_FN_FLAGS, SUPABASE_ANON_KEY, SUPABASE_URL, classifyOrderStatus, explainDbError, isNetworkError, keyFingerprint, newRequestKey, toast });
     const { recordTitle, describeChange, hlValue, codeDiff, plainChange, resolveInspectTarget, activityFromDate, fetchAllActivity, loadActivityAreas, loadActivityDigest } = HE.modules.create('he-audit', { ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, RECORD_TITLE_KEYS, h, supabase });
@@ -9124,7 +9128,7 @@
 
         if (!isLatest()) return; // a newer load started while these reads were in flight; let it win
         wrap.replaceChildren(
-          tile(todayRevenue === null ? null : fmtMoney(todayRevenue, todayCurrency), todayMissingTotals ? "Today's revenue (" + todayMissingTotals + ' order' + (todayMissingTotals === 1 ? '' : 's') + ' without a total not counted)' : "Today's revenue", todayMissingTotals ? 'statWarn' : ''),
+          tile(todayRevenue === null ? null : fmtMoney(todayRevenue, todayCurrency), revenueLbl(todayMissingTotals ? "Today's revenue (" + todayMissingTotals + ' order' + (todayMissingTotals === 1 ? '' : 's') + ' without a total not counted)' : "Today's revenue"), todayMissingTotals ? 'statWarn' : ''),
           tile(todayOrderCount, "Today's orders", ''),
           tile(pendingApprovals, 'Pending approvals', approvalsClass, 'approvalsPanel'),
           tile(overdueTasks, 'Overdue tasks', tasksClass, 'tasksPanel'),
@@ -11105,7 +11109,7 @@
         // numbers; a thrown read is caught below and shows the error, never $0.00.
         document.getElementById('orderStats').replaceChildren(
           h('div', { class: 'stat' }, h('div', { class: 'num' }, totalOrders), h('div', { class: 'lbl' }, 'Orders on file')),
-          h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(totalRevenue, currency)), h('div', { class: 'lbl' }, revenueLabel)));
+          h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(totalRevenue, currency)), h('div', { class: 'lbl' }, revenueLbl(revenueLabel))));
         const ordersMixed = mixedCurrencyNote(orders, 'Orders', currency);
         showPageWarning('ordersPanel', ordersMixed); // X8-19
 
@@ -11430,7 +11434,7 @@
 
         document.getElementById('dailySummaryStats').replaceChildren(
           h('div', { class: 'stat' }, h('div', { class: 'num' }, orders.length), h('div', { class: 'lbl' }, 'Orders placed')),
-          h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(revenue, currency)), h('div', { class: 'lbl' }, 'Revenue')),
+          h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(revenue, currency)), h('div', { class: 'lbl' }, revenueLbl('Revenue'))),
           h('div', { class: 'stat' }, h('div', { class: 'num' }, (inquiriesRes.data || []).length), h('div', { class: 'lbl' }, 'New customer questions')),
           h('div', { class: 'stat' }, h('div', { class: 'num' }, (tasksRes.data || []).length), h('div', { class: 'lbl' }, 'Tasks opened')),
           h('div', { class: 'stat' }, h('div', { class: 'num' }, (incidentsRes.data || []).length), h('div', { class: 'lbl' }, 'Incidents opened')),
@@ -13521,7 +13525,7 @@
         // EXT20J: built as DOM nodes (h() text-ifies) instead of an HTML string.
         // No accounting logic changes; money values were already esc()-ed.
         document.getElementById('acctStats').replaceChildren(...[
-          h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(revenue, currency)), h('div', { class: 'lbl' }, 'Revenue')),
+          h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(revenue, currency)), h('div', { class: 'lbl' }, revenueLbl('Revenue'))),
           h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(totalExpenses, currency)), h('div', { class: 'lbl' }, 'Expenses')),
           h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(netProfit, currency)), h('div', { class: 'lbl' }, 'Net profit')),
           h('div', { class: 'stat' }, h('div', { class: 'num' }, fmtMoney(excluded, currency)), h('div', { class: 'lbl' }, 'Cancelled / refunded (excluded)')),
