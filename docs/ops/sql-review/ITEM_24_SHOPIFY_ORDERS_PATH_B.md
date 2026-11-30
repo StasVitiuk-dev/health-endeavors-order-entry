@@ -271,6 +271,16 @@ says so in plain words:
 - "may change the store (write_...)": the app has a permission to change data;
 - "does not have read_orders": the app is missing its one permission.
 
+**The fields the program asks Shopify for (checked Nov 30).** Shopify's public documentation for API version
+2026-10 (the version the program uses) lists them all:
+- on the order: status, test-order mark, currency, subtotal, tax, total, last-changed time;
+- the date filter and the newest-first sort;
+- on each line: ID, SKU, name, quantity, units left after refunds, and price.
+
+The cancelled time and the shipping total were seen only on a related object, not word for word on the order;
+both are long-standing fields. The `read_orders` permission covers all of them and the last 60 days of orders
+(the program's longest catch-up). The fake-card test order (step 4) is the final proof.
+
 **E. Undo step 2:**
 1. Delete the function.
 2. Shopify admin → Settings → Apps → the app → **Uninstall**. From then on, the client secret gives no key.
