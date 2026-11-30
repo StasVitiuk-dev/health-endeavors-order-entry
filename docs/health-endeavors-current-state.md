@@ -13,6 +13,8 @@ Labels: **CURRENT** (verified in a repository or workspace) · **REPORTED** (fro
 
 ## 1. Internal platform (the dashboard)
 
+- **CURRENT (Sun Nov 29, 2026, evening, Central), read this first:** `main` is `607a9bc` (#167); nothing new merged or installed. Open: **#168** (not merged: stock **when paid**, the owner's rule, as drafts/80; path B's out-of-order guard; never-bypass rule; dates in Central). **Merging is blocked** until Claude is reconnected to GitHub as `stasvitiuk-reos` (the owner cannot approve pull requests opened under the owner's own account; bypass is never used). Plan to Dec 13: `docs/ops/LAUNCH_PLAN_DEC13.md`; readiness: `docs/ops/LAUNCH_READINESS_MATRIX.md`. Revenue for refunds and unpaid orders is overstated until the owner/accountant decide (`docs/ops/REVENUE_REPORTING_PROPOSAL_2026-11-29.md`).
+
 - **CURRENT (Nov 26, 2026, night, Central), read this first:** `main` is at `af8a012` and is the
   live dashboard. Since the late evening the owner merged #130 (four lists keep what is being typed),
   #131 and #133 (CI in four even groups), #132 (notes) and #134 (Purchase Orders keep what is being

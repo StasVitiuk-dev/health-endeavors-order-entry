@@ -1,6 +1,8 @@
 # R9 — Shopify orders into the dashboard, and their stock (design, Nov 28)
 
-Status: **OWNER DECISION (Nov 29, 2026): path B.** The owner's screenshot of the backups repository showed its "Shopify Order Sync" **Disabled** (so today's import brings no orders in); it stays disabled for good. Path B is verified in staging (`sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`, "Staging rehearsal"); every production step waits for its own approval. (Until Nov 29: PROPOSED · OWNER DECISION REQUIRED, morning list question 2.) Nothing here is deployed or
+Status: **OWNER DECISION (Nov 29, 2026): path B.** The owner's screenshot of the backups repository showed its "Shopify Order Sync" **Disabled**; it stays disabled for good. (Corrected Nov 29 after the owner's review: a
+disabled job does not by itself prove why the dashboard showed 0 orders; the store may simply have had no orders, or the
+job may have failed earlier. Only a reconciliation of Shopify's own order count against the dashboard's settles it.) Path B is verified in staging (`sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`, "Staging rehearsal"); every production step waits for its own approval. (Until Nov 29: PROPOSED · OWNER DECISION REQUIRED, morning list question 2.) Nothing here is deployed or
 switched on. **Nov 28 (morning): path B is prepared** as drafts only (draft 78, the program
 `docs/ops/edge-drafts/shopify-orders-sync`, review item 24), so choosing it costs no launch days; it is never
 used if you keep path A. Related: `ONE_STOCK_COUNT_DECISION_2026-11-24.md` (which count sells), `sql-review/ITEM_23_STOCK_PER_ORDER.md`

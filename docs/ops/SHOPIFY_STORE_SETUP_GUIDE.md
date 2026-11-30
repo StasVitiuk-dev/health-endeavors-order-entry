@@ -89,7 +89,7 @@ Decide P5–P7 in the store policy drafts first.
    private mailbox; decision P8). Customers don't see this on the store, but it is printed on labels.
 3. **Shipping zones:** keep **United States** only (delete other zones, or leave them with no rates).
 4. Rates for the US zone, the simple choice for launch:
-   - **Decided Nov 29 (`OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md`): free shipping on US orders.** Add
+   - **Agreed in chat Nov 29, PROVISIONAL until it matches the website and the shipping policy text (`OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md`): free shipping on US orders.** Add
      rate → name "Free shipping" → price $0.00 → Done. No other rate is needed for launch.
    - (Before Nov 29 this step offered a flat rate plus free shipping over a threshold, decision P7; the
      owner chose free shipping on every order instead.)

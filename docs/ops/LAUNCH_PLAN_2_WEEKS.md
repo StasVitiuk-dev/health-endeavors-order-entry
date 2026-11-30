@@ -1,5 +1,7 @@
 # Two-week launch plan (Nov 27 → about Dec 11, 2026)
 
+> **Dates SUPERSEDED (Sun Nov 29, 2026, evening):** the current plan and dates are `LAUNCH_PLAN_DEC13.md` (target Dec 13, Central). This page still holds the exact database steps, fingerprints and sittings.
+
 Status: **PROPOSED, a target that depends on your inputs (not a promise)** · written Nov 27, 2026 (night) after the owner asked "is there any way we can finish in 2
 weeks?" · owner decision required: launch a **smaller first version** with a simple Shopify theme, the
 custom website and the extras following after launch.

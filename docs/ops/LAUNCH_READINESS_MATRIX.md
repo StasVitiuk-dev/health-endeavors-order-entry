@@ -1,0 +1,66 @@
+# Launch readiness matrix (the one authoritative page) — as of Sun Nov 29, 2026, evening, Central
+
+Status: **CURRENT.** This page replaces, for launch readiness, `PRODUCTION_READINESS_MATRIX.md` (historical, Oct),
+`READINESS_GATE.md` and the readiness rows of older pages. Dates are **America/Chicago**. Plan and dates:
+`LAUNCH_PLAN_DEC13.md`. Detail per database step: `sql-review/START_HERE_GUIDED_RUNS.md`.
+
+**How to read it.** Y = yes, with the evidence named · N = no · **?** = unknown (never read as "fine") · — = does not
+apply. "Staging" = the throwaway database shaped like production (from Query A) with made-up data and made-up Shopify
+answers; it is **not** a real Shopify store or a second Supabase project (`NON_PRODUCTION_E2E_PLAN.md`).
+"CI" = GitHub's checks. Nothing is counted as installed, enabled or verified without the owner's dated evidence.
+
+Columns: **B** built · **L** locally tested · **CI** passed on GitHub · **M** merged to `main` · **SI** installed in
+staging · **SV** verified in staging · **PI** production installed · **E** enabled (switch on) · **PV** verified in
+production.
+
+## A. Database steps and the order program
+
+| # | Item | B | L | CI | M | SI | SV | PI | E | PV | Evidence | Blocker / next |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| A1 | Steps 0, A, A2, 18, 19 (helpers, shared settings, history search path, backup reports table) | Y | Y | Y | Y | Y | Y | **Y** | Y | **Y** | owner's read-only checks, Nov 26–27 (`PRODUCTION_CHANGE_LOG.md`) | — |
+| A2 | FIX 3 (visitors cannot run owner-rights functions) | Y | Y | Y | Y | Y | Y | **Y** | — | **Y** | owner, Nov 27 8:34 PM; 24-hour job check Nov 29 12:13 AM | privacy log at the first real order |
+| A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite | owner runs Query C + `feature_flags` look (read-only) first, then 3 sittings |
+| A4 | Stock per order, Take / Give back (drafts 76/77) | Y | Y | Y | Y | Y | Y | N | N | N | `order_stock_moves_test.sh` (DB suite) | after A3 |
+| A5 | Shopify orders saved once, path B (drafts 78/79) **with the Nov 29 out-of-order guard** | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | program 59/59, rehearsal 55/55 (old code failed 6) | merge #168 (blocked by B1), then owner's step 1 |
+| A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29) | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | `paid_order_stock_test.mjs` 39/39; deliberate breakages fail it | merge #168, then after A4 + A5 |
+| A7 | The order program (Edge Function), read-only Shopify app, secrets | Y | Y (Node, stand-in for Deno) | Y (wrapper 21/21) | partly (#167; #168 pending) | — | wrapper only | N | N | N | `shopify_orders_edge_test.mjs` | owner creates the app; Claude guides the deploy |
+| A8 | The 15-minute schedule for the program | N (drafted at that sitting) | N | N | N | N | N | N | N | N | — | needs the read-only `pg_extension` look (item 24, step 3) |
+| A9 | Request keys + switch (drafts 19, 27) | Y | Y | Y | Y | Y | Y | N | N | N | item 21 | after A3 |
+| A10 | Nightly integrity check (drafts 23, 25, 29) | Y | Y | Y | Y | Y | Y | N | N | N | item 22 | decision X8-D4; draft 13 waits for N4 |
+| A11 | Stock-count approval, staff see POs, partial receiving (34, 44, 40) | Y | Y | Y | Y | Y | Y | N | N | N | items 2, 7, 5 | not on the critical path (see plan) |
+| A12 | Tax rates (46) | Y | Y | Y | Y | Y | Y | N | N | N | item 8 | the owner's tax answers |
+
+Dependencies, rights and undo for each step: its review item. Every undo above **keeps records** (orders, lines, stock
+moves, history); none deletes business data. drafts/81 keeps every stock move and the shelf count; drafts/79 keeps
+order lines' Shopify ids and order times when any exist.
+
+## B. Process, money, messages, store
+
+| # | Item | State | Evidence | Blocker / next |
+|---|---|---|---|---|
+| B1 | **Merging without bypass** | **BLOCKED** | the session acts as the owner's own GitHub account (re-checked Nov 29), so the owner cannot approve Claude's pull requests | owner reconnects Claude as `stasvitiuk-reos` (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §8); its own approval |
+| B2 | Pull request #168 (this bundle) | open; CI running on `202abbb` | — | B1 |
+| B3 | Red "Screenshots" check | **red** (informational) | browser drift, `SCREENSHOT_CHECK_2026-11-29.md` | owner downloads the Nov 29 picture set (1 min) |
+| B4 | Revenue figures correct for refunds and unpaid orders | **N** (today's rule overstates) | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` | owner + accountant (5 questions) |
+| B5 | Stock timing | **decided: when paid** (Nov 29) | `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md` | sub-questions S1–S4 |
+| B6 | Customer messages: which system sends what | Shopify + the outside job **?** | `CUSTOMER_MESSAGING_MAP.md` | owner/maintainer evidence on the Customer Notification Agent |
+| B7 | Backups | nightly job green (REPORTED by owner) · **restore never tested: ?** | — | one restore drill (owner; Claude guides; backups unchanged) |
+| B8 | Rollback practice | N | `LAUNCH_DAY_ROLLBACK_PRACTICE.md` | owner, 15 min; needs B1 for the merge part |
+| B9 | Packing slips, 4×6 and Letter printing | **printing confirmed by the owner (done)**; switch `he_order_slips` off | owner's printer tests | switched on at launch |
+| B10 | Daily recap print (12:02 AM timer) | set up, off until launch | owner, Nov 26 | switch on at launch |
+| B11 | Import health on the dashboard | N (the program's run report is in Supabase's function logs only) | — | small view, only if it fits (plan) |
+| B12 | Dashboard pages against the staging database, end to end | **N** | — | Claude, autonomous (plan, Dec 1) |
+| B13 | Real Shopify + hosted function + scheduler together | **N** (never run) | — | the test order (production) or a non-production chain (owner accounts) |
+
+## C. Product and store (outside the dashboard; not proven by dashboard tests)
+
+| # | Item | State | From |
+|---|---|---|---|
+| C1 | Product decided: one lotion, $36.99 | decided | owner |
+| C2 | SKU | **waiting** | business partner |
+| C3 | Final ingredient list (INCI), claims, uses, label facts | **waiting / provisional** | lab, owner, lawyer |
+| C4 | **Filled, sellable bottles** (with stickers) and their count | **? (no date)** | lab / owner |
+| C5 | Shipping policy matching the website | provisional | owner |
+| C6 | Shopify store: products, payments, shipping, taxes, policies, theme | not started | owner (guided) |
+| C7 | Legal pages | drafted; owner + lawyer | owner |
+| C8 | Sales tax registration and rate | **waiting** | owner / accountant |
