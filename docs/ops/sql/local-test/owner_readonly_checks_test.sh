@@ -22,6 +22,11 @@ TMP=$(mktemp -d)
 # block N of a guide (1-based, ```sql fences only)
 block() { awk -v want="$2" '/^```sql/{n++; if (n==want) {p=1}; next} /^```/{p=0; next} p' "$1"; }
 runblock() { block "$1" "$2" > "$TMP/b.sql"; psql "${CONN[@]}" -d "$DB" -qtAX -v ON_ERROR_STOP=1 -f "$TMP/b.sql" 2>&1 | tr '\n' ' ' | sed 's/ $//'; }
+# the ```sql block of a guide that contains a pattern (Nov 30: by content, not by position, so a new block elsewhere
+# in a guide cannot shift which check is run)
+runmatch() { awk -v pat="$2" '/^```sql/{p=1; b=""; next} /^```/{if (p && index(b, pat)) {printf "%s", b; exit} p=0; next} p{b=b $0 "\n"}' "$1" > "$TMP/b.sql"
+  [ -s "$TMP/b.sql" ] || { echo "NO BLOCK WITH [$2]"; return; }
+  psql "${CONN[@]}" -d "$DB" -qtAX -v ON_ERROR_STOP=1 -f "$TMP/b.sql" 2>&1 | tr '\n' ' ' | sed 's/ $//'; }
 
 echo "The owner's read-only checks on a copy shaped like production (throwaway database $DB)"
 HE_PS_KEEP=1 HE_PS_DB=$DB HE_PS_ORDER="72 50 74 68 70 10 21 17 76 78 80 19 27" \
@@ -39,10 +44,10 @@ ok "item 20, switches: the five stock switches, all off" "$(runblock "$I20" 3)" 
 r21=$(runblock "$I21" 1)
 ok "item 21: a number of tables with the key, then 'request_keys | false'" "$(echo "$r21" | sed -E 's/^[0-9]+ /N /')" "N request_keys|f"
 ok "item 23, after: '3 | true | false | true | 0 | true'" "$(runblock "$I23" 2)" "3|t|f|t|0|t"
-ok "item 24, after drafts/78: 'true | true | true | false | false | true'" "$(runblock "$I24" 3)" "t|t|t|f|f|t"
-ok "item 24, after drafts/80: 'true | false | false | true | true'" "$(runblock "$I24" 4)" "t|f|f|t|t"
+ok "item 24, after drafts/78: 'true | true | true | false | false | true'" "$(runmatch "$I24" "save_shopify_order(jsonb)') is not null as save_function")" "t|t|t|f|f|t"
+ok "item 24, after drafts/80: 'true | false | false | true | true'" "$(runmatch "$I24" "as paid_stock_function")" "t|f|f|t|t"
 q "grant execute on function public._he_paid_order_stock(uuid) to authenticated" >/dev/null
-ok "  the drafts/80 check catches a wrong right planted on purpose" "$(runblock "$I24" 4)" "t|f|t|t|t"
+ok "  the drafts/80 check catches a wrong right planted on purpose" "$(runmatch "$I24" "as paid_stock_function")" "t|f|t|t|t"
 q "revoke execute on function public._he_paid_order_stock(uuid) from authenticated" >/dev/null
 awk '/^```sql/{p=1; next} /^```/{p=0; next} p' "$DIR/../LAUNCH_PLAN_2_WEEKS.md" > "$TMP/ff.sql"
 ok "feature_flags look: the Shopify Order Sync switch, one, off" \
