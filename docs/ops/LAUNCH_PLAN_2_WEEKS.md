@@ -102,6 +102,9 @@ if a page shows an old one). The pages named give the read-only check to run aft
 | 3 | PO line guard (optional) | `17_DRAFT_po_line_delete_guard.sql` | 139 | `3c09d100648ba588` | the purchase-order tables are missing | the guard is there | `18_…` |
 | 3b | Stock per order (Nov 28) | `76_DRAFT_order_stock_moves.sql` | 308 | `ec4bbe2de2f13853` | orders, order lines, products or stock differ from Query A, or a needed index or helper is missing | [Item 23](sql-review/ITEM_23_STOCK_PER_ORDER.md) | `77_…` |
 | 3c | Shopify orders saved once (**R9 path B only**) | `78_DRAFT_shopify_orders.sql` | 242 | `2a432c8dbc80d4db` | orders or order lines differ from Query A, the one-order-per-Shopify-id rule is missing, or the service key may not write orders or run the function | [Item 24](sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md) | `79_…` |
+| 3d | Stock when paid (Nov 29, **R9 path B only**; added to this table Nov 30) | `80_DRAFT_paid_order_stock.sql` | 174 | `49aaa80e07bdc293` | drafts/76 or 78 is missing, or the service key's default rights on stock are missing | [Item 24](sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md), "After drafts/80" | `81_…` (keeps every stock record) |
+| 3e | The order program (a deploy at Supabase, not SQL) | `docs/ops/edge-drafts/shopify-orders-sync/` | — | — | (the program stops by itself on any `write_` permission of the Shopify app) | Item 24, "Step 2" | delete the function; uninstall the app |
+| 3f | The 15-minute schedule (Nov 30; added to this table Nov 30) | `82_DRAFT_shopify_sync_schedule.sql` | 107 | `fd0bd8ad71697437` | pg_cron, pg_net or Vault is missing, `save_shopify_order` is missing, the switch is missing or twice, a Vault secret is missing or wrong, or the job already exists | Item 24, "Step 3" | `83_…` (removes the job only) |
 | 4 | Request keys | `19_DRAFT_request_keys.sql` | 88 | `dd917fab8111e5b1` | the dashboard could not write the new column (a missing table is skipped and named) | item 21 | `20_…` |
 | 5 | Request-keys switch, off | `27_DRAFT_request_keys_switch.sql` | 51 | `0447f2ae7d10c478` | no drafts/19, or `feature_flags` | 1 row, off | `28_…` |
 | 6 | Stock-count approval | `34_DRAFT_stock_count_adjustments.sql` | 456 | `c94c2174afba71d0` | a helper or the products table is missing | item 2 | `35_…` |
@@ -123,6 +126,9 @@ Already installed and verified: 0 (`72`), A (`50`), A2 (`74`), 18 (`68`), 19 (`7
 | S1 | Merge the open pull requests (morning list) | — |
 | S2 | Query C and the `feature_flags` look (both only read) | — |
 | S3 | Steps 1, 2, 3 (stock), then 3b (stock per order, item 23) | S2 shows no other stock writer |
+| S3b | Path B step 1: 3c then 3d (drafts 78, 80; item 24, sitting 1). Added Nov 30 | S3 |
+| S3c | Path B step 2: 3e, the read-only Shopify app and the program, switch **off** (item 24, "Step 2") | S3b |
+| S3d | Path B step 3: 3f, the schedule (item 24, "Step 3"); then step 4, the fake-card test order (`TEST_ORDER_CHECKLIST.md`) | S3c; the store set up |
 | S4 | Steps 4, 5 (request keys); turn **Receive** on and receive one real delivery | S3 |
 | S5 | Steps 6, 7, 8 (approvals, staff see POs, partial receiving) | — |
 | S6 | Step 9, then 10 (tax, invoices) | your tax answers |
