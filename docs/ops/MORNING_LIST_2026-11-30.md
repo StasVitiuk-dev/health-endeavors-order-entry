@@ -14,10 +14,10 @@ Same clicks for each: **Files changed → Review changes → Approve → Submit 
 Confirm merge**. Merge only the ones Claude has said are green.
 
 1. **#174** (records of yesterday's merges).
-2. **The Query C pull request** ("Query C version 4 …"). **Merge it before you run Query C.** Query C used to stop
+2. **#176** (Query C version 4, and drafts/80 and 82 in the sitting guides). **Merge it before you run Query C.** Query C used to stop
    with an error if any one of four tables was missing; none of the four was ever confirmed to exist. Version 4
    says "table not found" instead and carries on; with all four present it gives exactly the same answer.
-3. **The launch-guides pull request** ("Launch-week guides …"): the test-order checklist, the restore drill, the
+3. **#175** (launch-week guides): the test-order checklist, the restore drill, the
    launch-day checklist, the Shopify guide, the accountant email and this list.
 
 ## 2. Ten minutes: Query C and the switch look (both only read; change nothing)
