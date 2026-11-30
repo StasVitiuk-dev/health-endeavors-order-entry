@@ -19,7 +19,7 @@ a different thing: that one brings back **data**; this guide brings back the **p
 |---|---|---|---|
 | **A new feature behind a switch** (most new pages) | Feature Flags → turn its switch **off**. Off always works, right away | Done; the code can stay | **under 1 minute** |
 | **An AI agent or the Shopify order sync misbehaving** | Feature Flags → System mode → **No AI** (pauses every AI agent) or **Emergency** (also turns Shopify Order Sync off) → Change mode | Switch back to Normal once Claude has found the cause | **under 1 minute** |
-| **A dashboard change without a switch** (a merged pull request) | On the merged pull request on GitHub: **Revert** → **Create pull request** → it is approved and merged the normal way (never with GitHub's bypass: owner rule of Nov 29; needs Claude connected through a separate Health Endeavors GitHub account (owner decision, `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9)). The switches and undo files above need no merge, which is why they come first | GitHub publishes the old version in **1–5 minutes**; then a hard refresh (Cmd+Shift+R) | **about 2 minutes of clicks + 1–5 minutes of waiting** |
+| **A dashboard change without a switch** (a merged pull request) | Tell Claude **"revert #N"**. Claude (`healthendeavors-claude`) opens the revert pull request; you **Approve** and **Merge** it the normal way (never with GitHub's bypass: owner rule of Nov 29). **Don't press GitHub's Revert button yourself** (Nov 30): that pull request would be opened by your own account, and GitHub's rules need someone other than its author to approve it, so it could never be merged. The switches and undo files above need no merge, which is why they come first | GitHub publishes the old version in **1–5 minutes**; then a hard refresh (Cmd+Shift+R) | **about 5 minutes (Claude's pull request + your 2 clicks) + 1–5 minutes of waiting** |
 | **A database step** (one of the numbered drafts) | Open that step's **undo file** (named in the step's guide; usually the next number, for example 71 undoes 70) and run it in Supabase, then the read-only check in its guide | Done; the step can be done again later | **2–5 minutes** |
 | **The website theme** (once the store is live) | Shopify → Online Store → Themes → the previous theme → **Publish** | Done | **about 1 minute** (to be practised on the development theme once the website is approved) |
 
@@ -37,14 +37,15 @@ Nothing in it changes how the live dashboard behaves.
 1. Claude opens a **practice pull request** that adds one line to the practice log at the end of
    this file. Notes only.
 2. You merge it the usual way. **Write down the time.**
-3. On the merged pull request, press **Revert**. GitHub opens a new pull request named
-   "Revert …". Press **Create pull request**; it is approved and merged the normal way, with its
-   checks (never with GitHub's bypass: owner rule of Nov 29). In a real emergency, the switches and
-   undo files come first because they need no merge. **Write down the time.**
+3. Tell Claude **"revert the practice pull request"**. Claude opens a pull request named "Revert …"
+   (from `healthendeavors-claude`; a revert you open yourself could not be approved, Nov 30). You
+   **Approve** and **Merge** it the normal way (never with GitHub's bypass: owner rule of Nov 29). In
+   a real emergency the merge does not have to wait for the 30-minute checks; the switches and undo
+   files come first anyway because they need no merge. **Write down the time.**
 4. Claude confirms that the files on `main` are exactly what they were before step 2 (a
    comparison of the two versions shows no difference). **Write down the time.**
 
-Goal: step 2 to step 3 in **about 2 minutes**.
+Goal: step 2 to step 3 in **about 5 minutes**.
 
 ### Part 2. Switch off and pause (about 2 minutes, nothing really changes)
 
@@ -56,11 +57,14 @@ Goal: step 2 to step 3 in **about 2 minutes**.
    in practice**: No AI really pauses the agents that run every hour. Knowing where it is, is the
    practice.
 
-### Part 3. Undo a database step (about 5 minutes, at your first database sitting)
+### Part 3. Undo a database step (about 5 minutes, at the schedule sitting)
 
-Done on step 19 (backup status on Home), because it adds one **empty** table that nothing else
-uses yet: install it (file 70), undo it (file 71), install it again (file 70), each followed by
-its read-only check. **Write down the minutes.** Claude already runs every undo file on a
+**Changed Nov 30:** not on step 19 any more. Step 19 (file 70) is installed since Nov 26 and its table may
+already hold the backup job's report lines, which its undo (file 71) would delete. Instead, at the schedule
+sitting (path B step 3, file 82, Tue Dec 8 in the plan), with Shopify Order Sync still **off**: install the
+schedule (file 82), undo it (file 83), install it again (file 82), each followed by its read-only check. The
+undo removes only the job; with the switch off the job calls nothing and holds no data. **Write down the
+minutes.** Claude already runs every undo file on a
 throwaway copy of the database in every full test run; this is the one practice on the real one.
 
 ### Part 4. The website theme (later)
