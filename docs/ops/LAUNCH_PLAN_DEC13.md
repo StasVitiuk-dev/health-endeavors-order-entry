@@ -39,14 +39,23 @@ after-check exactly as printed (20/20). **#175** brings the test order (Dec 9–
 launch-day go/no-go and the Shopify guide up to date, and adds a send-ready accountant email. Owner's next step: merge
 #174, #176, #175, then Query C.
 
-**Still being tested:** GitHub's checks on #168's newest commit (the fix for its own write-path inventory slip, the
-refund journey and these records, pushed as one batch after the `b915aaa` run finished).
+**Update, Mon Nov 30, evening (nothing installed or sent):** the owner merged #174, #176, #175 (about 4:15–4:20 PM),
+then #177 and #178 (about 5:23 PM), all approved normally. Query C version 4 is on `main` (checksum checked). Done ahead
+of Wed Dec 2: the stock-sitting guide re-checked against its files, with the missing check after draft 17 added (#178,
+tested 24/24); the Dec 3 guide (draft 76) re-read against its file; Query C run as the owner will run it, on the
+production-shape copy (all 11 sections as the guide describes them). The Rollo printer arrived (its test page is still to
+do; the app's Shopify link is not needed, `PRINTING_GUIDE.md`). Owner's next step: Query C and the `feature_flags` look
+(planned Tue Dec 1; can be done any time).
+
+~~**Still being tested:** GitHub's checks on #168's newest commit~~ (resolved: #168 was closed and replaced by #170, merged
+Nov 30).
 
 **Blocked, with the exact owner action:**
 1. ~~Merging: the GitHub account for Claude~~ **resolved Mon Nov 30, 12:10 AM**: Claude works as `healthendeavors-claude`
    (write, this repository only); `stasvitiuk-reos` is Real Estate only. Owner action left: approve and merge each
    pull request normally (`docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §10).
-2. Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`.
+2. Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`. Or (Nov 30, evening): a session on the
+   approved environment `health-endeavors-order-entry` fetches GitHub's own files (`SCREENSHOT_CHECK_2026-11-29.md`).
 3. Product: SKU (partner), final ingredient list and **filling date** of sellable bottles (lab).
 4. Money: the five accountant questions (revenue proposal); sales tax registration.
 5. Messages: evidence about the outside Customer Notification Agent (**UNVERIFIED** until then).
