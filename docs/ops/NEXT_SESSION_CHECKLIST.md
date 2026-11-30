@@ -1,5 +1,7 @@
 # When you're back: checklist (printers, agents, payments)
 
+> **SUPERSEDED (owner rule of Nov 29, 2026): never use GitHub's bypass ("Merge without waiting for requirements to be met").** The merge instruction below is historical. Current rule and the fix: `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md`, section 8.
+
 Status: CURRENT · written Nov 23, updated Nov 24 (section 0 added) · for Stas. One step at a time; I explain each one before you
 click. Nothing here goes live until you approve it.
 

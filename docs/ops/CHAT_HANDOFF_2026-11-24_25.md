@@ -1,5 +1,7 @@
 # Chat hand-off: sessions of Nov 24 and Nov 25, 2026
 
+> **SUPERSEDED (owner rule of Nov 29, 2026): never use GitHub's bypass ("Merge without waiting for requirements to be met").** The merge instruction below is historical. Current rule and the fix: `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md`, section 8.
+
 Written for a **new chat** to read first, so it knows what was finished, what is open,
 and what was added to the list. The owner can paste this file (or its link) into the
 new chat. It holds no passwords, keys, customer data, product formula, email

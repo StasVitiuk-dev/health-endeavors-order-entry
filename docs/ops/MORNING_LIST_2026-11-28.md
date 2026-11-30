@@ -1,5 +1,7 @@
 # Morning list for Stas (Saturday, Nov 28, 2026)
 
+> **SUPERSEDED (owner rule of Nov 29, 2026): never use GitHub's bypass ("Merge without waiting for requirements to be met").** The merge instruction below is historical. Current rule and the fix: `docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md`, section 8.
+
 Status: SUPERSEDED by `MORNING_LIST_2026-11-29.md` (Nov 28, daytime; every open item carried over) · rewritten overnight (Nov 28, from about 1 AM Central) while Claude worked alone. It
 replaces the earlier list of the same name (Nov 27–28); that list's merges are all done, and its open
 decisions are carried over below. Nothing here was merged, installed, switched on or sent by Claude.

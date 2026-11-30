@@ -134,7 +134,7 @@ test('GitHub access (X6-17): closed only when account, role, backups visibility 
   const r = E.interpret('GITHUB_ACCESS', S.GITHUB.correct, P);
   expect(r.status).toBe('PASS');
   expect(E.nextSteps('GITHUB_ACCESS', r).join()).toMatch(/X6-17 CLOSED/);
-  for (const k of ['stillAdmin', 'backupsVisible', 'bypassAnyone', 'wrongAccount']) expect(st('GITHUB_ACCESS', S.GITHUB[k])).toBe('FAIL');
+  for (const k of ['stillAdmin', 'backupsVisible', 'bypassAnyone', 'wrongAccount', 'formerAccount']) expect(st('GITHUB_ACCESS', S.GITHUB[k])).toBe('FAIL');
   expect(st('GITHUB_ACCESS', S.GITHUB.ambiguous)).toBe('INCOMPLETE');
 });
 
