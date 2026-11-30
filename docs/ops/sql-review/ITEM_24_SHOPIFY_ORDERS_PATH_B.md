@@ -308,8 +308,9 @@ which is its own approval; Claude does not assume it.
 3. SQL Editor -> New query -> paste the whole of `82_DRAFT_shopify_sync_schedule.sql` -> check the line `commit;` is
    there, followed only by a few lines that start with `--` (the after-checks, switched off by the `--`; the very
    last line is `-- select created, status_code, …`) -> **Run** -> screenshot. (Corrected Nov 30: this step used to
-   say "the last line is `commit;`", which is not true for this file.) It says "Scheduled he_shopify_orders_sync ..." or stops with one plain
-   sentence, changing nothing.
+   say "the last line is `commit;`", which is not true for this file.) Expected: "Success. No rows returned" (the file's own note "Scheduled
+   he_shopify_orders_sync ..." may not be shown by Supabase; step 4 is the proof), or it stops with one plain sentence
+   in red, changing nothing.
 4. New query -> paste this check (the same as the commented lines at the bottom of the file, ready to run; it only
    reads, and it shows only true/false about the secret, never the secret) -> **Run** -> screenshot. Expected:
    `he_shopify_orders_sync | 4,19,34,49 * * * * | true | true | true`.
