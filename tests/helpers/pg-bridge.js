@@ -8,7 +8,7 @@
 //
 // * tables / rpcs: the only REST tables and functions sent to Postgres; every
 //   other call falls through to the stand-in as usual. Reads on those tables may filter
-//   by eq., gt., in.(...) and is.null / not.is.null (Nov 29) and order by one column; anything else (joins,
+//   by eq., gt., gte., lt., lte., in.(...) and is.null / not.is.null (Nov 29) and order by one column; anything else (joins,
 //   other filters) also falls through to the stand-in.
 // * role: the signed-in test person's role IN POSTGRES. Their id is the stand-in
 //   owner's id, so "who recorded it" lines up with the page. The page's own idea
@@ -159,11 +159,12 @@ async function pgBridge(page, opts) {
       if (k === 'order') { const [c, dir] = v.split('.'); if (IDENT.test(c)) order = c + (dir === 'desc' ? ' desc' : ''); continue; }
       if (k === 'limit') { limit = Math.max(0, parseInt(v, 10) || 0); continue; }
       if (k === 'offset') continue;
-      const m = v.match(/^(eq|gt)\.(.*)$/);
+      // Nov 29 (late): also gte/lt/lte, as Home reads "today's" orders (placed_at on or after midnight)
+      const m = v.match(/^(eq|gt|gte|lt|lte)\.(.*)$/);
       // Nov 29: also "one of these" (in.(a,b)) and "after" (gt.x), as the deliveries-and-returns code reads
       // only the lines of the orders it shows, page by page; PostgREST's list syntax, quotes optional
       const inList = v.match(/^in\.\((.*)\)$/);
-      if (IDENT.test(k) && m) where.push(k + (m[1] === 'gt' ? ' > ' : ' = ') + lit(m[2]));
+      if (IDENT.test(k) && m) where.push(k + ({ eq: ' = ', gt: ' > ', gte: ' >= ', lt: ' < ', lte: ' <= ' })[m[1]] + lit(m[2]));
       // Nov 29: "is empty" / "is not empty" (supabase-js .is(col, null) / .not(col, 'is', null)), as the Orders list reads
       else if (IDENT.test(k) && (v === 'is.null' || v === 'not.is.null')) where.push(k + (v === 'is.null' ? ' is null' : ' is not null'));
       else if (IDENT.test(k) && inList) {

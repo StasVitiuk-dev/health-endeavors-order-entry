@@ -18,13 +18,14 @@ Dashboard tests do not prove the business, website, legal or product launch.
 - Path B importer: repeats, refunds, cancellations, Emergency stop/resume, stale and out-of-order updates (bug found
   and fixed), interrupted runs, failed calls, unknown SKU, overlap, role refusals, undo keeping records (rehearsal
   55/55, program 59/59, wrapper 21/21, installs 36/36; database suite 79/79 on a clean copy of `c7fa933`).
-- The page journey on the local database: paid order → stock taken by itself → Orders shows it → packing slip →
-  cancelled → Give back once (`order-journey-pg-ext29.spec.js`).
+- The page journeys on the local database: paid order → stock taken by itself → Orders shows it → packing slip →
+  cancelled → Give back once; and refunds (full and partial) → stock unchanged → Home revenue by today's rule
+  (`order-journey-pg-ext29.spec.js`). This was Tue Dec 1's milestone; done early.
 - Screenshot cause measured (font fallback + browser version); all 20 pictures reviewed: lettering only.
 - Read-only account check (session, author, collaborators).
 
-**Still being tested:** GitHub's checks on #168's current commit; the next batch (this section and the tests above)
-goes up as one push after that run finishes.
+**Still being tested:** GitHub's checks on #168's newest commit (the fix for its own write-path inventory slip, the
+refund journey and these records, pushed as one batch after the `b915aaa` run finished).
 
 **Blocked, with the exact owner action:**
 1. Merging (#168 and all later): approve two access changes for `stasvitiuk-reos` (invite with Write; connect Claude).
