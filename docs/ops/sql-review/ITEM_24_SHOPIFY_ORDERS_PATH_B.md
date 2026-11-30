@@ -91,11 +91,11 @@ scheduled job is added. The existing history trigger records every order and lin
 
 | Where | What | Why |
 |---|---|---|
-| Shopify | a custom app (Settings → Apps and sales channels → Develop apps) with **only** the `read_orders` scope | reads orders; cannot change anything in Shopify; sees no card data, and the program asks for no customer details |
-| Supabase → Edge Functions → Secrets | `SHOPIFY_STORE_DOMAIN` (your-store.myshopify.com), `SHOPIFY_ORDERS_TOKEN` (the app's key), `SYNC_TRIGGER_SECRET` (a long random string) | typed by the owner straight into Supabase, **never** into chat, code or GitHub |
+| Shopify | an app made in Shopify's **Dev Dashboard** (Nov 30: a store can no longer create the older "Develop apps" kind) with **only** the `read_orders` scope, installed on your store | reads orders; cannot change anything in Shopify (the program **stops** if the app has any `write_` permission); sees no card data, and the program asks for no customer details |
+| Supabase → Edge Functions → Secrets | `SHOPIFY_STORE_DOMAIN` (your-store.myshopify.com), `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` (the app's, from the Dev Dashboard; each run trades them for a key that lasts 24 hours and is kept in memory only), `SYNC_TRIGGER_SECRET` (a long random string) | typed by the owner straight into Supabase, **never** into chat, code or GitHub |
 | Supabase (automatic) | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | given to every Edge Function by Supabase; used server side only, to read the switch and call the save function |
 | Database | the service key's existing right to read, add and change `orders` and `order_items` (Supabase default; drafts/78 checks it) and to read `feature_flags` | to save orders and obey the switch |
-| Schedule | something that starts the program every 15 minutes, sending `SYNC_TRIGGER_SECRET` | **a new scheduled job: its own approval** (Claude drafts it at that sitting) |
+| Schedule | drafts/82: starts the program every 15 minutes, sending `SYNC_TRIGGER_SECRET` read from Vault | **a new scheduled job: its own approval** (step 3) |
 
 The program contacts exactly two addresses: your store's Shopify Admin API and your Supabase project (proven
 by `shopify_orders_edge_test.mjs`, which refuses every other address).
@@ -112,7 +112,7 @@ need new accounts, so they are the owner's choice (not needed for the proofs bel
 |---|---|
 | `shopify_orders_rehearsal_test.mjs`: the owner's Nov 29 list and the Nov 29 review gaps (below) | **55 of 55** (on the code before the Nov 29 fix: 49 passed, **6 failed**, below) |
 | `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **59 of 59** |
-| `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **21 of 21** |
+| `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **33 of 33** (Nov 30, with the 24-hour key and the read-only rule; was 21 of 21) |
 | `production_shape_install_test.sh`: drafts install in their place on the production-shape copy (drafts/80 included) | **36 of 36** |
 | `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **39 of 39** |
 
@@ -185,7 +185,7 @@ What the rehearsal proves, each with a check that fails if it is not so:
 |---|---|---|---|
 | 1 | **Database step:** run drafts/78 (fingerprint above), then the read-only check below | owner, Claude guides | drafts/79 |
 | 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 29). Tested: `paid_order_stock_test.mjs` 39 of 39 | owner, Claude guides | drafts/81 (keeps every stock record) |
-| 2 | **The program:** create the read-only Shopify app, type its key into Supabase secrets, deploy the Edge Function **with JWT verification off** (the program's own trigger-secret check is its gate; the schedule sends no key). The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its key dies) |
+| 2 | **The program** (see "Step 2" below): create the read-only app in Shopify's Dev Dashboard, type its client ID and secret into Supabase secrets, deploy the Edge Function **with JWT verification off** (the program's own trigger-secret check is its gate; the schedule sends no key). The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its keys die) |
 | 3 | **The schedule:** every 15 minutes, **drafts/82** (Nov 30; see "Step 3" below). Starts with one read-only look; the trigger secret is kept in Supabase's Vault, never in the job's text. Tested: `shopify_sync_schedule_test.sh` 41 of 41 (stand-ins) | owner, Claude guides | drafts/83 (removes the job only) |
 | 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |
 
@@ -205,12 +205,76 @@ which Claude never opens.
    is `commit;` → **Run** → screenshot.
 3. Run the check below → screenshot.
 
-**Sitting 2 (30 minutes, Claude guides click by click): the program.**
-1. Shopify → Settings → Apps and sales channels → Develop apps → create an app with **only** the
-   `read_orders` permission → install it → copy its access key **straight into Supabase** (Edge Functions →
-   Secrets), never into chat.
-2. Deploy the program and give it its schedule (Claude gives the exact steps then).
-3. Place the fake-card test order (`TEST_ORDER_CHECKLIST.md`) and watch it arrive once.
+**Sitting 2 (30 minutes, Claude guides click by click): the program.** See "Step 2" below.
+
+**Sitting 3 (15 minutes): the schedule.** See "Step 3" below.
+
+**Then step 4:** place the fake-card test order (`TEST_ORDER_CHECKLIST.md`) and watch it arrive once.
+
+## Step 2: the program (Nov 30)
+
+**Why this changed on Nov 30.** Shopify's documentation (shopify.dev, "Maintain admin-created custom apps", read
+Nov 30) says a store can **no longer create** apps under Settings → Apps and sales channels → Develop apps. New
+apps are made in Shopify's **Dev Dashboard**. They have no lasting key: the program trades the app's **client
+ID and secret** for a key that lasts 24 hours ("client credentials grant"; it works only when the app and the
+store belong to the same Shopify organization).
+
+The program was changed to match (`index.ts`, `accessKeyFrom` in `sync-core.mjs`):
+- it asks for that key at the start of each run, and only when the switch is on;
+- it keeps the key in memory only;
+- it **stops before asking anything** if the app has any `write_` permission, or lacks `read_orders`.
+
+Tested: wrapper 33 of 33, and removing the read-only rule fails 3 of them. Program 59 of 59, rehearsal 55 of 55,
+stock when paid 44 of 44, unchanged.
+
+**A. The app (Shopify Dev Dashboard, about 10 minutes).** Claude follows along on your screenshots. Menu names
+come from Shopify's documentation on Nov 30 and are confirmed on screen.
+1. Open the Dev Dashboard (dev.shopify.com), signed in as the store's owner → **Apps** → **Create app** →
+   **Start from Dev Dashboard** → name it `Health Endeavors order import` → **Create**.
+2. **Versions** → in **Scopes** choose exactly `read_orders` and nothing else → leave App URL as it is →
+   **Release**.
+3. If Shopify asks about customer data (Settings → Access requests → Protected customer data), choose
+   **Customer data** only, with no name, address, email or phone fields: the program asks for none. For an app
+   used only in your own store, Shopify lists this as "always available" (no review).
+4. **Install app** → choose your store → **Install**. Your store must be listed in the same organization in
+   the Dev Dashboard (otherwise Shopify answers `shop_not_permitted`).
+5. **Settings** → you will see **Client ID** and **Client secret**. Leave the page open for B; never paste them
+   into chat.
+
+**B. The four secrets (Supabase → Edge Functions → Secrets).** Type or paste each one straight from where it is:
+- `SHOPIFY_STORE_DOMAIN` = `your-store.myshopify.com` (from Shopify admin → Settings → Domains);
+- `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET` = from step A5;
+- `SYNC_TRIGGER_SECRET` = a new random string of 40 characters or more, from your password manager's generator.
+  The same value goes into Vault in step 3.
+
+**C. Deploy the program (Supabase → Edge Functions).**
+1. **Deploy a new function** → via the editor → name it exactly `shopify-orders-sync`.
+2. Make two files with exactly the text of `docs/ops/edge-drafts/shopify-orders-sync/index.ts` and
+   `sync-core.mjs`. Claude gives you each file's text at the sitting.
+3. **Deploy**.
+4. In the function's settings, turn **JWT verification** off: the trigger secret is the program's gate, and the
+   schedule sends no key.
+
+If the editor cannot hold two files, the alternative is Supabase's command-line tool:
+`supabase functions deploy shopify-orders-sync --no-verify-jwt`. Claude gives the steps then.
+
+**D. Check, with the switch still off.** This asks Shopify nothing and writes nothing.
+
+Use the function's **Test** panel (Supabase → Edge Functions → shopify-orders-sync):
+1. Send a POST with no headers. Expected: `403 Forbidden`.
+2. Send a POST with the header `x-sync-secret` set to your `SYNC_TRIGGER_SECRET`, typed in the panel. Expected:
+   `200` with `"skipped"`, because the switch is off.
+
+The Shopify key itself is first used at the test order (step 4). If the app is wrong there, the program's answer
+says so in plain words:
+- "refused the app's client ID or secret": a client ID or secret does not match the Dev Dashboard;
+- "may change the store (write_...)": the app has a permission to change data;
+- "does not have read_orders": the app is missing its one permission.
+
+**E. Undo step 2:**
+1. Delete the function.
+2. Shopify admin → Settings → Apps → the app → **Uninstall**. From then on, the client secret gives no key.
+3. Delete the four secrets.
 
 ## Step 3: the schedule (drafts/82), Nov 30
 
@@ -322,8 +386,10 @@ every run would have read the same oldest 1,000 again, keeping the newest out un
 3. **Undo the database step:** paste `79_DRAFT_rollback_shopify_orders.sql` and run it. It removes the
    function, so the program can no longer write. It **does not delete any order or line**. The Shopify line ids
    stay on lines that have them (they prevent a line being written twice if the step comes back).
-4. **Remove the program and its access:** delete the Edge Function; uninstall the Shopify app (its key stops
-   working at once); delete the three secrets.
+4. **Remove the program and its access:**
+   - delete the Edge Function;
+   - uninstall the Shopify app (the client secret gives no key from then on);
+   - delete the four secrets and the two Vault secrets (`he_shopify_sync_url`, `he_shopify_sync_secret`).
 
 The backups are never touched by any of this; the nightly backup keeps running as before.
 
