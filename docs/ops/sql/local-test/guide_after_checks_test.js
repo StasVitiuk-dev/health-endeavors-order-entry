@@ -104,14 +104,15 @@ function runCase(name, setup, drafts, checks) {
 }
 {
   const t = fs.readFileSync(path.join(R, fs.readdirSync(R).find(x => x.startsWith('ITEM_21_'))), 'utf8');
-  const sec = t.slice(t.search(/^## After running/m)); const [both] = sqlBlocks(sec);
-  const [q1, q2] = both.split(';').map(x => x.trim()).filter(Boolean);
-  const row = (sec.match(/one row `([^`]+)`/) || [])[1];
-  const most = Number((sec.match(/up to (\d+)/) || [])[1]);
+  const sec = t.slice(t.search(/^## After running/m)); const [one] = sqlBlocks(sec);
+  // Nov 30: one statement with both answers (Supabase shows only the last answer of a box)
+  const q = one.trim().replace(/;\s*$/, '');
+  const row = (sec.match(/then `([^`]+)`/) || [])[1];
+  const most = Number((sec.match(/a number from 1 to (\d+)/) || [])[1]);
   // the first answer varies with the database (tables that exist); check its bound, then the exact second answer
   runCase('item 21 (drafts/19, then 27)', FLAGS, ['19', '27'], [
-    ['tables with a request key, at most ' + most, 'select (' + q1 + ') between 1 and ' + most, 'true'],
-    ['the switch', q2, row]]);
+    ['tables with a request key, 1 to ' + most, 'select tables_with_key between 1 and ' + most + ' from (' + q + ') x', 'true'],
+    ['the switch', 'select request_keys_switch from (' + q + ') x', row]]);
 }
 {
   // item 4: two checks, one after draft 36 and one after draft 38 (a later step, not needed for launch)
@@ -134,10 +135,11 @@ function runCase(name, setup, drafts, checks) {
   // guide says to do without the timer), then the guide's first two looks; the third reads the timer's own
   // table, which the local copy does not have (the guide says it errors without pg_cron).
   const t = fs.readFileSync(path.join(R, fs.readdirSync(R).find(x => x.startsWith('ITEM_22_'))), 'utf8');
-  const sec = t.slice(t.search(/^## After running/m)); const [all] = sqlBlocks(sec);
-  const [runs, sw] = all.split(';').map(x => x.trim()).filter(Boolean);
+  const sec = t.slice(t.search(/^## After running/m));
+  // Nov 30: three boxes, one question each (Supabase shows only the last answer of a box)
+  const [runs, sw] = sqlBlocks(sec).map(x => x.trim().replace(/;\s*$/, ''));
   const n = (sec.match(/at least one row `ok` with (\d+) checks/) || [])[1];
-  const swExp = (sec.match(/the switch `(\w+)`/) || [])[1];
+  const swExp = (sec.match(/the switch, `(\w+)`/) || [])[1];
   runCase('item 22 (drafts/23, 25, 29, then one night)', FLAGS, ['23', '25', '29'], [
     ['one night run by hand', 'select public.run_integrity_check() > 0', 'true'],
     ['the newest run is ok with ' + n + ' checks', 'select status, checks from (' + runs + ') r limit 1', 'ok | ' + n],
