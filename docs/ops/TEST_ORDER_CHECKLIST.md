@@ -1,78 +1,93 @@
 # The test order: what to check, step by step
 
-Status: **PROPOSED** · written 2026-11-27 for launch-plan day 11 (`LAUNCH_PLAN_2_WEEKS.md`). It is
-the procedure behind the Launch page line **"One real test order went all the way through"**
-(`assets/views/he-launch.js`, key `rehearsal`). Related: `LAUNCH_DAY_ROLLBACK_PRACTICE.md` (going
-back), `PRINTING_GUIDE.md` (printers), `INTEGRATION_READINESS.md` (what is connected).
+Status: **CURRENT** · rewritten 2026-11-30 for the launch plan's **Wed Dec 9** (fake-card order) and **Thu Dec 10**
+(one real small order, refunded) (`LAUNCH_PLAN_DEC13.md`). First written 2026-11-27, when the order import and the
+stock steps were still undecided; that version is in the history of this file. It is the procedure behind the
+Launch page line **"One real test order went all the way through"** (`assets/views/he-launch.js`, key
+`rehearsal`). Related: `sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md` (the order program and its schedule),
+`OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md` (your stock rule), `LAUNCH_DAY_ROLLBACK_PRACTICE.md` (going back),
+`PRINTING_GUIDE.md` (printers), `CUSTOMER_MESSAGING_MAP.md` (who sends customers what).
 
-**Honest starting point (Nov 27):** two of the five promises on that Launch page line do not happen
-by themselves yet, so a test order today would show them as not ready. That is a correct result,
-not a failure of the test:
+**What this test proves (and what it doesn't).** Everything below was rehearsed on a throwaway copy with made-up
+Shopify answers (item 24, "Staging rehearsal"; `tests/specs/order-journey-pg-ext29.spec.js`). The test order is the
+first time the **real** Shopify store, the hosted program and the real schedule work together. That is why it
+matters, and why any difference from this page means **stop**, not "fix it by hand".
 
-| Promise | Today | What makes it true |
-|---|---|---|
-| The order arrives in the dashboard | **UNKNOWN here**: today's order import runs in the private backups repository, which Claude does not open | Query C section 4 shows whether it has ever run; R9 (Shopify order sync): path A (today's import) or path B (draft 78 and the read-only order program, prepared Nov 28 as drafts; [item 24](sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md)), your choice |
-| The packing slip and the label print | Slip built (`he_order_slips`, off; printer test pages); the label comes from Shopify | The printers on hand, the switch on |
-| Stock goes down by exactly the amount sold | **Built Nov 28, not installed:** drafts/76 (an order takes its stock exactly once, all or nothing) and Orders → **Stock per order** (switch off) to press it per order | drafts/76 installed, the switch on, then press **Take these bottles off stock** on the test order (automatic for Shopify later: R9, with R1–R5 installed) |
-| The money is right (total, Shopify's fee, the payout) | Built as drafts: drafts/42 and the daily payout program (17 of 17 on made-up Shopify replies) | Drafts 42 installed, the payout program deployed |
-| The customer is told | Shopify's own order and shipping emails; the dashboard sends nothing (R10) | Nothing to build for launch while Shopify sends them |
+## What happens by itself, and what you press (Nov 30)
 
-## Before you start (all must be true)
+| Promise | How it happens now |
+|---|---|
+| The order arrives in the dashboard, **once** | The order program (path B) runs every 15 minutes, at **4, 19, 34 and 49 minutes past the hour** (drafts/82), only while Feature Flags → **Shopify Order Sync** is on. It saves each order once by its Shopify number; later changes (paid, refunded, cancelled) update the same order and never make a second one |
+| Stock goes down by exactly the amount sold | **By itself when the order is paid** (your rule of Nov 29; drafts/80), once per line. You don't press **Take these bottles off stock**; if you do, it answers "Nothing changed". An unknown SKU or too few bottles takes **nothing** and the order shows on Orders → Stock per order as **Not taken off stock yet** |
+| Stock after a cancellation or refund | **Never by itself.** You press **Order cancelled: give them back** (twice) on Orders → Stock per order, or record a return on the Returns page. Never both: the second is refused |
+| The packing slip prints | Orders → the order → print (Feature Flags → **Packing slips** on); 4×6 on the Rollo or Letter on the Brother. Printing confirmed by you (Nov 26) |
+| The money is right | The order's total, tax and shipping come from Shopify. Revenue follows **today's rule**: it includes sales tax and unpaid orders, and a partly refunded order still counts in full (`REVENUE_REPORTING_PROPOSAL_2026-11-29.md`). Shopify's fee and payout are **not** on the dashboard at launch (drafts/42 is after launch); check them on Shopify |
+| The customer is told | **Only by Shopify's own emails.** The dashboard and the order program send nothing; the program stores no customer email. The outside Customer Notification Agent must be proven log-only or off **before** this test (below) |
 
-- [ ] The products are in, with prices (Launch page: "Your products are in").
-- [ ] Stock is counted for the product you will order.
+## Before you start (every line must be true)
+
+- [ ] drafts/76, 78 and 80 installed, each with its read-only check as the guide shows (item 23; item 24, sitting 1).
+- [ ] The order program deployed with **JWT verification off**, and its Shopify app has **only** `read_orders` (item 24, "Step 2").
+- [ ] The schedule installed (drafts/82), and its read-only check shows the job (item 24, "Step 3").
+- [ ] The old "Shopify Order Sync" workflow in the backups repository stays **Disabled** (one importer only).
+- [ ] The **Customer Notification Agent**: proven log-only or switched off (`CUSTOMER_MESSAGING_MAP.md`).
+- [ ] The product is in Shopify **and** on the dashboard with the **same SKU**, and its stock is counted on the
+      dashboard (Inventory → Available, at least 2). Write the number down: **Available before = ____**.
+- [ ] Shopify: product → Inventory → **Track quantity** on, **Continue selling when out of stock** off.
 - [ ] Both printers printed their test page.
-- [ ] Shopify order sync is switched on (Feature Flags), **only** once R9 exists.
-- [ ] You know the order number you will use (write it down; never a real customer's details).
+- [ ] Last night's backup succeeded (backups repository → Actions → Nightly Database Backup, green).
+- [ ] You use **your own email** as the customer. Never a real customer's details.
 
-## Part 1 — a fake-card order (about 30 minutes)
+## Part 1 — a fake-card order (Wed Dec 9, about 45 minutes, most of it waiting)
 
-Shopify has a test mode for payments. **The exact clicks are in Shopify's own help pages**: Claude
-cannot open Shopify or its help pages from here, and Shopify stays off-limits unless you approve that
-specific task. Confirm the steps there.
-
-Then, in the dashboard, one check at a time. Write the time next to each.
-
-| # | Check | Where | Pass when |
-|---|---|---|---|
-| 1 | The order arrived | Orders | It shows within the time the import promises, **once** (refresh twice: still once) |
-| 2 | The amounts match Shopify | Orders → the order | Items, quantities, total and tax equal Shopify's order page |
-| 3 | The packing slip prints | Orders → Packing slips (switch `he_order_slips` on) | One page on the Brother (or 4×6 on the Rollo), the right items |
-| 4 | The shipping label prints | Shopify's own label, on the Rollo (4 × 6, margins None, scale 100%) | Readable barcode; nothing cut off |
-| 5 | Stock went down by exactly the quantity | Orders → **Stock per order** (Nov 28; drafts/76 installed, switch on): the test order is in the card's list of orders **not yet taken** (press it, or find the order) → **Take these bottles off stock** (press twice), then Inventory | The message says each line was taken; Available = before − quantity; **never twice** (press Take again: "Nothing changed"; refresh, wait a minute, refresh); the order has left the "not yet taken" list |
-| 6 | Nothing unexpected asks for attention | Home / Needs Your Attention | No new warning, or one you understand |
-| 7 | The next morning: the order is in the daily recap | Report History | One order, the right total |
-
-A fake-card order has no real payout, so the money side (check 8) waits for Part 2.
-
-**After Part 1, once check 7 has passed (the next morning): put things back (5 minutes).** The fake-card order is not a sale, but after check 5 its
-bottles are off the count and it would sit in the sales numbers:
-1. In Shopify, **cancel** the test order (no restock needed in Shopify unless you track stock there too).
-2. When the dashboard shows it as **cancelled** (refresh Orders): Orders → Stock per order → find it →
-   **Order cancelled: give them back** (press twice). Inventory → Available is back to what it was before the
-   test. Reports leave cancelled orders out.
-3. Do not delete it on the dashboard: it stays as the record that the test passed (with path B, an order
-   deleted on the dashboard is never brought back, so its later cancellation would not arrive).
-
-## Part 2 — one real small order, then refund it (about 20 minutes)
-
-Same checks 1–7, then:
+1. Feature Flags → **Shopify Order Sync** → **on**. Write the time: ____.
+2. Shopify → turn on test payments → place one order for **1 bottle** with Shopify's test card, as yourself.
+   **The exact clicks are in Shopify's own help pages** (Settings → Payments; search "test orders"). Claude doesn't
+   open your store; confirm the steps there. Write the Shopify order number: ____ and the time: ____.
+3. Wait for the next run (4, 19, 34 or 49 minutes past the hour), plus 2 minutes. Then the checks, one at a time.
+   Write the time next to each.
 
 | # | Check | Where | Pass when |
 |---|---|---|---|
-| 8 | Shopify's fee and the payout | Accounting (once drafts/42 is installed) | The payout equals the order minus the fee; no open difference |
-| 9 | The refund | Shopify, then Returns / Accounting | The refund shows once; the money matches |
-| 10 | Stock after the refund | Inventory | Back only through a return you approved (inspection first: sellable, damaged or opened; drafts/40). **Never by itself.** A refunded order that was never shipped is instead *given back* on Orders → Stock per order; the two never both happen (drafts/76 refuses the second way, also against the Returns page's Mark Received) |
+| 1 | The order arrived, **once** | Orders | It shows after the next run; refresh, wait for the run after that, refresh: still **one** |
+| 2 | The amounts match Shopify | Orders → the order | Items, quantity, total, tax and shipping equal Shopify's order page |
+| 3 | Stock went down **by itself**, once | Inventory, then Orders → Stock per order | Available = before − 1; the order shows **Taken off stock**. Press **Take these bottles off stock** twice: "Nothing changed". After the next run, refresh: still before − 1 |
+| 4 | The packing slip prints | Orders → the order → print | One slip, the right item and quantity |
+| 5 | The shipping label prints | Shopify's own label, on the Rollo (4 × 6, margins None, scale 100%) | Readable barcode; nothing cut off. (For a test order, Shopify may not sell a real label: print its sample, or skip and note it) |
+| 6 | Only Shopify wrote to you | Your own inbox | Shopify's order confirmation only; nothing from the dashboard or any other sender |
+| 7 | Nothing unexpected asks for attention | Home / Needs Your Attention | No new warning, or one you understand |
+| 8 | Emergency works, once, live | Feature Flags → System mode → **Emergency**, then back to normal | Shopify Order Sync shows **off** while in Emergency; back to normal, switch it on again |
+| 9 | The next morning: the order is in the daily recap | Report History (and the 12:02 AM printout) | One order, the right total |
+
+**After check 9 (the next morning): put things back (5 minutes).** The fake-card order is not a sale; it took 1
+bottle and sits in the sales numbers.
+1. In Shopify, **cancel** the test order (and restock it in Shopify if Shopify tracks the quantity).
+2. After the next run, refresh Orders: it shows **cancelled**. Stock is **not** given back by itself (your rule).
+3. Orders → Stock per order → find it → **Order cancelled: give them back** (press twice). Inventory → Available is
+   back to the number you wrote down. Reports leave cancelled orders out.
+4. **Don't delete it on the dashboard.** It stays as the record that the test passed (an order deleted on the
+   dashboard is never brought back, so its later changes would not arrive).
+
+## Part 2 — one real small order, then refund it (Thu Dec 10, about 30 minutes)
+
+Test payments **off**. Place one real order for 1 bottle with your own card. Same checks 1–7, then:
+
+| # | Check | Where | Pass when |
+|---|---|---|---|
+| 10 | The refund arrives | Shopify: refund the order in full. Then, after the next run, Orders | The order shows **refunded**, still **one** order |
+| 11 | Stock after the refund | Inventory | **Unchanged by itself** (your rule). If the bottle never left: Orders → Stock per order → **give them back** (twice), Available = before. If it was shipped and comes back: record it on Returns after you inspect it. Never both (the second is refused) |
+| 12 | The revenue figure | Home → Today's revenue | The fully refunded order is **out** of revenue. (A *partly* refunded order would still count in full: today's rule, until your accountant answers) |
+| 13 | Shopify's fee and payout | **Shopify** (Finances → Payouts) | The payout shows the order, the fee and the refund. The dashboard does not show payouts at launch |
 
 ## When something does not match
 
-1. **Stop.** Don't fix it by hand.
-2. Take a screenshot of the check that failed and send it to Claude, with the order number (no
-   customer details).
-3. If orders keep arriving wrong: Feature Flags → System mode → **Emergency** (turns Shopify order
-   sync off; `LAUNCH_DAY_ROLLBACK_PRACTICE.md`).
+1. **Stop.** Don't fix it by hand, and don't press anything twice to "make it right".
+2. Feature Flags → **Shopify Order Sync** → **off** (or System mode → **Emergency** if orders keep arriving wrong).
+   The program then does nothing; nothing is lost, and it catches up when switched back on.
+3. Take a screenshot of the check that failed and send it to Claude, with the Shopify order number (no customer
+   details). Undo options, fastest first: item 24, "If something is wrong: undo".
 
 ## When every check passed
 
-Launch page → "One real test order went all the way through" → mark it done. Write the order number
-and the date in the chat, so the record shows when it passed.
+Launch page → "One real test order went all the way through" → mark it done. Write both order numbers and the dates
+in the chat, so the record shows when it passed.

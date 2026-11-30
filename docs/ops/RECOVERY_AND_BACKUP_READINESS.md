@@ -96,14 +96,58 @@ The design D5 above, prepared so it is ready when the owner approves it:
      reach the database; the backup itself is unaffected.
   3. Then Feature Flags → "Backup status on Home" → On; Home says "last night's backup succeeded".
 
-## 4. Safe restore drill for production (owner, when approved)
+## 4. Safe restore drill for production (owner, when approved) — rewritten Nov 30 for the launch plan's Sun Dec 6
 
-1. Create a **separate, throwaway Supabase project** (never the production one).
-2. Restore the newest backup into it (the backup job's documented restore, or Supabase's restore-to-new-project).
-3. Run, in the throwaway project: Query E and Query F (read-only), and compare row counts with production's Query B.
-4. Record: date, backup date restored, minutes taken (RTO), anything missing.
-5. Delete the throwaway project.
-Claude can prepare the checklist and read the results; only the owner can run it. Restore permissions: only the owner account; never an automated session.
+**Why:** launch must-have 7 is "one backup restore tested". A backup that has never been restored is a hope, not a
+backup. **What it never does:** touch the production database, change any backup, or point the dashboard anywhere
+else. Every step is yours; Claude guides one step at a time and reads only what you tell it.
+
+**Choose one of two levels.** Level 1 is evidence that already exists; level 2 is the real drill. The launch plan
+asks for level 2 once; level 1 is the minimum if level 2 cannot be done before go/no-go.
+
+### Level 1 (1 minute, read-only): the monthly restore test in the backups repository
+
+1. GitHub → the private backups repository → **Actions** → the monthly restore test workflow.
+2. Its newest run: **date** and **green or red**. Do not open its logs.
+3. Tell Claude only: "restore test: green/red, date". Never paste logs, file names or contents.
+
+What it proves: the backup job's own restore worked on that date (REPORTED Nov 1 as green; its newest result is still
+owed, §6). What it does not prove: how long a restore takes for you, and that a restored copy has everything.
+
+### Level 2 (about 45 minutes): restore into a throwaway project, then check it
+
+**Before you start**
+- [ ] Last night's backup is green (§2).
+- [ ] You are signed in to Supabase as the owner.
+- [ ] **Cost:** a new Supabase project may add a charge for the time it exists. Read the price Supabase shows **before**
+      you confirm, and delete the project at the end (step 7). If it shows a charge you did not expect, stop and ask.
+- [ ] Write the start time: ____ (this measures how long a real recovery would take, the "RTO").
+
+**Steps** (the menu names come from your own look on Nov 24; Supabase's documentation could not be reached from
+Claude's session, so confirm each name on your screen):
+1. Supabase → the production project → **Project settings → Database → Backups**. Find the newest daily backup. Do
+   **not** press its **Restore** button: that one restores **over production**.
+2. Choose **Restore to new project** (offered on that page on Nov 24). Give the new project a name that says what it
+   is, for example `he-restore-drill-dec6`. Screenshot before you confirm.
+3. Wait until the new project says it is ready. Write the time: ____.
+4. In the **new project only** (check the project name at the top of the screen before every Run): SQL Editor → New
+   query → paste `docs/ops/sql/01_READONLY_B_data_health.sql` → Run → export the result. Then the same for
+   `04_READONLY_E_stock_reconciliation.sql` and `05_READONLY_F_daily_integrity_check.sql`. All three only read.
+5. In the **production** project: run Query B the same way, so the two can be compared.
+6. Send Claude the four results. Claude compares row counts (production vs restored, allowing for orders since the
+   backup time) and reads E and F (stock matches its history, nothing stuck).
+7. **Delete the throwaway project:** the new project → Project settings → General → **Delete project**. Check the name
+   on the confirmation screen is the throwaway one, never production. Write the end time: ____.
+
+**Never** in this drill: copy the new project's keys anywhere, connect the dashboard to it, or send anyone a link to it.
+It holds a full copy of your customers' data until step 7.
+
+**What to record (Claude writes it here, with the date):** the backup date restored; minutes from start to "ready"
+(step 3) and to checked (step 6); the row-count comparison; E and F results; anything missing. Known limit: files in
+Storage are **not** in these backups (§1, §7 point 3), so the drill proves the database only.
+
+**If something is wrong:** stop, delete the throwaway project (step 7), tell Claude. Production is untouched by every
+step above.
 
 ## 5. Dashboard behaviour after a restore or with stale data
 

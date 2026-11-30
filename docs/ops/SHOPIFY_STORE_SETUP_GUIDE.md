@@ -1,7 +1,8 @@
 # Shopify store setup: click by click (launch plan, days 6 and 8)
 
 Status: **PROPOSED** · written Nov 28, 2026 (night) for `LAUNCH_PLAN_2_WEEKS.md` days 6 (simple theme) and
-8 (payments, shipping, policies). **Shopify stays off-limits to Claude** unless you approve a specific task;
+8 (payments, shipping, policies). **Dates now (Nov 30):** `LAUNCH_PLAN_DEC13.md`: payments by **Fri Dec 4** (Shopify's
+checks take 1–3 days), shipping, taxes and policies **Sat Dec 5**, test orders **Dec 9–10**. **Shopify stays off-limits to Claude** unless you approve a specific task;
 these are steps **you** click. Shopify renames menus now and then: if a name below doesn't match what you
 see, send a screenshot and Claude finds the new place. Never paste passwords, bank numbers, tax IDs or ID
 photos into chat; they go only into Shopify's own forms.
@@ -125,22 +126,23 @@ Decide P5–P7 in the store policy drafts first.
    confirmation" and check the logo and store name look right. Change no other templates for launch.
 3. **Settings → Users and permissions:** each person gets their own login; nobody shares the owner's.
 
-## I. Before opening the store (day 11 onwards)
+## I. Before opening the store (Dec 9 onwards)
 
-1. Run the test order: `TEST_ORDER_CHECKLIST.md` (fake card in test mode, then one real small order,
-   refunded).
-2. **Settings → Payments:** turn **test mode off**.
-3. **Online Store → Preferences → Password protection:** off **only** on launch day, after the go/no-go
+1. **The order program's read-only app** must exist first: Shopify's **Dev Dashboard** app with only `read_orders`
+   (`sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`, "Step 2", Mon Dec 7). Claude guides it click by click.
+2. **Fake-card order** with test mode **on**: `TEST_ORDER_CHECKLIST.md`, Part 1 (Wed Dec 9).
+3. **Settings → Payments:** turn **test mode off** (a real order cannot be paid in test mode).
+4. **One real small order, refunded:** `TEST_ORDER_CHECKLIST.md`, Part 2 (Thu Dec 10). The store can stay
+   password-protected for this: you open it with the store password yourself.
+5. **Online Store → Preferences → Password protection:** off **only** on launch day, after the go/no-go
    (`LAUNCH_DAY_CHECKLIST.md`).
 
 ## What still needs a decision before these steps can finish
 
-- How Shopify orders reach the dashboard at launch (R9). Today the order import runs in the private backups
-  repository, which Claude does not open (`TEST_ORDER_CHECKLIST.md`, first table). **OWNER DECISION
-  REQUIRED:** confirm that import is on and still working (path A), or choose path B, the read-only order
-  program prepared Nov 28 (`sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`; draft 42 is the payouts program and
-  never reads orders). Design: `R9_SHOPIFY_ORDERS_DESIGN.md`. See `MORNING_LIST_2026-11-28.md`.
-- The email provider (for `support@`), the returns address, the tax answers and the product list.
+- ~~How Shopify orders reach the dashboard (R9)~~ **decided Nov 29: path B**, the read-only order program every 15
+  minutes (`sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`). The old import in the backups repository stays Disabled.
+- The email provider (for `support@`), the returns address, the tax answers (`ACCOUNTANT_QUESTIONS_2026-11-30.md`),
+  the SKU and the final ingredient list.
 
 ## Sources
 
