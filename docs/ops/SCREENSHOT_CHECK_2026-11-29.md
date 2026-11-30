@@ -66,6 +66,14 @@ read the same digest on GitHub), kept until Dec 6. Both downloads are blocked fr
   the bytes exact without a new network permission: the owner uploads the 20 `.png` files from the unzipped artifact to
   the branch `claude/screenshot-refs-ci` (folder `tests/specs/visual.spec.js-snapshots`). This is a real need for
   exact bytes, not a second copy of the review.
+  **Nov 30 (evening): a second way, without the owner uploading.** A Claude session can download GitHub's own
+  files when its network allows GitHub's artifact storage host. The latest run's artifact (run 46530856105,
+  artifact 15431047466, kept 7 days) is served from `productionresultssa6.blob.core.windows.net`, which was refused
+  here. The owner approved a personal cloud environment, `health-endeavors-order-entry`, that allows only that host
+  (package managers stay allowed). The running session could not move onto it, and starting a helper session on it
+  was refused by the session's safety check, so nothing was downloaded. Next: a session started on that environment
+  (the owner picks it in the environment menu) fetches the `-actual.png` files byte for byte, then the references
+  are replaced in a pull request as described here. Other runs' artifacts may be served from another storage host.
 - **Test environment chosen:** GitHub's Screenshots job (Ubuntu 24.04 runner + the Chromium pinned by package-lock +
   the fonts `--with-deps` installs) is the **only** environment that makes or compares reference pictures. Local runs
   are not authoritative for pictures. The diagnostic line records browser and fonts on every run, so a future runner
