@@ -92,6 +92,26 @@ test('Shopify order sync ON is flagged; the plain context is noted, never made g
   expect(levels(r, 'NOTE')).toEqual(expect.arrayContaining(['system mode', 'products', 'feature_flags']));
 });
 
+test('Query C version 4 (Nov 30): a missing switches table or switch row is REVIEW, missing agent tables a note', () => {
+  // the lines version 4 prints when a table is missing (real output of the file on a copy without them)
+  const noFlags = CLEAN.filter(l => !/^2 switches,flag /.test(l))
+    .map(l => (/^4 shopify sync,flag shopify_order_sync,/.test(l) ? '4 shopify sync,flag shopify_order_sync,table feature_flags not found' : l))
+    .concat(['2 switches,feature_flags,table not found']);
+  const r = read(csv(noFlags));
+  expect(r.verdict).toBe('REVIEW');
+  expect(r.findings.find(f => f.item === 'feature_flags' && f.level === 'REVIEW').what).toMatch(/drafts 21 and 27/);
+  const noRow = read(csv(replace(/^4 shopify sync,flag shopify_order_sync,/, '4 shopify sync,flag shopify_order_sync,flag row not found')));
+  expect(noRow.verdict).toBe('REVIEW');
+  expect(levels(noRow, 'REVIEW')).toEqual(['flag shopify_order_sync']);
+  const noAgents = CLEAN.filter(l => !/^1 agents,|^4 shopify sync,ai_decision_log /.test(l))
+    .concat(['1 agents,agent_controls,table not found', '4 shopify sync,ai_decision_log,table not found']);
+  const a = read(csv(noAgents));
+  expect(a.verdict).toBe('CLEAR');                       // not about stock: noted, never a blocker
+  expect(levels(a, 'NOTE')).toEqual(expect.arrayContaining(['agent_controls', 'ai_decision_log']));
+  // the switch line itself cut from the file: not answered
+  expect(read(csv(CLEAN.filter(l => !/^4 shopify sync,flag shopify_order_sync,/.test(l)))).verdict).toBe('UNKNOWN');
+});
+
 test('personal data in the file is pointed out before it is shared', () => {
   const leak = read(csv(replace(/^1 agents,agent #06,/, '1 agents,agent #06,switch=off; last_run_at=never recorded; last_run_status=error; switch_changed_at=unknown; last_error=failed for jane.doe@example.com')));
   expect(leak.privacy.length).toBe(1);

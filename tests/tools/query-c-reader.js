@@ -47,6 +47,7 @@ function fields(text) {
   return out;
 }
 const yes = (v) => String(v).trim().toLowerCase() === 'true';
+const r1 = (t) => (t === 'agent_controls' ? '1 agents' : '4 shopify sync');
 
 // Personal data that should not be stored or pasted anywhere public.
 function privacy(rows) {
@@ -137,6 +138,16 @@ function read(text) {
   // context: Shopify sync, system mode, catalogue, agents, audit of feature_flags
   const sync = by('4 shopify sync').find(r => r.item === 'flag shopify_order_sync');
   if (sync && /^ON/.test(sync.result)) add('REVIEW', '4 shopify sync', sync.item, 'Shopify order sync is switched ON. It should be off until launch (R9).');
+  // Query C version 4 (Nov 30): four tables never confirmed by a read-only look are reported
+  // "not found" instead of stopping the whole query. The switches table matters for launch.
+  const ffMissing = by('2 switches').some(r => r.item === 'feature_flags' && /not found/.test(r.result))
+    || (sync && /table feature_flags not found/.test(sync.result));
+  if (ffMissing) add('REVIEW', '2 switches', 'feature_flags', 'The switches table (feature_flags) is not in the database. The Feature Flags page, the stock switches (drafts 21 and 27), the order program and its schedule (drafts/82) all need it; those steps stop by themselves without it. Claude prepares a plan before draft 21.');
+  else if (sync && /flag row not found/.test(sync.result)) add('REVIEW', '4 shopify sync', sync.item, 'The Shopify Order Sync switch row is missing. The 15-minute schedule (drafts/82) stops without it, and the order program does nothing. Claude prepares the row as a reviewed step.');
+  else if (by('2 switches').length && !sync) add('UNKNOWN', '4 shopify sync', 'flag shopify_order_sync', 'The Shopify Order Sync switch line is missing from the file.');
+  for (const t of ['agent_controls', 'ai_decision_log']) {
+    if (rows.some(r => /^(1 agents|4 shopify sync)$/.test(r.section) && r.item === t && /not found/.test(r.result))) add('NOTE', r1(t), t, 'This table is not in the database' + (t === 'agent_controls' ? ': no agent switches are stored there (the AI Agents page reads it).' : ': no AI decisions are logged there.'));
+  }
   const fromShopify = by('4 shopify sync').find(r => /orders that came from Shopify/.test(r.item));
   if (fromShopify && Number(fromShopify.result) > 0) add('NOTE', '4 shopify sync', fromShopify.item, fromShopify.result + ' order(s) came from Shopify: something has imported orders before.');
   const mode = by('2 switches').find(r => r.item === 'system mode');
