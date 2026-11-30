@@ -9,6 +9,34 @@ verified"** (installed, switched on and checked by the owner) are different mile
 production work**: every install, switch, deploy and merge waits for the owner's own approval of that specific step.
 Dashboard tests do not prove the business, website, legal or product launch.
 
+## 0. Status — Sun Nov 29, about 9:30 PM Central (no percentages; nothing installed, merged or sent)
+
+**Completed and evidenced (non-production):**
+- Stock when paid (the owner's confirmed rule): once per line; repeated, simultaneous, shipped and late updates never
+  take again; shortages and unknown SKUs take nothing and are named; overselling boundary documented and simulated
+  (`paid_order_stock_test.mjs` 44/44; two deliberate breakages fail it).
+- Path B importer: repeats, refunds, cancellations, Emergency stop/resume, stale and out-of-order updates (bug found
+  and fixed), interrupted runs, failed calls, unknown SKU, overlap, role refusals, undo keeping records (rehearsal
+  55/55, program 59/59, wrapper 21/21, installs 36/36; database suite 79/79 on a clean copy of `c7fa933`).
+- The page journey on the local database: paid order → stock taken by itself → Orders shows it → packing slip →
+  cancelled → Give back once (`order-journey-pg-ext29.spec.js`).
+- Screenshot cause measured (font fallback + browser version); all 20 pictures reviewed: lettering only.
+- Read-only account check (session, author, collaborators).
+
+**Still being tested:** GitHub's checks on #168's current commit; the next batch (this section and the tests above)
+goes up as one push after that run finishes.
+
+**Blocked, with the exact owner action:**
+1. Merging (#168 and all later): approve two access changes for `stasvitiuk-reos` (invite with Write; connect Claude).
+2. Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`.
+3. Product: SKU (partner), final ingredient list and **filling date** of sellable bottles (lab).
+4. Money: the five accountant questions (revenue proposal); sales tax registration.
+5. Messages: evidence about the outside Customer Notification Agent (**UNVERIFIED** until then).
+6. Shopify store setup, its stock settings and payments (later, each with its own approval).
+
+**Deadline risk:** the filling date of sellable bottles is unknown; Shopify payments approval takes 1–3 days; every
+merge waits on blocker 1.
+
 ## Date labels, audited
 
 - Every date here is **Central time**. Labels written today as "Nov 30" were the UTC date; corrected to **Nov 29**.
@@ -49,7 +77,7 @@ approved**. The latest of those three chains sets the launch day.
 | Day | Claude (autonomous, non-production) | Owner (each approval separate) | Milestone / acceptance evidence |
 |---|---|---|---|
 | **Sun Nov 29** | gap fixes (out-of-order guard, stock when paid), records, this plan | — | #168 CI green on its last commit |
-| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | **check `stasvitiuk-reos` has the Write role here, then connect Claude with it** (owner's decision of Nov 29: it becomes the Health Endeavors-only account; Real Estate moves to another account within a few days); ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
+| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | **approve the two access changes for `stasvitiuk-reos`** (verified Nov 29: it is not a collaborator here yet): invite it with the Write role, then connect Claude with it (owner's decision: Health Endeavors only; Real Estate moves within a few days); ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
 | **Tue Dec 1** | browser journey finished (order → Orders → stock when paid → slip → refund/cancel → stock/money); screenshot pictures reviewed one by one | review + merge #168; Query C + `feature_flags` look (read-only, 10 min) | **staging ready** for path B + stock |
 | **Wed Dec 2** | guides for the stock sittings re-checked against today's files; import-health view only if small | stock sitting 1: R1–R5 + switches (drafts 10, 21, 17) | read-only checks match |
 | **Thu Dec 3** | Shopify store texts updated with the final product facts | stock sitting 2: drafts 76, then 19/27; tax answers; accountant questions sent | read-only checks match |

@@ -8,7 +8,7 @@
 //
 // * tables / rpcs: the only REST tables and functions sent to Postgres; every
 //   other call falls through to the stand-in as usual. Reads on those tables may filter
-//   by eq., gt. and in.(...) (Nov 29) and order by one column; anything else (joins,
+//   by eq., gt., in.(...) and is.null / not.is.null (Nov 29) and order by one column; anything else (joins,
 //   other filters) also falls through to the stand-in.
 // * role: the signed-in test person's role IN POSTGRES. Their id is the stand-in
 //   owner's id, so "who recorded it" lines up with the page. The page's own idea
@@ -164,6 +164,8 @@ async function pgBridge(page, opts) {
       // only the lines of the orders it shows, page by page; PostgREST's list syntax, quotes optional
       const inList = v.match(/^in\.\((.*)\)$/);
       if (IDENT.test(k) && m) where.push(k + (m[1] === 'gt' ? ' > ' : ' = ') + lit(m[2]));
+      // Nov 29: "is empty" / "is not empty" (supabase-js .is(col, null) / .not(col, 'is', null)), as the Orders list reads
+      else if (IDENT.test(k) && (v === 'is.null' || v === 'not.is.null')) where.push(k + (v === 'is.null' ? ' is null' : ' is not null'));
       else if (IDENT.test(k) && inList) {
         const items = inList[1] === '' ? [] : inList[1].match(/"(?:[^"\\]|\\.)*"|[^,]+/g).map(s => s.startsWith('"') ? s.slice(1, -1).replace(/\\(.)/g, '$1') : s);
         where.push(items.length ? k + ' in (' + items.map(lit).join(',') + ')' : 'false');

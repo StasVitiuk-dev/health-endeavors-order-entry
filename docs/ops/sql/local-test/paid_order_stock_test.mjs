@@ -14,6 +14,11 @@
 //   6 refunds and cancellations after payment give nothing back by themselves (owner decision, not invented)
 //   7 reconciliation: every bottle that left "available" has exactly one stock record and one history line
 //   8 the Emergency stop: no import, no stock change; undo (drafts/81) stops automatic taking and keeps every record
+//   9 (Nov 29 review) the overselling boundary: Shopify's own count is the checkout gate, not the dashboard's
+//     15-minute import. A SIMULATED Shopify gate (Shopify's documented behaviour with "Track quantity" on and
+//     "Continue selling when out of stock" off; to be confirmed at the test order) sells only what it has during
+//     a poll window; the import then reaches the same count. With the setting wrong (continue selling on), the
+//     dashboard cannot prevent the oversale; it detects it (not enough in stock, named) and the counts disagree.
 // Usage: node paid_order_stock_test.mjs -h /var/tmp/hepg -p 5499 -U postgres   (source db: he_real)
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
@@ -160,6 +165,26 @@ const take = (n) => as('authenticated', "select public.take_order_stock('" + idO
      20 + handCorrections - Number(q("select coalesce(sum(quantity), 0) from order_stock_moves where kind = 'take'")) + Number(q("select coalesce(sum(quantity), 0) from order_stock_moves where kind = 'give_back'")),
      shelf());
   ok('no order line was ever taken twice', q("select count(*) from (select order_item_id from order_stock_moves where kind = 'take' group by 1 having count(*) > 1) d"), '0');
+
+  console.log(' 9. the overselling boundary: Shopify\'s count is the checkout gate; the dashboard detects, it cannot prevent');
+  // a stand-in for Shopify's own inventory at checkout (made-up; the real behaviour is confirmed at the test order)
+  const gate = (stock, continueSelling) => ({ stock, sold: [], refused: 0,
+    checkout(n, qty) { if (!continueSelling && this.stock < qty) { this.refused++; return false; } this.stock -= qty; this.sold.push(order(n, qty, 'PAID')); return true; } });
+  setShelf(2);
+  const g = gate(2, false);
+  [7161, 7162, 7163].forEach(n => g.checkout(n, 1));   // three buyers within one 15-minute window, before any import
+  ok('Shopify set right: 3 buyers for 2 bottles within one import window, Shopify sells 2 and refuses 1 (simulated)', [g.sold.length, g.refused, g.stock], [2, 1, 0]);
+  const rG = await sync(g.sold);
+  ok('  the next import takes those 2 once: the dashboard count equals Shopify\'s (0 = 0), nothing short', [shelf(), g.stock, rG.stock_taken, rG.stock_not_taken.length], [0, 0, 2, 0]);
+  setShelf(2);
+  const bad = gate(2, true);
+  [7171, 7172, 7173].forEach(n => bad.checkout(n, 1));
+  ok('Shopify set wrong ("continue selling when out of stock"): 3 sold for 2 bottles; Shopify goes below zero (simulated)', [bad.sold.length, bad.stock], [3, -1]);
+  const rB = await sync(bad.sold);
+  ok('  the import takes 2, never goes below zero, and names the third as short: the oversale is detected, not prevented',
+     [shelf(), rB.stock_taken, rB.stock_not_taken.length, rB.problems.some(p => p.includes('not enough in stock'))], [0, 2, 1, true]);
+  ok('  and the two counts disagree (dashboard 0, Shopify -1): the reconciliation check would show it', [shelf() === bad.stock], [false]);
+  setShelf(20);   // a fresh count for the sections below
 
   console.log(' 8. the Emergency stop, and undo');
   q("update public.feature_flags set enabled = false where flag_key = 'shopify_order_sync'");

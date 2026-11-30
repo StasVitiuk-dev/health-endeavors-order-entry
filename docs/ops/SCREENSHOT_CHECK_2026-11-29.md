@@ -16,42 +16,65 @@ dark-mode Orders; desktop and iPhone size) and compares them with the reference 
 **All 20 pictures differ**, on every page and at both sizes, the login screen included. Typical: 1–5% of the pixels,
 and heights a few pixels off (iPhone Orders 1736 → 1744 px, Accounting 1148 → 1107 px, Tasks 977 → 981 px).
 
-## What is proven (Nov 29)
+## Exact cause, measured (Nov 29, evening; replaces the earlier partial explanations)
 
-1. **Same code, same pictures, in the browser the references were made with.** The same 20 comparisons run in this
-   session with today's code (branch head `5280a53`): **20 of 20 match the Nov 25 references exactly.** So
-   nothing that changed on the pages since Nov 25 (59 lines of `owner-login.html`, 14 lines of CSS) shows up in
-   these 20 pictures.
-2. **The browser is different.** The references were made in this cloud container with **Chrome 153**
-   (`/opt/pw-browsers`, revision 1243). GitHub uses the Chromium that the project's lock file pins: Playwright
-   1.56.1, revision 1194, **Chromium 141.0.7390.37**. Different versions draw text a little differently (letter
-   widths, line heights), which moves every line by a pixel or so and changes heights: exactly the pattern above.
-3. This is the cause the test file itself already names (Nov 27 note at the top of `visual.spec.js`): reference
-   pictures must be made **in GitHub's browser**, not on another machine.
+Earlier replies named the browser version first and the font second. Measured since then, in both environments, with
+a diagnostic test that asks the browser which **font file** it drew the text with (Chrome DevTools
+`CSS.getPlatformFontsForNode`; branch `claude/screenshot-refs-ci`, commit `7384192`, run 46343447128):
 
-**Conclusion: rendering drift from the browser version, not an intended appearance change.** That is a strong
-inference from (1) and (2), but it is **not yet checked picture by picture in GitHub's browser**, so the check stays
-red and the references stay unchanged until it is.
+| | References (made Nov 23–25) and every run in this cloud container | GitHub's Screenshots job |
+|---|---|---|
+| OS | Ubuntu 24.04.5 LTS, fontconfig 2.15.0 | GitHub runner image `ubuntu-24.04` (image version 20261111.635) |
+| Browser | Chrome for Testing **153.0.8010.12** (`/opt/pw-browsers`) | Chromium **141.0.7390.37**, Playwright build v1194 (pinned by package-lock, Playwright 1.56.1) |
+| Fonts installed | includes **Inter 4.0** (`fonts-inter`) and Liberation | from `playwright install --with-deps`: fonts-liberation, fonts-noto-color-emoji, fonts-freefont-ttf, fonts-ipafont, fonts-wqy-zenhei, fonts-tlwg-loma, fonts-unifont (no Inter) |
+| Font actually drawn (login heading / labels / button) | **Inter SemiBold / Inter Medium / Inter Medium** | **Liberation Sans Bold / Liberation Sans / Liberation Sans** |
 
-## What is left (one of these, the owner chooses)
+The page asks for `-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif`
+(**the intended application font is the device's own system font**: San Francisco on the owner's Mac and iPhone, the
+devices on which the Aurora look was approved on Nov 23). Neither Linux machine has it, so each falls back to a
+different font: Inter (with a semibold weight) here, Liberation Sans (an Arial-metric font, bold) on GitHub.
+**Main cause: the fallback font differs** (shape, width and weight of every letter). **Second cause: the browser
+version differs** (153 vs 141); its share cannot be separated without running Chromium 141 with Inter, which was not
+done (the download of that browser was refused in this session). Neither is a change to the pages.
 
-- **A. (about 1 minute, recommended)** Download the pictures GitHub already made in its own browser on Nov 29: open
-  https://github.com/StasVitiuk-dev/health-endeavors-order-entry/actions/runs/46313727406 → scroll to **Artifacts** →
-  `screenshots-6725963…` (2.6 MB, made-up data only, available until **Dec 6**) → the chat does not accept .zip files (owner, Nov 29), so: double-click the .zip on the Mac to open it, open the folder `tests/specs/visual.spec.js-snapshots`, and attach the **20 .png pictures** in the chat (several at a time is fine). The file's fingerprint the owner read on GitHub, `sha256:494c6864…09ab3e`, matches the one GitHub's API reports for this artifact.
-  Claude then compares each of the 20 new pictures with the old one, writes one line per picture (text-only
-  difference, or a real change and which), and commits only pictures it can justify, in a pull request you review.
-- **B.** Allow this session to download Google's Chrome for Testing 141.0.7390.37 (the same build GitHub uses) into
-  its scratch folder, to reproduce GitHub's pictures here. This session's safety check refused that download on
-  Nov 29, so it needs your explicit yes.
+## Evidence per picture (GitHub's own log, run 46343447128, compared with the Nov 25 references)
 
-Why Claude cannot fetch the GitHub file itself: the download is served from a storage address this session's
-network does not allow (it answers 403). Asking to widen the network is a change you approve, not one Claude makes.
+| Picture | Desktop: size expected → received; pixels differing (ratio) | iPhone: size expected → received; pixels differing (ratio) |
+|---|---|---|
+| Login | same 1100×800; 2,724 (0.01) | same; 3,167 (0.01) |
+| Business health | 832×1675 → 832×1655; 25,532 (0.02) | 358×2525 → 358×2473; 13,702 (0.02) |
+| Orders | 832×726 → 832×721; 20,489 (0.04) | 358×1736 → 358×1744; 8,946 (0.02) |
+| Inventory | 832×1604 → 832×1600; 7,745 (0.01) | 358×2149 → 358×2097; 7,170 (0.01) |
+| Returns | same; 7,416 (0.01) | 358×1821 → 358×1805; 12,281 (0.02) |
+| Expenses | 832×1419 → 832×1416; 11,715 (0.01) | 358×1737 → 358×1739; 11,388 (0.02) |
+| Accounting | 832×920 → 832×939; 20,829 (0.03) | 358×1148 → 358×1107; 18,165 (0.05) |
+| Tax Records | 832×1585 → 832×1602; 18,549 (0.02) | 358×1987 → 358×1971; 15,371 (0.03) |
+| Tasks | 832×507 → 832×503; 13,316 (0.04) | 358×977 → 358×981; 11,887 (0.04) |
+| Orders, dark | same; 33,285 (0.04) | same; 10,208 (0.04) |
 
-## Afterwards
+Original expected / actual / diff images: artifact of the failing runs (e.g. run 46335835522, artifact 15340380512,
+`screenshots-bf984efd…`, 122 MB, kept 7 days); GitHub's own new pictures: run 46313727406, artifact 15330956709,
+`screenshots-6725963…`, digest `sha256:494c6864e5c054fe5f5ba5a9647616415a10bb834e3f8af8f68421c71d09ab3e` (the owner
+read the same digest on GitHub), kept until Dec 6. Both downloads are blocked from this session (network).
 
-Once the references are made in GitHub's browser and justified, the check turns green and again catches real look
-changes. Then: whenever Playwright (and so its Chromium) is updated in the lock file, the references are remade the
-same way in the same pull request.
+## What is done, and what is still missing (kept apart)
+
+- **Visual review: DONE for all 20.** The owner sent all 20 pictures in chat (Nov 29). Each shows the same page,
+  numbers, rows, buttons, colours and layout as its reference; only the lettering differs (table below). Chat copies
+  can be resized or converted (one arrived as JPG), so they are used **for review only, never as reference files**.
+- **Exact files: MISSING.** New reference files must be GitHub's own bytes (the artifact above). The one way that keeps
+  the bytes exact without a new network permission: the owner uploads the 20 `.png` files from the unzipped artifact to
+  the branch `claude/screenshot-refs-ci` (folder `tests/specs/visual.spec.js-snapshots`). This is a real need for
+  exact bytes, not a second copy of the review.
+- **Test environment chosen:** GitHub's Screenshots job (Ubuntu 24.04 runner + the Chromium pinned by package-lock +
+  the fonts `--with-deps` installs) is the **only** environment that makes or compares reference pictures. Local runs
+  are not authoritative for pictures. The diagnostic line records browser and fonts on every run, so a future runner
+  image or Playwright update that changes the font is visible at once (the references are then remade the same way,
+  in the same pull request). The device font (San Francisco) cannot be rendered on Linux at all; the look on the
+  owner's devices is checked on the devices (done for printing; the approved look on Nov 23).
+- **Acceptance rule:** the references are replaced only because the review above shows the differences are lettering
+  only (accepted: environment, not design). A green check after the upload then proves only that the files are exact;
+  it is not, by itself, the proof that the design is unchanged. No tolerance is changed.
 
 ## Picture-by-picture review (Nov 29, evening; GitHub's own Nov 29 pictures, sent by the owner)
 
@@ -73,18 +96,3 @@ failure log (e.g. iPhone Accounting 358 × 1107, log: "received 1107"; reference
 
 **All 20 reviewed (Nov 29, ~9 PM Central): text drawing only, no page change.** Same code produced the Nov 25
 references exactly in the container's browser (20 of 20 match), which confirms that only the machine differs.
-
-**Root cause, refined:** the references were drawn with the **Inter** font, which is installed in the cloud container
-that made them (`fc-match sans-serif` → Inter). GitHub's machine has no Inter, so the page's font list
-(`-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif`) falls back to an Arial-like font; the
-browser version (Chrome 153 vs Chromium 141) adds small differences. Text wraps differently, so heights move by a few
-pixels. **No intended or unintended change to the pages** is visible in any picture reviewed. (On the owner's Mac the
-dashboard uses Apple's system font, which neither set shows.)
-
-**Next:** only 5 of the 20 reached this session as files (the others were shown, not saved; the tallest one was converted
-to JPG), so the exact files come in through GitHub instead: the owner uploads the 20 `.png` files from the unzipped
-folder to the branch `claude/screenshot-refs-ci` (folder `tests/specs/visual.spec.js-snapshots`); Claude opens the pull
-request. Then the references are replaced **with GitHub's own pictures, in one pull request**,
-each line of this table as its justification, and GitHub's Screenshots check itself proves the files are exact (it turns
-green only if they equal what GitHub draws). No tolerance is changed.
-

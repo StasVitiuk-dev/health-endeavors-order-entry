@@ -118,3 +118,21 @@ few days. Until that move, the account can still see Real Estate repositories; C
 rule). Each step (checking the role, reconnecting) is the owner's own action. `CLAUDE.md`'s line "also used for
 Real Estate OS" is corrected in a pull request once the move is done.
 
+**Verified read-only, Nov 29, ~9:30 PM Central (before proposing any reconnection):**
+
+| Question | Answer (source) |
+|---|---|
+| Account this session acts as | `StasVitiuk-dev` (GitHub `get_me`) |
+| Author of pull request #168 | `StasVitiuk-dev` (the pull request) |
+| Collaborators on this repository | **only `StasVitiuk-dev`, role admin** (collaborators list) |
+| `stasvitiuk-reos` on this repository | **not a collaborator at all** (it would need an invitation first) |
+| Reviewer the rules require | the code owner `@StasVitiuk-dev`, and the last push approved by someone other than its pusher (ruleset `protect-main`) |
+
+So the owner's choice needs **two separate access changes, each with its own approval and each done by the owner**:
+(1) invite `stasvitiuk-reos` to this repository with the **Write** role (not Admin, not Maintain), and it accepts;
+(2) connect Claude to GitHub with it (claude.ai → Settings → Connectors → GitHub). An account name alone isolates
+nothing: until the Real Estate project is moved, that account still reaches the Real Estate repositories, and
+(as far as known) the Claude GitHub connection is one per Claude login, so other Claude chats would use it too.
+Claude never opens a Real Estate repository. Neither change is a reason to bypass review: after (1) and (2), Claude's
+pull requests are authored by `stasvitiuk-reos`, the owner approves as code owner, and every rule stays on.
+

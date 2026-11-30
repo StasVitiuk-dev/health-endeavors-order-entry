@@ -48,7 +48,7 @@ The database decides from the order's own saved status, never from the caller's 
 - **Rights:** it runs with the program's own rights (no raised rights; the project's SQL safety check forbids
   them). The one new right: the service key may **add** a stock move; it still may never change or delete one.
   Undo takes that right back.
-- **Evidence:** `docs/ops/sql/local-test/paid_order_stock_test.mjs`, **39 of 39** (in the database suite). Two
+- **Evidence:** `docs/ops/sql/local-test/paid_order_stock_test.mjs`, **44 of 44** (in the database suite; 39 before the Nov 29 overselling section). Two
   deliberate breakages fail it: without the rule, 15 checks fail; with the "is it paid?" check removed (unpaid
   orders taken), 3 fail.
 
@@ -61,6 +61,31 @@ The database decides from the order's own saved status, never from the caller's 
 - **When you count the shelf**, count before the day's packing or after it, and add the bottles of paid orders
   still waiting to ship before comparing with "available". (No new screen is built for this now: optional,
   frozen.)
+
+## The overselling boundary: which system stops a sale of bottles you do not have (Nov 29 review)
+
+- **Shopify's own stock count is the checkout gate (authoritative for selling).** With "Track quantity" on and
+  "Continue selling when out of stock" off, Shopify lowers its own count at checkout and refuses a sale beyond it,
+  at that moment. The dashboard is **not** involved at checkout.
+- **The dashboard is not a gate.** Its import runs every 15 minutes (once the schedule is approved), so between two
+  runs it cannot see new orders, and it never writes to Shopify. Its "available" is the business's own book count,
+  lowered when the paid order arrives, once per line.
+- **Reconciliation (how the two are compared):** at launch, by hand: once a day, the owner compares Shopify's
+  quantity for the product with the dashboard's "available" (plus the bottles of paid orders not yet imported, if
+  any). An automatic comparison would need Shopify's `read_inventory` permission for the program: **a new permission,
+  not requested now, its own owner approval** if wanted later.
+- **Failure and retry:** if an import fails, lags, or Emergency stops it, Shopify still guards checkout; the next run
+  (or a catch-up run) brings the orders in and takes their bottles once (tested: interrupted runs, failed calls,
+  Emergency, catch-up). If the dashboard has too few bottles for a paid order, it takes **nothing** for that order
+  and names it ("not enough in stock"): the oversale is **detected**, not prevented.
+- **Smallest non-production proof** (`paid_order_stock_test.mjs`, section 9, with a **simulated** Shopify gate):
+  three buyers for two bottles within one import window. Shopify set right: Shopify sells 2 and refuses 1; the next
+  import takes 2 once and both counts end at 0. Shopify set wrong (continue selling on): 3 are sold; the dashboard
+  takes 2, never goes below zero, names the third as short, and the two counts disagree (0 vs −1). The simulated
+  Shopify behaviour is Shopify's documented behaviour, **not yet observed**: the fake-card test order confirms it.
+- **Production configuration that needs the owner's separate approval later (not changed now):** in Shopify, the
+  product's "Track quantity" on, "Continue selling when out of stock" off, and its quantity set to the real count of
+  filled bottles. No reservation policy is added: "available" goes down when paid, exactly as decided.
 
 ## Open questions (not decided, nothing invented)
 

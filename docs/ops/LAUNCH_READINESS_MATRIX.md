@@ -22,7 +22,7 @@ production.
 | A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite | owner runs Query C + `feature_flags` look (read-only) first, then 3 sittings |
 | A4 | Stock per order, Take / Give back (drafts 76/77) | Y | Y | Y | Y | Y | Y | N | N | N | `order_stock_moves_test.sh` (DB suite) | after A3 |
 | A5 | Shopify orders saved once, path B (drafts 78/79) **with the Nov 29 out-of-order guard** | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | program 59/59, rehearsal 55/55 (old code failed 6) | merge #168 (blocked by B1), then owner's step 1 |
-| A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29) | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | `paid_order_stock_test.mjs` 39/39; deliberate breakages fail it | merge #168, then after A4 + A5 |
+| A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29, CONFIRMED) | Y | Y | **pending** (#168) | N | Y | Y | N | N | N | `paid_order_stock_test.mjs` 44/44 (incl. the overselling boundary, simulated Shopify gate); page journey `order-journey-pg-ext29.spec.js` | merge #168, then after A4 + A5; Shopify's own stock settings: owner approval later |
 | A7 | The order program (Edge Function), read-only Shopify app, secrets | Y | Y (Node, stand-in for Deno) | Y (wrapper 21/21) | partly (#167; #168 pending) | — | wrapper only | N | N | N | `shopify_orders_edge_test.mjs` | owner creates the app; Claude guides the deploy |
 | A8 | The 15-minute schedule for the program | N (drafted at that sitting) | N | N | N | N | N | N | N | N | — | needs the read-only `pg_extension` look (item 24, step 3) |
 | A9 | Request keys + switch (drafts 19, 27) | Y | Y | Y | Y | Y | Y | N | N | N | item 21 | after A3 |
@@ -38,9 +38,9 @@ order lines' Shopify ids and order times when any exist.
 
 | # | Item | State | Evidence | Blocker / next |
 |---|---|---|---|---|
-| B1 | **Merging without bypass** | **BLOCKED** | the session acts as the owner's own GitHub account (re-checked Nov 29), so the owner cannot approve Claude's pull requests | owner's decision (Nov 29): `stasvitiuk-reos` becomes Health Endeavors-only (Real Estate moves to another account in a few days); owner checks its Write role, then connects Claude with it (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9) |
+| B1 | **Merging without bypass** | **BLOCKED** | verified Nov 29: session = `StasVitiuk-dev`; #168 author = `StasVitiuk-dev`; only collaborator = `StasVitiuk-dev` (admin); `stasvitiuk-reos` is **not** a collaborator | owner's choice: `stasvitiuk-reos`, Health Endeavors only. Needs two owner-approved access changes: invite it with **Write**, then connect Claude with it (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9) |
 | B2 | Pull request #168 (this bundle) | open; CI running on `202abbb` | — | B1 |
-| B3 | Red "Screenshots" check | **red** (informational) | browser drift, `SCREENSHOT_CHECK_2026-11-29.md` | owner downloads the Nov 29 picture set (1 min) |
+| B3 | Red "Screenshots" check | **red** (informational) | measured cause: fallback font (Inter here, Liberation Sans on GitHub) + browser 153 vs 141; all 20 reviewed visually: lettering only (`SCREENSHOT_CHECK_2026-11-29.md`) | exact files missing: owner uploads the 20 `.png` to `claude/screenshot-refs-ci` |
 | B4 | Revenue figures correct for refunds and unpaid orders | **N** (today's rule overstates) | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` | owner + accountant (5 questions) |
 | B5 | Stock timing | **decided: when paid** (Nov 29) | `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md` | sub-questions S1–S4 |
 | B6 | Customer messages: which system sends what | Shopify + the outside job **?** | `CUSTOMER_MESSAGING_MAP.md` | owner/maintainer evidence on the Customer Notification Agent |
@@ -49,7 +49,7 @@ order lines' Shopify ids and order times when any exist.
 | B9 | Packing slips, 4×6 and Letter printing | **printing confirmed by the owner (done)**; switch `he_order_slips` off | owner's printer tests | switched on at launch |
 | B10 | Daily recap print (12:02 AM timer) | set up, off until launch | owner, Nov 26 | switch on at launch |
 | B11 | Import health on the dashboard | N (the program's run report is in Supabase's function logs only) | — | small view, only if it fits (plan) |
-| B12 | Dashboard pages against the staging database, end to end | **N** | — | Claude, autonomous (plan, Dec 1) |
+| B12 | Dashboard pages against the staging database, end to end | **Y (local)**, Nov 29 | `tests/specs/order-journey-pg-ext29.spec.js`: paid order → stock taken once by itself → Orders card "taken" → packing slip from the database → cancelled → no stock back by itself → Give back once; fails when drafts/80 is left out. Runs only with the local Postgres (skips on GitHub, by design) | money pages for refunds stay today's rule (B4) |
 | B13 | Real Shopify + hosted function + scheduler together | **N** (never run) | — | the test order (production) or a non-production chain (owner accounts) |
 
 ## C. Product and store (outside the dashboard; not proven by dashboard tests)
