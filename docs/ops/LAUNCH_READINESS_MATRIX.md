@@ -1,4 +1,4 @@
-# Launch readiness matrix (the one authoritative page) — as of Mon Nov 30, 2026, 1:40 AM, Central
+# Launch readiness matrix (the one authoritative page) — as of Mon Nov 30, 2026, about 5 AM, Central
 
 Status: **CURRENT.** This page replaces, for launch readiness, `PRODUCTION_READINESS_MATRIX.md` (historical, Oct),
 `READINESS_GATE.md` and the readiness rows of older pages. Dates are **America/Chicago**. Plan and dates:
@@ -19,12 +19,12 @@ production.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | A1 | Steps 0, A, A2, 18, 19 (helpers, shared settings, history search path, backup reports table) | Y | Y | Y | Y | Y | Y | **Y** | Y | **Y** | owner's read-only checks, Nov 26–27 (`PRODUCTION_CHANGE_LOG.md`) | — |
 | A2 | FIX 3 (visitors cannot run owner-rights functions) | Y | Y | Y | Y | Y | Y | **Y** | — | **Y** | owner, Nov 27 8:34 PM; 24-hour job check Nov 29 12:13 AM | privacy log at the first real order |
-| A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite | owner runs Query C + `feature_flags` look (read-only) first, then 3 sittings |
+| A3 | Stock functions R1–R5 + switches + PO guard (drafts 10, 21, 17) | Y | Y | Y | Y | Y | Y | N | N | N | `production_shape_install_test.sh` 36/36; DB suite; every owner after-check as printed: `owner_readonly_checks_test.sh` 20/20 (Nov 30, #176) | owner runs Query C **version 4** (#176: version 3 stopped if any of four unconfirmed tables was missing) + `feature_flags` look (read-only) first, then 3 sittings |
 | A4 | Stock per order, Take / Give back (drafts 76/77) | Y | Y | Y | Y | Y | Y | N | N | N | `order_stock_moves_test.sh` (DB suite) | after A3 |
 | A5 | Shopify orders saved once, path B (drafts 78/79) **with the Nov 29 out-of-order guard** | Y | Y | Y (#170) | **Y** (#170, Nov 30) | Y | Y | N | N | N | program 59/59, rehearsal 55/55 (old code failed 6) | owner's step 1 (item 24) |
 | A6 | **Stock when paid** (drafts 80/81, owner's rule of Nov 29, CONFIRMED) | Y | Y | Y (#170) | **Y** (#170, Nov 30) | Y | Y | N | N | N | `paid_order_stock_test.mjs` 44/44 (incl. the overselling boundary, simulated Shopify gate); page journeys `order-journey-pg-ext29.spec.js` (cancel and refund) | after A4 + A5; Shopify's own stock settings: owner approval later |
-| A7 | The order program (Edge Function), read-only Shopify app, secrets | Y (**Nov 30:** Dev Dashboard app, 24-hour key, stops on any `write_` permission) | Y (Node, stand-in for Deno; wrapper 33/33) | wrapper 21/21 (#167); the Nov 30 change **pending** | partly (#167, #170; the Nov 30 change in #172) | — | wrapper only | N | N | N | `shopify_orders_edge_test.mjs` | owner creates the app in Shopify's Dev Dashboard; Claude guides the deploy (item 24, "Step 2") |
-| A8 | The 15-minute schedule for the program (drafts/82/83, Nov 30) | Y | Y (stand-ins for pg_cron, pg_net, Vault) | **pending** | N | N | N | N | N | N | `shopify_sync_schedule_test.sh` 41/41; two deliberate breakages fail it | after A7; the read-only `pg_extension` look first; the owner types two Vault secrets (item 24, "Step 3") |
+| A7 | The order program (Edge Function), read-only Shopify app, secrets | Y (**Nov 30:** Dev Dashboard app, 24-hour key, stops on any `write_` permission) | Y (Node, stand-in for Deno; wrapper 33/33) | Y (#172: 4,090 passed, 0 failed) | **Y** (#172, Nov 30) | — | wrapper only | N | N | N | `shopify_orders_edge_test.mjs` | owner creates the app in Shopify's Dev Dashboard; Claude guides the deploy (item 24, "Step 2") |
+| A8 | The 15-minute schedule for the program (drafts/82/83, Nov 30) | Y | Y (stand-ins for pg_cron, pg_net, Vault) | Y (#172; database suite ✓) | **Y** (#172, Nov 30) | N | N | N | N | N | `shopify_sync_schedule_test.sh` 41/41; two deliberate breakages fail it | after A7; the read-only `pg_extension` look first; the owner types two Vault secrets (item 24, "Step 3") |
 | A9 | Request keys + switch (drafts 19, 27) | Y | Y | Y | Y | Y | Y | N | N | N | item 21 | after A3 |
 | A10 | Nightly integrity check (drafts 23, 25, 29) | Y | Y | Y | Y | Y | Y | N | N | N | item 22 | decision X8-D4; draft 13 waits for N4 |
 | A11 | Stock-count approval, staff see POs, partial receiving (34, 44, 40) | Y | Y | Y | Y | Y | Y | N | N | N | items 2, 7, 5 | not on the critical path (see plan) |
@@ -39,12 +39,12 @@ order lines' Shopify ids and order times when any exist.
 | # | Item | State | Evidence | Blocker / next |
 |---|---|---|---|---|
 | B1 | **Merging without bypass** | **Y (resolved Nov 30, 12:10 AM)** | collaborators: `StasVitiuk-dev` admin, `healthendeavors-claude` write; the session acts as `healthendeavors-claude` and sees only this repository; `stasvitiuk-reos` is Real Estate only (`GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §10) | owner approves and merges each pull request normally |
-| B2 | The Dec 3 bundle (#170, was #168) | **merged by the owner, Mon Nov 30, about 1:21 AM**, approved normally (no bypass) | `c5a60aa`: GitHub green (4,081 passed, 0 failed) | next: #171 (lost-press fix), then #172 (path B steps 2 and 3) |
+| B2 | Today's pull requests | **all merged by the owner, Mon Nov 30**, each approved normally (no bypass): #170 (Dec 3 bundle, about 1:21 AM), #171 (lost-press fix, about 2:05 AM), #172 (path B steps 2 and 3, about 3:02 AM), #173 (revenue label, about 3:03 AM) | each green on GitHub before merging (4,075–4,090 passed, 0 failed) | next: the read-only Query C + `feature_flags` look (owner, 10 min) |
 | B3 | Red "Screenshots" check | **red** (informational) | measured cause: fallback font (Inter here, Liberation Sans on GitHub) + browser 153 vs 141; all 20 reviewed visually: lettering only (`SCREENSHOT_CHECK_2026-11-29.md`) | exact files missing: owner uploads the 20 `.png` to `claude/screenshot-refs-ci` |
-| B4 | Revenue figures correct for refunds and unpaid orders | **N** (today's rule overstates) | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` | owner + accountant (5 questions) |
+| B4 | Revenue figures correct for refunds and unpaid orders | **N** (today's rule overstates); **the label option is merged** (#173, switch "Revenue: show what it includes", off) | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` §3b | owner + accountant (5 questions); at go/no-go, the label if no answer yet |
 | B5 | Stock timing | **decided: when paid** (Nov 29) | `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md` | sub-questions S1–S4 |
 | B6 | Customer messages: which system sends what | Shopify + the outside job **?** | `CUSTOMER_MESSAGING_MAP.md` | owner/maintainer evidence on the Customer Notification Agent |
-| B7 | Backups | nightly job green (REPORTED by owner) · **restore never tested: ?** | — | one restore drill (owner; Claude guides; backups unchanged) |
+| B7 | Backups | nightly job green (REPORTED by owner) · **restore never tested: ?** | — | one restore drill (owner; Claude guides; backups unchanged). Step by step since Nov 30 (#175): `RECOVERY_AND_BACKUP_READINESS.md` §4, level 1 (1 minute, read-only) or level 2 (throwaway project) |
 | B8 | Rollback practice | N | `LAUNCH_DAY_ROLLBACK_PRACTICE.md` | owner, 15 min (B1 resolved, so the merge part can be practised) |
 | B9 | Packing slips, 4×6 and Letter printing | **printing confirmed by the owner (done)**; switch `he_order_slips` off | owner's printer tests | switched on at launch |
 | B10 | Daily recap print (12:02 AM timer) | set up, off until launch | owner, Nov 26 | switch on at launch |

@@ -31,6 +31,14 @@ create "Develop apps" apps, so the program now uses a Dev Dashboard app's 24-hou
 change the store (wrapper 33/33); click-by-click guide in item 24. On branch `claude/path-b-steps-2-3`, its pull
 request opened after #170 is merged.
 
+**Update, Mon Nov 30, overnight (owner asleep until 2 PM; nothing installed, merged or sent):** #170–#173 merged by the
+owner (no bypass). Two problems found in the guides **before** they were used: Query C (the first sitting) would have
+stopped with an error if any of four never-confirmed tables was missing (version 4 in **#176**), and the sitting guides
+omitted drafts/80 and drafts/82 (added in #176, with a tested read-only check). A new database test runs every owner
+after-check exactly as printed (20/20). **#175** brings the test order (Dec 9–10), the restore drill (Dec 6), the
+launch-day go/no-go and the Shopify guide up to date, and adds a send-ready accountant email. Owner's next step: merge
+#174, #176, #175, then Query C.
+
 **Still being tested:** GitHub's checks on #168's newest commit (the fix for its own write-path inventory slip, the
 refund journey and these records, pushed as one batch after the `b915aaa` run finished).
 
