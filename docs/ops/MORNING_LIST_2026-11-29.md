@@ -33,8 +33,8 @@ installed yet, so nothing live was affected. Each fix has a test that fails on t
 
 | # | Question | Unblocks | Effort |
 |---|---|---|---|
-| 1 | ~~Which day does the lab send the product list?~~ **Answered Nov 30:** one product at launch, $36.99 with free shipping, photos and barcode ready (`OWNER_DECISION_2026-11-30_LAUNCH_PRODUCT.md`). **Still waiting:** the SKU (your partner) and the final ingredient list (the lab) | the store (R8) | — |
-| 2 | ~~Path A or path B?~~ **Answered Nov 30: path B** (the old "Shopify Order Sync" in the backups repository is Disabled and stays so). Verified in staging; review package in `sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`. **Next:** your approval of step 1 (the database step), separately from steps 2–4 | "every order lands on the dashboard" | read item 24 |
+| 1 | ~~Which day does the lab send the product list?~~ **Answered Nov 29:** one product at launch, $36.99 with free shipping, photos and barcode ready (`OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md`). **Still waiting:** the SKU (your partner) and the final ingredient list (the lab) | the store (R8) | — |
+| 2 | ~~Path A or path B?~~ **Answered Nov 29: path B** (the old "Shopify Order Sync" in the backups repository is Disabled and stays so). Verified in staging; review package in `sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`. **Next:** your approval of step 1 (the database step), separately from steps 2–4 | "every order lands on the dashboard" | read item 24 |
 | 3 | **When should an order take its bottles off stock: when paid, or when shipped?** (recommendation: when paid, as Shopify does) | using Stock per order | one word |
 | 4 | **Stock steps in the launch: yes / not yet?** (`sql-review/ITEM_20_STOCK_STEPS_R1_R5.md`; recommendation: yes) | the database evenings | one word |
 | 5 | **Tax:** your Illinois sales tax registration and the rate you charge (or your accountant's answer) | Shopify taxes, invoices | accountant |

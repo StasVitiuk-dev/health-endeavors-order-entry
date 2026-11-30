@@ -210,7 +210,7 @@ const sync = (shop, db, now) => C.runSync({ fetchJson: shop.fn, db: db || servic
   q('alter table orders drop constraint if exists orders_channel_external_order_id_key; drop index if exists orders_channel_external_order_id_key');
   ok('without the one-order-per-Shopify-id rule, drafts/78 stops', file(D('78_DRAFT_shopify_orders.sql')), 3);
   ok('  and created nothing', q("select count(*) from pg_proc where proname = 'save_shopify_order'"), '0');
-  // Nov 30: a column of the same name that this file did not make (someone else's) stops the install, changing nothing
+  // Nov 29: a column of the same name that this file did not make (someone else's) stops the install, changing nothing
   for (const [tbl, col] of [['order_items', 'external_line_id'], ['orders', 'external_updated_at']]) {
     run('postgres', 'drop database if exists ' + DB + ' with (force)');
     run('postgres', 'create database ' + DB + ' template ' + SRC);

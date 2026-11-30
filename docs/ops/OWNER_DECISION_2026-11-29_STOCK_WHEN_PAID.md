@@ -1,6 +1,6 @@
-# Owner decision: stock goes down when the order is PAID (Nov 30, 2026)
+# Owner decision: stock goes down when the order is PAID (Nov 29, 2026)
 
-Status: **CURRENT business rule** (owner, Nov 30, 2026). **Not installed, not switched on.** This records the rule
+Status: **CURRENT business rule** (owner, Nov 29, 2026). **Not installed, not switched on.** This records the rule
 and the non-production work that implements it; every production step still needs its own written approval.
 
 The owner's words: "reduce the available-to-sell bottle stock WHEN THE ORDER IS PAID, so those bottles cannot be
@@ -45,7 +45,10 @@ The database decides from the order's own saved status, never from the caller's 
   are taken once when it is switched back on.
 - **Undo (drafts/81):** automatic taking stops; every stock record and the shelf number stay as they are; the
   Take button works as before.
-- **Evidence:** `docs/ops/sql/local-test/paid_order_stock_test.mjs`, **36 of 36** (in the database suite). Two
+- **Rights:** it runs with the program's own rights (no raised rights; the project's SQL safety check forbids
+  them). The one new right: the service key may **add** a stock move; it still may never change or delete one.
+  Undo takes that right back.
+- **Evidence:** `docs/ops/sql/local-test/paid_order_stock_test.mjs`, **39 of 39** (in the database suite). Two
   deliberate breakages fail it: without the rule, 15 checks fail; with the "is it paid?" check removed (unpaid
   orders taken), 3 fail.
 

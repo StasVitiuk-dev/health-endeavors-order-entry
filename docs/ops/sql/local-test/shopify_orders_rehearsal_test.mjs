@@ -1,5 +1,5 @@
-// LOCAL STAGING REHEARSAL (2026-11-30). Never contacts Shopify or Supabase; nothing is sent to anyone.
-// R9 path B as the owner asked on Nov 30 ("prepare and verify it in staging first"): the real order program
+// LOCAL STAGING REHEARSAL (2026-11-29). Never contacts Shopify or Supabase; nothing is sent to anyone.
+// R9 path B as the owner asked on Nov 29 ("prepare and verify it in staging first"): the real order program
 // core (docs/ops/edge-drafts/shopify-orders-sync/sync-core.mjs) against MADE-UP Shopify replies, writing
 // through drafts/78 as the database's own service role, on a throwaway copy of the production-shape
 // database, with drafts/76 (stock per order) installed. Every order is SYNTHETIC.
@@ -15,11 +15,11 @@
 //   F no customer messaging: the program talks only to (made-up) Shopify with read-only queries and to the
 //     two database calls it needs; no other table in the database gets a row; no customer details are kept
 //   G undo (drafts/79) keeps every order, line and total
-//   I (Nov 30) stale and out-of-order updates: an older Shopify snapshot (a late or overlapping run) never
+//   I (Nov 29) stale and out-of-order updates: an older Shopify snapshot (a late or overlapping run) never
 //     overwrites a newer one, one after another or at the same moment
-//   J (Nov 30) an interrupted run, a failed Shopify call or a failed save: nothing is lost or doubled, and
+//   J (Nov 29) an interrupted run, a failed Shopify call or a failed save: nothing is lost or doubled, and
 //     the next run finishes the job
-//   K (Nov 30) an unknown SKU: the order and its line are saved, Take refuses and names it, stock is unchanged
+//   K (Nov 29) an unknown SKU: the order and its line are saved, Take refuses and names it, stock is unchanged
 // Usage: node shopify_orders_rehearsal_test.mjs -h /var/tmp/hepg -p 5499 -U postgres   (source db: he_real)
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -210,7 +210,7 @@ const qtyOf = (n) => q("select string_agg(quantity::text, ',') from order_items 
   ok('a catch-up run looking 10 days back brings nothing twice', [rCatch.created, rCatch.lines_added], [0, 0]);
   // the catch-up above was fed the ORIGINAL (older) snapshots of the refunded and cancelled orders
   // revenue: the $221.94 after the cancellations plus #2007 ($36.99, placed during the stop) = $258.93
-  ok('  and its older snapshots of refunded and cancelled orders change nothing back (Nov 30 guard)',
+  ok('  and its older snapshots of refunded and cancelled orders change nothing back (Nov 29 guard)',
      [statusOf(7001), statusOf(7002), statusOf(7003), statusOf(7005), statusOf(7006), qtyOf(7003), qtyOf(7006), picture().revenue],
      ['partially_refunded 73.98', 'refunded 36.99', 'partially_refunded 110.97', 'cancelled 36.99', 'cancelled 73.98', '2', '0', 258.93]);
 

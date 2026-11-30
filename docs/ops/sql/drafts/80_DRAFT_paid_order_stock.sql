@@ -1,18 +1,18 @@
--- DRAFT (2026-11-30). NOT INSTALLED. PRODUCTION CHANGE: needs the owner's written approval. DO NOT RUN until then.
+-- DRAFT (2026-11-29). NOT INSTALLED. PRODUCTION CHANGE: needs the owner's written approval. DO NOT RUN until then.
 -- @@ metadata (generated from docs/ops/sql/MANIFEST.json by `npm run sql:headers`; do not edit by hand) @@
--- @migration:   80   (PRODUCTION-CHANGE-DRAFT, step Stock taken off when a Shopify order is paid (the owner's rule of Nov 30; R9 path B only))
+-- @migration:   80   (PRODUCTION-CHANGE-DRAFT, step Stock taken off when a Shopify order is paid (the owner's rule of Nov 29; R9 path B only))
 -- @environment: production only after the owner's written approval; tested on the local throwaway database
 -- @depends-on:  76, 78
 -- @risk:        MEDIUM
--- @precheck:    stops, changing nothing, if drafts/76 or drafts/78 (with the Shopify 'last changed' time) is not installed, if the service key's role is missing, or if inventory_adjustments.adjusted_by may not be empty
--- @effect:      adds _he_paid_order_stock(order) for the order program only (the service key): a paid or partly refunded Shopify order takes its bottles off 'available' once per line, with the same record as the Take button (drafts/76); all or nothing per order; an unknown SKU or too few bottles takes nothing and is named; never gives bottles back
+-- @precheck:    stops, changing nothing, if drafts/76 or drafts/78 (with the Shopify 'last changed' time) is not installed, if the service key's role or its default rights on stock are missing, or if inventory_adjustments.adjusted_by may not be empty
+-- @effect:      adds _he_paid_order_stock(order) for the order program only (the service key): a paid or partly refunded Shopify order takes its bottles off 'available' once per line, with the same record as the Take button (drafts/76); all or nothing per order; an unknown SKU or too few bottles takes nothing and is named; never gives bottles back; lets the service key add (never change or delete) a stock move
 -- @postcheck:   local-test/paid_order_stock_test.mjs passes on a throwaway copy; in production: the function exists, visitors and signed-in people cannot run it, the service key can
 -- @rollback:    drafts/81
 -- @@ end metadata @@
 -- Rollback: 81_DRAFT_rollback_paid_order_stock.sql.
 -- Tested only on the local throwaway database (local-test/paid_order_stock_test.mjs).
 --
--- Why: the owner's rule of Nov 30, 2026 (CURRENT, docs/ops/OWNER_DECISION_2026-11-30_STOCK_WHEN_PAID.md):
+-- Why: the owner's rule of Nov 29, 2026 (CURRENT, docs/ops/OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md):
 -- "reduce the available-to-sell bottle stock WHEN THE ORDER IS PAID, so those bottles cannot be sold to
 -- somebody else." Until now the dashboard's stock went down only when the owner pressed Take (drafts/76).
 --
@@ -33,8 +33,9 @@
 --     (open question S1 in the decision page);
 --   * Shopify's own stock count is not touched (this program only reads Shopify).
 -- Who: only the database's own service key (the order program) can run it; nobody signed in, no visitor.
--- It runs with the rights of its owner (security definer) because the service key may only READ the
--- stock-move record (drafts/76); it checks the order's own saved status itself, never the caller's word.
+-- It runs with the caller's own rights (security invoker, like every function here). drafts/76 let the service
+-- key only READ the stock-move record; this step lets it ADD a move too (never change or delete one), which is
+-- all an automatic take needs. It checks the order's own saved status itself, never the caller's word.
 -- Depends on drafts/76 (stock per order) and drafts/78 (Shopify orders): stops, changing nothing, without them.
 -- Safe to run twice.
 
@@ -50,10 +51,14 @@ begin
   end if;
   if to_regprocedure('public.save_shopify_order(jsonb)') is null
      or not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'orders' and column_name = 'external_updated_at') then
-    missing := missing || 'drafts/78 of Nov 30 (Shopify orders, with the "last changed" time)'::text;
+    missing := missing || 'drafts/78 of Nov 29 (Shopify orders, with the "last changed" time)'::text;
   end if;
   if not exists (select 1 from pg_roles where rolname = 'service_role') then
     missing := missing || 'the role service_role (the database''s own service key)'::text;
+  elsif not has_table_privilege('service_role', 'public.inventory', 'SELECT, INSERT, UPDATE')
+        or not has_table_privilege('service_role', 'public.inventory_adjustments', 'INSERT')
+        or not has_table_privilege('service_role', 'public.products', 'SELECT') then
+    missing := missing || 'the service key''s right to read products, change stock and add stock history (Supabase gives it by default)'::text;
   end if;
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'inventory_adjustments' and column_name = 'adjusted_by' and is_nullable = 'YES') then
     missing := missing || 'inventory_adjustments.adjusted_by that may be empty (an automatic move has no person)'::text;
@@ -67,7 +72,7 @@ end $pre$;
 create or replace function public._he_paid_order_stock(p_order_id uuid)
 returns jsonb
 language plpgsql
-security definer
+security invoker
 set search_path = public, pg_temp
 as $$
 declare
@@ -146,14 +151,22 @@ end $$;
 comment on function public._he_paid_order_stock(uuid) is 'Health Endeavors drafts/80: stock taken off when a Shopify order is paid';
 
 -- Only the order program (the service key) runs it; visitors and signed-in people are named (FIX 3 rule).
+-- Supabase gives every new function to the service key by itself (as for save_shopify_order, drafts/78), so no
+-- execute right is granted here; the check below makes sure of it, and undoes the whole step if not.
 revoke all on function public._he_paid_order_stock(uuid) from public, anon, authenticated;
-grant execute on function public._he_paid_order_stock(uuid) to service_role;
+-- The service key may now ADD a stock move (an automatic take); it still may never change or delete one.
+grant insert on public.order_stock_moves to service_role;
 
 do $post$
 begin
   if has_function_privilege('anon', 'public._he_paid_order_stock(uuid)', 'execute')
      or has_function_privilege('authenticated', 'public._he_paid_order_stock(uuid)', 'execute')
-     or not has_function_privilege('service_role', 'public._he_paid_order_stock(uuid)', 'execute') then
+     or not has_function_privilege('service_role', 'public._he_paid_order_stock(uuid)', 'execute')
+     or not has_table_privilege('service_role', 'public.order_stock_moves', 'INSERT')
+     or has_table_privilege('service_role', 'public.order_stock_moves', 'UPDATE')
+     or has_table_privilege('service_role', 'public.order_stock_moves', 'DELETE')
+     or not has_table_privilege('service_role', 'public.inventory', 'SELECT, INSERT, UPDATE')
+     or not has_table_privilege('service_role', 'public.inventory_adjustments', 'INSERT') then
     raise exception 'Install stopped, nothing was changed: the rights on _he_paid_order_stock are not as written.' using errcode = '42501';
   end if;
 end $post$;

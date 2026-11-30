@@ -1,4 +1,4 @@
-// R9 path B (Nov 30): the order program's Edge Function wrapper (docs/ops/edge-drafts/shopify-orders-sync/index.ts),
+// R9 path B (Nov 29): the order program's Edge Function wrapper (docs/ops/edge-drafts/shopify-orders-sync/index.ts),
 // run with a stand-in for Supabase's runtime and a recording stand-in for the network
 // (docs/ops/sql/local-test/shopify_orders_edge_test.mjs; it needs the repository's TypeScript, which the browser
 // jobs install and the database job does not). Proves who may start the program, which secrets it needs, the

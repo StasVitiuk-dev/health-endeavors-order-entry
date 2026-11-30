@@ -1,0 +1,54 @@
+# The red "Screenshots" check: what it is, what is proven, what is left (Nov 29, 2026)
+
+Status: **CURRENT. The check is still red. Nothing was replaced, no tolerance was changed, nothing was bypassed.**
+The physical printing result the owner confirmed (Rollo 4×6 and Brother Letter) is **done** and is not affected:
+this check takes pictures of the screen only, never of a print.
+
+## What the check does
+
+`tests/specs/visual.spec.js` takes 20 pictures with made-up data and a frozen clock (8 pages, the login screen and
+dark-mode Orders; desktop and iPhone size) and compares them with the reference pictures in
+`tests/specs/visual.spec.js-snapshots/` (last made **Nov 25**, commit `5a96410`). On GitHub it runs as
+"Screenshots (informational)"; it is allowed to fail without stopping the other checks, which is why it can stay red.
+
+## What GitHub reports (run 1044, commit `7522f7f`, Nov 29)
+
+**All 20 pictures differ**, on every page and at both sizes, the login screen included. Typical: 1–5% of the pixels,
+and heights a few pixels off (iPhone Orders 1736 → 1744 px, Accounting 1148 → 1107 px, Tasks 977 → 981 px).
+
+## What is proven (Nov 29)
+
+1. **Same code, same pictures, in the browser the references were made with.** The same 20 comparisons run in this
+   session with today's code (branch head `5280a53`): **20 of 20 match the Nov 25 references exactly.** So
+   nothing that changed on the pages since Nov 25 (59 lines of `owner-login.html`, 14 lines of CSS) shows up in
+   these 20 pictures.
+2. **The browser is different.** The references were made in this cloud container with **Chrome 153**
+   (`/opt/pw-browsers`, revision 1243). GitHub uses the Chromium that the project's lock file pins: Playwright
+   1.56.1, revision 1194, **Chromium 141.0.7390.37**. Different versions draw text a little differently (letter
+   widths, line heights), which moves every line by a pixel or so and changes heights: exactly the pattern above.
+3. This is the cause the test file itself already names (Nov 27 note at the top of `visual.spec.js`): reference
+   pictures must be made **in GitHub's browser**, not on another machine.
+
+**Conclusion: rendering drift from the browser version, not an intended appearance change.** That is a strong
+inference from (1) and (2), but it is **not yet checked picture by picture in GitHub's browser**, so the check stays
+red and the references stay unchanged until it is.
+
+## What is left (one of these, the owner chooses)
+
+- **A. (about 1 minute, recommended)** Download the pictures GitHub already made in its own browser on Nov 29: open
+  https://github.com/StasVitiuk-dev/health-endeavors-order-entry/actions/runs/46313727406 → scroll to **Artifacts** →
+  `screenshots-6725963…` (2.6 MB, made-up data only, available until **Dec 6**) → attach the .zip in the chat.
+  Claude then compares each of the 20 new pictures with the old one, writes one line per picture (text-only
+  difference, or a real change and which), and commits only pictures it can justify, in a pull request you review.
+- **B.** Allow this session to download Google's Chrome for Testing 141.0.7390.37 (the same build GitHub uses) into
+  its scratch folder, to reproduce GitHub's pictures here. This session's safety check refused that download on
+  Nov 29, so it needs your explicit yes.
+
+Why Claude cannot fetch the GitHub file itself: the download is served from a storage address this session's
+network does not allow (it answers 403). Asking to widen the network is a change you approve, not one Claude makes.
+
+## Afterwards
+
+Once the references are made in GitHub's browser and justified, the check turns green and again catches real look
+changes. Then: whenever Playwright (and so its Chromium) is updated in the lock file, the references are remade the
+same way in the same pull request.

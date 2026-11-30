@@ -1,9 +1,9 @@
 # Review item 24 — Shopify orders saved once (R9 path B: draft 78 and the order program)
 
-Status: **OWNER DECISION (Nov 30, 2026): path B chosen.** Prepared and **verified in staging** (the local
+Status: **OWNER DECISION (Nov 29, 2026): path B chosen.** Prepared and **verified in staging** (the local
 production-shape copy, see "Staging rehearsal" below). **Nothing is installed, deployed, scheduled or switched on.**
 Every production step below needs its **own separate written approval** from the owner; the owner's words of
-Nov 30: "Wait for my separate approval before production database changes or activation." The old order sync
+Nov 29: "Wait for my separate approval before production database changes or activation." The old order sync
 in the backups repository stays **Disabled**; nothing here touches the backups repository or the backups.
 
 ## What it does, in plain words
@@ -27,7 +27,7 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 5. It obeys the dashboard's own **Shopify Order Sync** switch (Feature Flags): while that is off it asks
    Shopify nothing and writes nothing, and **System mode → Emergency** (which turns that switch off) stops it
    too. The switch stays off until the test order.
-6. Stock: the owner chose **"when paid"** (Nov 30, `OWNER_DECISION_2026-11-30_STOCK_WHEN_PAID.md`). With
+6. Stock: the owner chose **"when paid"** (Nov 29, `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md`). With
    drafts/80 installed, a paid order takes its bottles off "available" once, with the same record as the Take
    button (item 23); without drafts/80, the importer never changes stock and the button is the only way.
 
@@ -47,10 +47,10 @@ repository) is off or broken, this is the replacement, prepared in advance so it
 
 | File | Lines | Fingerprint (SHA-256, first 16) |
 |---|---|---|
-| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 242 | `6c94ae6062a6cfa4` |
-| `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 55 | `3ef4038720be869b` |
-| `docs/ops/sql/drafts/80_DRAFT_paid_order_stock.sql` (stock when paid, Nov 30) | 161 | `ad8cbd31f6b35ca7` |
-| `docs/ops/sql/drafts/81_DRAFT_rollback_paid_order_stock.sql` (undo of 80) | 33 | `2dd69a44d7a77f27` |
+| `docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql` (Shopify orders saved once) | 242 | `2a432c8dbc80d4db` |
+| `docs/ops/sql/drafts/79_DRAFT_rollback_shopify_orders.sql` (undo of 78) | 55 | `9fd817ddcdd0d33a` |
+| `docs/ops/sql/drafts/80_DRAFT_paid_order_stock.sql` (stock when paid, Nov 29) | 174 | `49aaa80e07bdc293` |
+| `docs/ops/sql/drafts/81_DRAFT_rollback_paid_order_stock.sql` (undo of 80) | 41 | `0cceaf23307683ed` |
 
 The program: `docs/ops/edge-drafts/shopify-orders-sync/` (`index.ts`, `sync-core.mjs`).
 
@@ -58,7 +58,7 @@ It stops by itself, changing nothing, if your orders or order lines differ from 
 showed, if the rule "one order per Shopify order id" is missing, if the database's service key may not read
 and write orders (Supabase gives it that by default), or if the service key would not be allowed to run the
 new function. Only the program can run it: visitors and signed-in people (you included) are refused by
-name. Tested on a throwaway copy with made-up Shopify answers: 59 of 59 checks (Nov 29: newest first in a busy stretch; Nov 30: a column it did not create stops it)
+name. Tested on a throwaway copy with made-up Shopify answers: 59 of 59 checks (Nov 29: newest first in a busy stretch; Nov 29: a column it did not create stops it)
 (`docs/ops/sql/local-test/shopify_orders_test.mjs`); it installs in its place on a copy shaped like your
 real database (`production_shape_install_test.sh`, 36 of 36 with drafts/80).
 
@@ -68,7 +68,7 @@ real database (`production_shape_install_test.sh`, 36 of 36 with drafts/80).
    "Health Endeavors drafts/78: the Shopify line id".
 2. **One new unique rule** `order_items_external_line_key` on `(order_id, external_line_id)`: one line per
    Shopify line per order, so a line can never be written twice. Existing lines (all empty) are not affected.
-2b. **One new column** `orders.external_updated_at` (timestamp, empty for every existing order; added Nov 30),
+2b. **One new column** `orders.external_updated_at` (timestamp, empty for every existing order; added Nov 29),
    with the comment "Health Endeavors drafts/78: when Shopify last changed the order": the time of the newest
    Shopify snapshot saved. An **older** snapshot (a run that read Shopify earlier and finishes later, or two
    schedules overlapping) is left alone, order and lines, and the run counts it as `older_skipped`; a save
@@ -98,7 +98,7 @@ scheduled job is added. The existing history trigger records every order and lin
 The program contacts exactly two addresses: your store's Shopify Admin API and your Supabase project (proven
 by `shopify_orders_edge_test.mjs`, which refuses every other address).
 
-## Staging rehearsal (Nov 30)
+## Staging rehearsal (Nov 29)
 
 "Staging" here is what exists without new accounts: a **throwaway copy of the database built in the shape of
 production** (from the owner's Query A), the **real program code** (core and wrapper), and **made-up Shopify
@@ -108,11 +108,11 @@ need new accounts, so they are the owner's choice (not needed for the proofs bel
 
 | Test (all in `docs/ops/sql/local-test/`, run by GitHub on every change) | Result |
 |---|---|
-| `shopify_orders_rehearsal_test.mjs`: the owner's Nov 30 list and the Nov 30 review gaps (below) | **55 of 55** (on the code before the Nov 30 fix: 49 passed, **6 failed**, below) |
+| `shopify_orders_rehearsal_test.mjs`: the owner's Nov 29 list and the Nov 29 review gaps (below) | **55 of 55** (on the code before the Nov 29 fix: 49 passed, **6 failed**, below) |
 | `shopify_orders_test.mjs`: reading Shopify, paging, rate limits, edits, other import, refusals, undo | **59 of 59** |
 | `shopify_orders_edge_test.mjs` (browser suite, `shopify-orders-edge-ext28.spec.js`): the wrapper | **21 of 21** |
 | `production_shape_install_test.sh`: drafts install in their place on the production-shape copy (drafts/80 included) | **36 of 36** |
-| `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **36 of 36** |
+| `paid_order_stock_test.mjs`: stock when paid (drafts/80, 81) | **39 of 39** |
 
 What the rehearsal proves, each with a check that fails if it is not so:
 
@@ -139,13 +139,13 @@ What the rehearsal proves, each with a check that fails if it is not so:
   email never goes to Shopify orders (owner's decision of Nov 25; `staging-rehearsal-ext25.spec.js`).
 - **Undo** (drafts/79) keeps every order, line, total and stock count; a run after it saves nothing and says
   why; installing again finds everything in place.
-- **Stale and out-of-order updates (Nov 30 review gap, fixed).** An order placed, then partly refunded, then a
+- **Stale and out-of-order updates (Nov 29 review gap, fixed).** An order placed, then partly refunded, then a
   late run carrying the older "paid" snapshot: the order stays "partially_refunded" with 1 bottle, and the run
   says it left one older snapshot alone. Two overlapping schedules, 6 runs at the same moment with the old and
   the new snapshot of a cancelled order: the newest wins, one order, exactly one history entry for the order and
   one for its line. **Before the fix this failed:** a 10-day catch-up fed the original snapshots turned the
   refunded and cancelled orders back into "paid" (5 orders) and the dashboard's revenue rose from $258.93 to
-  **$406.89** (saved output of both runs: the Nov 30 project record row).
+  **$406.89** (saved output of both runs: the Nov 29 project record row).
 - **Interrupted runs and failed calls.** Shopify failing on the second page (500): the run stops and says so,
   the first page is saved whole; the network failing on the first page: nothing more written; the next run
   saves the rest, each order once. One save failing mid-run (connection reset): the other orders are saved, the
@@ -182,7 +182,7 @@ What the rehearsal proves, each with a check that fails if it is not so:
 | # | Step | Who | Reversible by |
 |---|---|---|---|
 | 1 | **Database step:** run drafts/78 (fingerprint above), then the read-only check below | owner, Claude guides | drafts/79 |
-| 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 30). Tested: `paid_order_stock_test.mjs` 36 of 36 | owner, Claude guides | drafts/81 (keeps every stock record) |
+| 1b | **Stock when paid:** run drafts/80 (after drafts/76 and 78; the owner's rule of Nov 29). Tested: `paid_order_stock_test.mjs` 39 of 39 | owner, Claude guides | drafts/81 (keeps every stock record) |
 | 2 | **The program:** create the read-only Shopify app, type its key into Supabase secrets, deploy the Edge Function. The switch stays **off**: the program does nothing yet | owner, Claude guides | delete the function; uninstall the app (its key dies) |
 | 3 | **The schedule:** every 15 minutes (a new scheduled job). Production already runs six scheduled jobs (pg_cron, FIX 3); whether it can call a web address from the database (the `pg_net` extension) is not known, so this step starts with one read-only look: `select extname from pg_extension where extname in ('pg_cron', 'pg_net', 'supabase_vault');`. The trigger secret is kept in Supabase's Vault, never in the job's text | owner, Claude drafts it | remove the job |
 | 4 | **Activation for the test order:** switch Shopify Order Sync **on**, place one fake-card test order with your **own** email as the customer, watch it arrive once (`TEST_ORDER_CHECKLIST.md`) | owner | switch off, or Emergency |

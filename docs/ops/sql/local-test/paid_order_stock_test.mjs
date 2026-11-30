@@ -1,5 +1,5 @@
-// LOCAL TEST ONLY (2026-11-30). Never contacts Shopify or Supabase; nothing is sent to anyone. All data SYNTHETIC.
-// The owner's rule of Nov 30, 2026 (docs/ops/OWNER_DECISION_2026-11-30_STOCK_WHEN_PAID.md): the available-to-sell
+// LOCAL TEST ONLY (2026-11-29). Never contacts Shopify or Supabase; nothing is sent to anyone. All data SYNTHETIC.
+// The owner's rule of Nov 29, 2026 (docs/ops/OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md): the available-to-sell
 // stock goes down WHEN THE ORDER IS PAID. drafts/80 on top of drafts/76 (stock per order) and drafts/78 (Shopify
 // orders), with the real order program core (sync-core.mjs) and made-up Shopify answers, on a throwaway copy of
 // the production-shape database. Proves:
@@ -80,7 +80,13 @@ const take = (n) => as('authenticated', "select public.take_order_stock('" + idO
 
   console.log(' 1. the install');
   ok('without drafts/76 and drafts/78, drafts/80 stops and creates nothing', [file(D('80_DRAFT_paid_order_stock.sql')), q("select count(*) from pg_proc where proname = '_he_paid_order_stock'")], [3, '0']);
-  ok('drafts/76, 78 and 80 install, in that order', [file(D('76_DRAFT_order_stock_moves.sql')), file(D('78_DRAFT_shopify_orders.sql')), file(D('80_DRAFT_paid_order_stock.sql'))], [0, 0, 0]);
+  ok('drafts/76 and 78 install', [file(D('76_DRAFT_order_stock_moves.sql')), file(D('78_DRAFT_shopify_orders.sql'))], [0, 0]);
+  ok('without the service key\'s rights on stock, drafts/80 stops and creates nothing', [file(D('80_DRAFT_paid_order_stock.sql')), q("select count(*) from pg_proc where proname = '_he_paid_order_stock'")], [3, '0']);
+  // what Supabase gives its service key on every public table by default (as drafts/78's own precheck assumes for orders)
+  q('grant select, insert, update on public.products, public.inventory, public.inventory_adjustments to ' + SERVICE);
+  ok('with them, drafts/80 installs', file(D('80_DRAFT_paid_order_stock.sql')), 0);
+  ok('  the service key may now add a stock move, and still never change or delete one',
+     [q("select has_table_privilege('" + SERVICE + "', 'public.order_stock_moves', 'INSERT')"), q("select has_table_privilege('" + SERVICE + "', 'public.order_stock_moves', 'UPDATE')"), q("select has_table_privilege('" + SERVICE + "', 'public.order_stock_moves', 'DELETE')")], ['t', 'f', 'f']);
   ok('  installing drafts/80 again works', file(D('80_DRAFT_paid_order_stock.sql')), 0);
   has('a visitor cannot run it', as('anon', "select public._he_paid_order_stock(gen_random_uuid())"), 'permission denied');
   has('the owner signed in cannot run it either (only the program)', as('authenticated', "select public._he_paid_order_stock(gen_random_uuid())", OWNER), 'permission denied');
@@ -164,7 +170,8 @@ const take = (n) => as('authenticated', "select public.take_order_stock('" + idO
   await sync([order(7151, 1, 'PAID')]);
   ok('  switched back on: it comes in and is taken once', [takes(7151), shelf()], [1, sNow - 1]);
   const movesBefore = q('select count(*) from order_stock_moves'), shelfBefore = shelf();
-  ok('drafts/81 runs; the function is gone', [file(D('81_DRAFT_rollback_paid_order_stock.sql')), q("select count(*) from pg_proc where proname = '_he_paid_order_stock'")], [0, '0']);
+  ok('drafts/81 runs; the function is gone, and the service key may only read stock moves again',
+     [file(D('81_DRAFT_rollback_paid_order_stock.sql')), q("select count(*) from pg_proc where proname = '_he_paid_order_stock'"), q("select has_table_privilege('" + SERVICE + "', 'public.order_stock_moves', 'INSERT')")], [0, '0', 'f']);
   ok('  every stock record and the shelf are as they were', [q('select count(*) from order_stock_moves'), shelf()], [movesBefore, shelfBefore]);
   await sync([order(7152, 1, 'PAID')]);
   ok('  a new paid order is saved and NOT taken (the Take button is the only way again)', [Number(q("select count(*) from orders where external_order_id = 'gid://shopify/Order/7152'")), takes(7152), shelf()], [1, 0, shelfBefore]);

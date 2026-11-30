@@ -76,7 +76,7 @@ step "stock per order: taken once, given back once (drafts/76)" bash "$LT/order_
 step "stock per order: the dashboard's code against drafts/76" node "$LT/order_stock_store_adapter_test.js" $C
 step "Shopify orders saved once, R9 path B (drafts/78)" node "$LT/shopify_orders_test.mjs" $C
 step "R9 path B staging rehearsal: repeats, refunds, cancellations, Emergency, no messaging (drafts/76, 78, 79)" node "$LT/shopify_orders_rehearsal_test.mjs" $C
-step "Stock when paid, the owner's rule of Nov 30: once per line, concurrency, shortages, undo (drafts/80, 81)" node "$LT/paid_order_stock_test.mjs" $C
+step "Stock when paid, the owner's rule of Nov 29: once per line, concurrency, shortages, undo (drafts/80, 81)" node "$LT/paid_order_stock_test.mjs" $C
 step "supplier documents (drafts/36)" bash "$LT/supplier_documents_test.sh" $C
 step "supplier documents: the dashboard's storage code against drafts/36" node "$LT/supplier_docs_store_adapter_test.js" $C
 step "supplier document files (drafts/38)" bash "$LT/supplier_document_files_test.sh" $C

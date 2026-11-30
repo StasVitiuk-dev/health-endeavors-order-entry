@@ -1,4 +1,4 @@
-// LOCAL TEST ONLY (2026-11-30). Never contacts Shopify or Supabase.
+// LOCAL TEST ONLY (2026-11-29). Never contacts Shopify or Supabase.
 // R9 path B: runs the Edge Function wrapper itself (docs/ops/edge-drafts/shopify-orders-sync/index.ts), turned
 // into plain JavaScript with the repository's own TypeScript, with a stand-in for Supabase's Deno runtime and
 // a recording stand-in for the network. Proves what the wrapper adds around the tested core: who may start it,

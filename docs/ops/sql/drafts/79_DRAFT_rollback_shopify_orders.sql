@@ -16,7 +16,7 @@
 -- order or order line. The Shopify line ids (order_items.external_line_id) and their unique rule are
 -- kept if any line has one (they say which Shopify line each row is, and stop a line being written
 -- twice if the step is installed again); with none, both are removed. The same for when Shopify last changed
--- each order (orders.external_updated_at, Nov 30): kept if any order has one. If drafts/78 is not installed,
+-- each order (orders.external_updated_at, Nov 29): kept if any order has one. If drafts/78 is not installed,
 -- it stops and changes nothing. Safe to run twice.
 
 begin;

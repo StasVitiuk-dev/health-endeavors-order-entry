@@ -1,6 +1,6 @@
-# Owner decision, Nov 30, 2026: the launch product, its price and how it is described
+# Owner decision, Nov 29, 2026: the launch product, its price and how it is described
 
-Status: **CURRENT** (decided by the owner in chat on Nov 30, 2026). Open points are marked
+Status: **CURRENT** (decided by the owner in chat on Nov 29, 2026). Open points are marked
 **OWNER DECISION REQUIRED** or **WAITING**. This repository is public: the owner's costs, future product
 plans and the address printed on the label are deliberately **not** written here.
 
@@ -26,7 +26,7 @@ plans and the address printed on the label are deliberately **not** written here
   printed ingredient list includes honey). Mention coconut for people with allergies (coconut milk).
 - "No animal testing" and "biodegradable" only if the lab confirms them in writing.
 
-### Why $36.99 (price check of Nov 30)
+### Why $36.99 (price check of Nov 29)
 
 One round of online searching found no other cocoa-and-MSM lotion. 8 oz MSM lotions sold for about
 $10–25 (NOW, Life-Flo, Sunstar, Life Extension, Rich's, Peter's Choice, Purely Soothing); 8 oz cocoa butter

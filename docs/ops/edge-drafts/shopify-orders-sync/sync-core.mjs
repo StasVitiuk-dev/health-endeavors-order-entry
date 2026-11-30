@@ -68,7 +68,7 @@ export function mapOrder(n) {
   const totals = { subtotal: amt(n.subtotalPriceSet), shipping_total: amt(n.totalShippingPriceSet), tax_total: amt(n.totalTaxSet), total: amt(n.totalPriceSet) };
   if (Object.values(totals).some(v => v == null)) return { error: 'order ' + label + ' has an unreadable amount' };
   if (typeof n.createdAt !== 'string' || isNaN(Date.parse(n.createdAt))) return { error: 'order ' + label + ' has no readable date' };
-  // when Shopify last changed it (Nov 30): the database keeps the newest and never lets an older snapshot (a late or
+  // when Shopify last changed it (Nov 29): the database keeps the newest and never lets an older snapshot (a late or
   // overlapping run) overwrite it; without it the order is not saved
   if (typeof n.updatedAt !== 'string' || !ISO.test(n.updatedAt) || isNaN(Date.parse(n.updatedAt))) return { error: 'order ' + label + ' has no readable "last changed" time' };
   if (typeof n.currencyCode !== 'string' || !/^[A-Z]{3}$/.test(n.currencyCode)) return { error: 'order ' + label + ' has no readable currency' };
@@ -144,7 +144,7 @@ export async function runSync(opts) {
       out.lines_added += Number(res && res.lines_added) || 0;
       out.lines_changed += Number(res && res.lines_changed) || 0;
       if (res && Array.isArray(res.lines_held) && res.lines_held.length) out.held.push(m.row.order_number + ': ' + res.lines_held.join(', '));
-      // stock when paid (drafts/80, the owner's rule of Nov 30): taken once, or named here when it could not be
+      // stock when paid (drafts/80, the owner's rule of Nov 29): taken once, or named here when it could not be
       const st = res && res.stock;
       if (st && st.stock === 'taken') out.stock_taken++;
       if (st && (st.stock === 'not_enough' || st.stock === 'unmatched_sku')) out.stock_not_taken.push(m.row.order_number + ' (' + (st.stock === 'not_enough' ? 'not enough in stock' : 'no product has this SKU') + ': ' + String(st.detail || '').slice(0, 80) + ')');

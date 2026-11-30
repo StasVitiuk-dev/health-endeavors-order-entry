@@ -93,7 +93,7 @@ end $pre$;
 alter table public.order_items add column if not exists external_line_id text;
 comment on column public.order_items.external_line_id is 'Health Endeavors drafts/78: the Shopify line id';
 create unique index if not exists order_items_external_line_key on public.order_items (order_id, external_line_id);
--- Nov 30: when Shopify last changed each order, so an older snapshot (a late or overlapping run) never overwrites a newer one
+-- Nov 29: when Shopify last changed each order, so an older snapshot (a late or overlapping run) never overwrites a newer one
 alter table public.orders add column if not exists external_updated_at timestamptz;
 comment on column public.orders.external_updated_at is 'Health Endeavors drafts/78: when Shopify last changed the order';
 
@@ -129,7 +129,7 @@ begin
   if v_status !~ '^[a-z_]{1,30}$' then
     raise exception 'Order %: unreadable status.', v_ext using errcode = '22023';
   end if;
-  -- when Shopify last changed it: required, so the newest snapshot always wins (Nov 30)
+  -- when Shopify last changed it: required, so the newest snapshot always wins (Nov 29)
   if v_stamp_text is null or v_stamp_text !~ '^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$' then
     raise exception 'Order %: no readable "last changed" time from Shopify. Nothing was saved.', v_ext using errcode = '22023';
   end if;
@@ -213,7 +213,7 @@ begin
     end if;
   end loop;
 
-  -- the owner's rule of Nov 30 (drafts/80, if installed): a PAID order takes its bottles off stock, once
+  -- the owner's rule of Nov 29 (drafts/80, if installed): a PAID order takes its bottles off stock, once
   if to_regprocedure('public._he_paid_order_stock(uuid)') is not null then
     v_stock := public._he_paid_order_stock(v_id);
   end if;
