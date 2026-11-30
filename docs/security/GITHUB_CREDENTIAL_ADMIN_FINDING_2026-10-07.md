@@ -90,3 +90,24 @@ weakened to get a merge through; Claude never merges its own pull requests and n
   document that did is marked superseded (Merge guide for #36, the Nov 24–25 hand-off, the two-week build tracker,
   the next-session checklist, the Nov 28 morning list, the launch-day rollback practice).
 
+## 9. Owner correction of Nov 29, 2026, evening: not the Real Estate account (OWNER DECISION REQUIRED)
+
+The owner: "reps account its not healtendeavors project its different my project about real estate so why u need it
+here?" `stasvitiuk-reos` is the owner's **Real Estate OS** account. `CLAUDE.md` currently names it as the account
+Claude works as here (and notes it is also used for Real Estate OS); using one account for both projects goes
+against the rule that the two projects stay completely separate. **So section 8's fix is withdrawn: Claude does not
+recommend `stasvitiuk-reos` for Health Endeavors.** The conflict between `CLAUDE.md` and the owner's words is
+recorded here; `CLAUDE.md` changes only through a pull request the owner approves.
+
+What the merge rules need: the person who **approves** (the owner, the code owner) must be a different GitHub
+account from the one that **pushes**. Any account other than `StasVitiuk-dev` works for that.
+
+- **Recommended (A):** a **new GitHub account used only for Health Endeavors** (free; needs its own email address,
+  e.g. a new Health Endeavors mailbox). The owner invites it to this repository only, role **Write** (not Admin),
+  never to the backups repository or any Real Estate repository, then connects Claude with it (claude.ai → Settings
+  → Connectors → GitHub). About 15 minutes. Then `CLAUDE.md` is updated in a pull request.
+- **(B)** keep `stasvitiuk-reos` as `CLAUDE.md` says today: works technically, but one account would reach both
+  projects. Not recommended.
+
+Until the owner decides, nothing is merged and no account, access or permission is changed by Claude.
+

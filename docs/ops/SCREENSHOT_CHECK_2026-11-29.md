@@ -37,7 +37,7 @@ red and the references stay unchanged until it is.
 
 - **A. (about 1 minute, recommended)** Download the pictures GitHub already made in its own browser on Nov 29: open
   https://github.com/StasVitiuk-dev/health-endeavors-order-entry/actions/runs/46313727406 → scroll to **Artifacts** →
-  `screenshots-6725963…` (2.6 MB, made-up data only, available until **Dec 6**) → attach the .zip in the chat.
+  `screenshots-6725963…` (2.6 MB, made-up data only, available until **Dec 6**) → the chat does not accept .zip files (owner, Nov 29), so: double-click the .zip on the Mac to open it, open the folder `tests/specs/visual.spec.js-snapshots`, and attach the **20 .png pictures** in the chat (several at a time is fine). The file's fingerprint the owner read on GitHub, `sha256:494c6864…09ab3e`, matches the one GitHub's API reports for this artifact.
   Claude then compares each of the 20 new pictures with the old one, writes one line per picture (text-only
   difference, or a real change and which), and commits only pictures it can justify, in a pull request you review.
 - **B.** Allow this session to download Google's Chrome for Testing 141.0.7390.37 (the same build GitHub uses) into

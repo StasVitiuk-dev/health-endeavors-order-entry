@@ -83,7 +83,7 @@ last 26 hours); Claude sends it in the chat; you run it and paste the result. It
 - The refund rule N4 (a question for your accountant, `N4_DECISION_ONE_PAGE.md`): needed before the report totals step
   (draft 13) and before the first real refund.
 - The Washington mail details from your partner (a few days; fine).
-- Connect Claude as `stasvitiuk-reos` (claude.ai → Settings → Connectors → GitHub), so you can approve normally.
+- ~~Connect Claude as `stasvitiuk-reos`~~ **Corrected Nov 29 evening:** that is the Real Estate account (owner). Recommended instead: a new GitHub account only for Health Endeavors (`docs/security/GITHUB_CREDENTIAL_ADMIN_FINDING_2026-10-07.md` §9).
 - In Shopify, when convenient: Products → Import → "Download a sample CSV" and send it (to match the columns exactly).
 
 ## Done on Nov 28 (details in `docs/PROJECT_RECORD.md`)

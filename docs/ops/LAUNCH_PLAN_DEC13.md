@@ -49,7 +49,7 @@ approved**. The latest of those three chains sets the launch day.
 | Day | Claude (autonomous, non-production) | Owner (each approval separate) | Milestone / acceptance evidence |
 |---|---|---|---|
 | **Sun Nov 29** | gap fixes (out-of-order guard, stock when paid), records, this plan | — | #168 CI green on its last commit |
-| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | **reconnect GitHub as `stasvitiuk-reos`** (5 min); ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
+| **Mon Nov 30** | #168 evidence on a clean checkout; browser journey on the staging database starts | **decide which GitHub account Claude uses** (recommended: a new one only for Health Endeavors, not the Real Estate account; about 15 min to create and invite); ask partner for the SKU, lab for the final list and the date of filled bottles; download the screenshot set (1 min) | approval of #168 possible without bypass |
 | **Tue Dec 1** | browser journey finished (order → Orders → stock when paid → slip → refund/cancel → stock/money); screenshot pictures reviewed one by one | review + merge #168; Query C + `feature_flags` look (read-only, 10 min) | **staging ready** for path B + stock |
 | **Wed Dec 2** | guides for the stock sittings re-checked against today's files; import-health view only if small | stock sitting 1: R1–R5 + switches (drafts 10, 21, 17) | read-only checks match |
 | **Thu Dec 3** | Shopify store texts updated with the final product facts | stock sitting 2: drafts 76, then 19/27; tax answers; accountant questions sent | read-only checks match |
@@ -85,7 +85,7 @@ arrives), guides for every sitting re-checked against the exact files, the reven
 
 | Risk | Effect | Smallest action |
 |---|---|---|
-| GitHub stays connected as the owner's account | nothing can merge without bypass, so nothing new goes live | reconnect as `stasvitiuk-reos` (Mon Nov 30, 5 min) |
+| GitHub stays connected as the owner's account | nothing can merge without bypass, so nothing new goes live | a separate Health Endeavors GitHub account for Claude (owner decision; create + invite, about 15 min, Mon Nov 30) |
 | **No date for filled, stickered bottles** | no sellable stock = no launch, whatever the dashboard does | ask the lab for the final list and the filling date (Mon Nov 30) |
 | SKU or final ingredient list late | no product page, no stickers | partner + lab, by Sat Dec 5 at the latest |
 | Shopify payments review (1–3 days) | no checkout | start payments setup by Fri Dec 4 |
