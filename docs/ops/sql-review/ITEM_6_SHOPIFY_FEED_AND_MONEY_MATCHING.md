@@ -50,6 +50,14 @@ deliberately not requested). The program sends only read queries and refuses any
 
 ## Steps for you, after approving (I will guide you one click at a time, with screenshots)
 
+> **Nov 30, 2026: step 1 below is out of date. Do not follow it as written.** Shopify's documentation says a
+> store can no longer create apps under "Develop apps". New apps are made in Shopify's Dev Dashboard, and they
+> trade a client ID and secret for a key that lasts 24 hours instead of having a lasting token.
+>
+> The payout program (`edge-drafts/shopify-payouts-sync`, secret `SHOPIFY_ADMIN_TOKEN`) still expects a lasting
+> token. It needs the same change the order program got on Nov 30 before it can be used: see item 24, "Step 2".
+> Not yet done; it is not on the Dec 13 path.
+
 1. Shopify admin → Settings → Apps → Develop apps → create "Health Endeavors payout reader" with
    the two permissions above → install → copy its Admin API access token. **Do not send it to me.**
 2. Supabase → SQL Editor → run file 42 (check the fingerprint first) → run the check below.

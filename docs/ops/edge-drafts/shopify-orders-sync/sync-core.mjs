@@ -9,7 +9,7 @@
 //   2 hands each order to save_shopify_order() (drafts/78), which writes it once: the order by
 //     Shopify's order id, each line by Shopify's line id; running twice changes nothing
 // It never sends a mutation, never changes stock (that is the stock-per-order step, drafts/76) and
-// never logs the access key. Access scope needed: read_orders, nothing else.
+// never logs the access key. Access scope needed: read_orders, nothing else (a write_ scope stops it: accessKeyFrom).
 // It obeys the dashboard's own "Shopify Order Sync" switch (feature_flags.shopify_order_sync): while that
 // is off, or missing, or cannot be read, it asks Shopify nothing and writes nothing. System mode
 // "Emergency" turns that switch off, so Emergency stops this program too.
@@ -96,6 +96,25 @@ export function mapOrder(n) {
 export function daysFrom(body) {
   const d = isObj(body) ? body.days : undefined;
   return Number.isInteger(d) && d >= 1 && d <= 60 ? d : undefined;
+}
+
+// Nov 30: apps made in Shopify's Dev Dashboard (the only kind a store can create since 2026) have no lasting
+// key: each run trades the app's client ID and secret for a key that lasts 24 hours (Shopify's "client
+// credentials grant"). This checks Shopify's answer: a key, read_orders granted, and NO write_ permission of
+// any kind (the program must be unable to change the store, whatever the app was given). Never returns or
+// says the key or the secret in a message.
+export function accessKeyFrom(status, body) {
+  if (status === 400 || status === 401 || status === 403) {
+    throw new Error('Shopify refused the app\'s client ID or secret (' + status + '). Check that the app is installed on the store and the two secrets match the Dev Dashboard.');
+  }
+  if (status !== 200 || !isObj(body) || typeof body.access_token !== 'string' || !body.access_token) {
+    throw new Error('Shopify gave no access key (' + status + ').');
+  }
+  const scopes = typeof body.scope === 'string' ? body.scope.split(',').map(x => x.trim()).filter(Boolean) : [];
+  const writes = scopes.filter(x => /^write_/.test(x));
+  if (writes.length) throw new Error('Stopped: the Shopify app may change the store (' + writes.join(', ') + '). It must have only read_orders.');
+  if (!scopes.includes('read_orders')) throw new Error('Stopped: the Shopify app does not have read_orders.');
+  return body.access_token;
 }
 
 // One GraphQL call, with retries for Shopify's rate limit (HTTP 429 or THROTTLED): wait, at most 4 times.

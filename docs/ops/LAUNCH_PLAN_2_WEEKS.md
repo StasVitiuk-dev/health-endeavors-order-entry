@@ -80,10 +80,12 @@ select (select string_agg(column_name || ' ' || data_type || coalesce(' default 
           from information_schema.columns where table_schema = 'public' and table_name = 'feature_flags') as columns,
        (select string_agg(tgname || ' -> ' || tgfoid::regproc::text, ', ')
           from pg_trigger where tgrelid = 'public.feature_flags'::regclass and not tgisinternal) as triggers,
-       (select count(*) from public.feature_flags) as switches;
+       (select count(*) from public.feature_flags) as switches,
+       (select string_agg(flag_key || '=' || enabled, ', ') from public.feature_flags where flag_key = 'shopify_order_sync') as order_sync_switch;
 ```
 Expected: the columns include `id uuid default gen_random_uuid()`, `flag_key text`, `label text`,
-`description text`, `enabled boolean`.
+`description text`, `enabled boolean`. `order_sync_switch` (added Nov 30): exactly `shopify_order_sync=false`
+(one switch, off). The 15-minute schedule (drafts/82) stops if this switch is missing or appears twice.
 
 ## The database steps, exactly (Nov 27 night; each file's own fingerprint, check and undo)
 

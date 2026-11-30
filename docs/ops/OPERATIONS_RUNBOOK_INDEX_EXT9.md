@@ -11,7 +11,7 @@
 | Before any production change, and once a week | **2-minute backup check** | `PRODUCTION_READONLY_VERIFICATION_EXT9.md` §1 |
 | Facts from production (agents, permissions, mismatches) | **Read-only checks V1–V10** | `PRODUCTION_READONLY_VERIFICATION_EXT9.md` |
 | Reviewing and merging a dashboard change | **Merge = deploy**: PR → review → Merge → hard refresh (Cmd+Shift+R) → check | the PR's "Deployment instructions"; `CLAUDE.md` "live-change process" |
-| Undoing a dashboard change | **Rollback**: GitHub → the merged PR → **Revert** → merge the revert PR → hard refresh | `ROLLBACK_AND_BACKUP_REVIEW.md` |
+| Undoing a dashboard change | **Rollback** (Nov 30): tell Claude "revert #N" → Claude (`healthendeavors-claude`) opens the revert PR → you Approve and Merge it (never bypass) → hard refresh. Don't press GitHub's Revert button yourself: a PR opened by your own account cannot be approved | `LAUNCH_DAY_ROLLBACK_PRACTICE.md` |
 | Installing a database change | **Production change package** (order, prechecks, rollback) | `PRODUCTION_CHANGE_PACKAGE_EXT9.md` |
 | Installing R1–R5 | step by step with screenshots | `R1-R5-INSTALL-RUNBOOK.md` |
 | Turning a stock button over to its database function | Feature Switches page, one switch at a time | `PRODUCTION_CHANGE_PACKAGE_EXT9.md` P4 |
