@@ -7378,7 +7378,7 @@
     // them back, once. The rules are in the database (all or nothing, by SKU, owner or active
     // administrator); assets/inventory/he-order-stock.js asks and words the answers. Each
     // change asks for a second press.
-    const osState = { order: null, view: null, message: '', confirm: '', busy: '', waiting: null, waitingMore: false, choices: [], typed: '' };   // busy: '' or 'take' / 'back' while it is being sent; waiting: recent orders not yet taken (null = not read)
+    const osState = { order: null, view: null, message: '', confirm: '', busy: '', waiting: null, waitingMore: false, choices: [], typed: '', finding: 0 };   // busy: '' or 'take' / 'back' while it is being sent; waiting: recent orders not yet taken (null = not read); finding: lookups on their way
     const osMod = () => (window.HE && window.HE.inventory && window.HE.inventory['he-order-stock']) || null;
     let osStoreObj = null;   // one store, so its "already being sent" guard holds across presses
     function osStore() { const M = osMod(); if (!M || !orderStockOn()) return null; return osStoreObj || (osStoreObj = M.createStore({ client: supabase, enabled: true })); }
@@ -7412,9 +7412,9 @@
         h('td', null, r.sku || '(no SKU)'), h('td', { 'data-label': 'Product' }, r.name || '—'),
         h('td', { class: 'num-cell', 'data-label': 'Bottles' }, String(r.quantity)),
         h('td', { 'data-label': 'Stock' }, r.givenBack ? 'Given back' : r.taken ? 'Taken' : 'Not yet'));
-      const take = v && v.canTake && !(o && o.deleted) ? h('button', { type: 'button', class: 'small', 'data-os': 'take', disabled: !!osState.busy },
+      const take = v && v.canTake && !(o && o.deleted) ? h('button', { type: 'button', class: 'small', 'data-os': 'take', disabled: !!osState.busy || osState.finding > 0 },
         osState.busy === 'take' ? 'Taking them off stock…' : osState.confirm === 'take' ? 'Press again to take them off stock' : 'Take these bottles off stock') : null;
-      const back = v && v.canGiveBack ? h('button', { type: 'button', class: 'small secondary', 'data-os': 'back', disabled: !!osState.busy },
+      const back = v && v.canGiveBack ? h('button', { type: 'button', class: 'small secondary', 'data-os': 'back', disabled: !!osState.busy || osState.finding > 0 },
         osState.busy === 'back' ? 'Giving them back…' : osState.confirm === 'back' ? 'Press again to give them back' : 'Order cancelled: give them back') : null;
       host.replaceChildren(h('div', { class: 'scanCard u-mb-10', 'data-oscard': '1' },
         h('div', { class: 'scanCardHead' }, 'Stock per order'),
@@ -7444,15 +7444,25 @@
             c.order_number + ' · ' + (c.channel || 'no channel') + ' · ' + (c.placed_at ? c.placed_at.slice(0, 10) : 'no date') + (c.deleted ? ' · deleted' : '')))) : null));
     }
     // Nov 28: open one order by its id (waiting list, or the choice when two orders share a number)
+    // Nov 29: returns true when an order was opened; osFind draws the card and moves the cursor afterwards
     async function osOpen(r) {
-      if (r.busy) return;
+      if (r.busy) return false;
       osState.confirm = ''; osState.choices = [];
       if (!r.ok) { const box = document.getElementById('osOrder'); osState.typed = box ? box.value : '';   // what was typed stays in the box
-        osState.order = null; osState.view = null; osState.choices = Array.isArray(r.choices) ? r.choices : []; osSay(r.message); return; }
+        osState.order = null; osState.view = null; osState.choices = Array.isArray(r.choices) ? r.choices : []; osSay(r.message); return false; }
       osState.order = r.order; osState.view = null; osState.message = '';
       const box = document.getElementById('osOrder'); if (box) box.value = r.order.order_number || '';
       await osReload();
-      renderOrderStock();
+      return true;
+    }
+    // Nov 29: while an order is being looked up, the card on screen (the previous order's) cannot be pressed: a press
+    // there used to show "Press again…" and then be undone when the lookup arrived (a lost press, never a double change)
+    async function osFind(get) {
+      osState.finding++;
+      document.querySelectorAll('#orderStockHost button[data-os]').forEach(b => { b.disabled = true; });
+      let opened = false;
+      try { opened = await osOpen(await get()); } finally { osState.finding--; renderOrderStock(); }
+      if (!opened || osState.finding > 0) return;
       const first = document.querySelector('#orderStockHost button[data-os]') || document.getElementById('osOrder'); if (first) first.focus();
     }
     async function osReload() {
@@ -7466,13 +7476,14 @@
       const form = e.target instanceof Element ? e.target.closest('#orderStockHost form[data-osform="find"]') : null; if (!form) return;
       e.preventDefault();
       const store = osStore(); if (!store) return;
-      await osOpen(await store.findOrder(document.getElementById('osOrder').value));
+      const typed = document.getElementById('osOrder').value;
+      await osFind(() => store.findOrder(typed));
     });
     document.addEventListener('click', async function (e) {
       const w = e.target instanceof Element ? e.target.closest('#orderStockHost button[data-oswait], #orderStockHost button[data-oschoose]') : null;
-      if (w) { const store = osStore(); if (store) await osOpen(await store.openOrder(w.getAttribute('data-oswait') || w.getAttribute('data-oschoose') || '')); return; }
+      if (w) { const store = osStore(); const id = w.getAttribute('data-oswait') || w.getAttribute('data-oschoose') || ''; if (store) await osFind(() => store.openOrder(id)); return; }
       const t = e.target instanceof Element ? e.target.closest('#orderStockHost button[data-os]') : null; if (!t) return;
-      const what = t.getAttribute('data-os'); const store = osStore(); const o = osState.order; if (!store || !o || osState.busy) return;
+      const what = t.getAttribute('data-os'); const store = osStore(); const o = osState.order; if (!store || !o || osState.busy || osState.finding > 0) return;
       if (osState.confirm !== what) { osState.confirm = what; renderOrderStock(); const again = document.querySelector('#orderStockHost button[data-os="' + what + '"]'); if (again) again.focus(); return; }
       osState.confirm = ''; osState.busy = what; renderOrderStock();
       let r;
