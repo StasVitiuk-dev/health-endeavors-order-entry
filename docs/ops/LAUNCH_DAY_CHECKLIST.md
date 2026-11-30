@@ -1,6 +1,7 @@
 # Launch day: the go/no-go list and what to watch
 
-Status: **PROPOSED** · written 2026-11-27 for launch-plan days 13–14 (`LAUNCH_PLAN_2_WEEKS.md`).
+Status: **PROPOSED** · written 2026-11-27 for launch-plan days 13–14 (`LAUNCH_PLAN_2_WEEKS.md`); updated Mon Nov 30
+(path B and stock when paid, both decided; dates now in `LAUNCH_PLAN_DEC13.md`).
 Related: the Launch page in the dashboard (Overview → Ready to launch; it appears in the menu once the preview
 switch **Ready to launch** is on, on Feature Flags), `TEST_ORDER_CHECKLIST.md`,
 `LAUNCH_DAY_ROLLBACK_PRACTICE.md`, `RECOVERY_AND_BACKUP_READINESS.md`.
@@ -33,9 +34,10 @@ If any answer is no and you don't waive it: **no-go**, and the plan moves by the
 
 1. Feature Flags → System mode: **Normal**.
 2. The switches you chose are on; everything else stays off.
-3. Shopify order sync on, through the **one** order path you chose (R9: today's import, path A, or the new
-   program, path B; never both at once, or order lines are written twice). With neither, orders are entered
-   as before.
+3. Feature Flags → **Shopify Order Sync on**. Since Nov 29 the order path is **path B** (the new program; the old
+   import in the backups repository stays **Disabled**: never both at once, or order lines are written twice).
+   Within 15 minutes the schedule (drafts/82) starts the program; while the switch is off the schedule calls
+   nothing.
 4. You publish the store in Shopify.
 5. Send Claude one screenshot of Home and one of Feature Flags. Claude confirms what it sees.
 
@@ -45,7 +47,7 @@ If any answer is no and you don't waive it: **no-go**, and the plan moves by the
 |---|---|---|
 | Home / Needs Your Attention | Nothing new, or something you understand | Screenshot to Claude |
 | Orders | Each Shopify order appears **once**, with the right items | Stop: Emergency (below) |
-| Inventory | Stock went down by exactly what was sold (once you pressed **Take** on Orders → Stock per order, or, later, by itself when paid or shipped) | Stop: Emergency |
+| Inventory | Stock went down by exactly what was sold, **by itself when the order is paid** (your rule of Nov 29; drafts/80), once per line; a refund gives nothing back by itself | Stop: Emergency |
 | Customer Inquiries | Answered, or on your list | Answer, or ask Claude for a draft |
 
 ## Stop rules (any one is enough)
@@ -59,7 +61,8 @@ If any answer is no and you don't waive it: **no-go**, and the plan moves by the
 and turns Shopify order sync off; the rule-based agents (#1 invoices, #4, #5, #6) keep running, and
 nobody is signed out. Then a screenshot to Claude. The store can stay open; orders wait in
 Shopify and are brought in once the cause is found (with path B, a pause longer than 3 days needs one
-catch-up run: review item 24, "After a pause"). Going back to the previous version:
+catch-up run: review item 24, "After a pause"). The schedule keeps running but calls nothing while the switch
+is off; to stop it completely, run drafts/83 (item 24, undo step 2). Going back to the previous version:
 `LAUNCH_DAY_ROLLBACK_PRACTICE.md`.
 
 ## End of the day (5 minutes)
