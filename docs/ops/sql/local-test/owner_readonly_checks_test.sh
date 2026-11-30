@@ -3,7 +3,7 @@
 # The owner's read-only checks, exactly as the guides print them, give the answers the guides promise.
 # Builds a copy shaped like production (production_shape_install_test.sh, kept) with the launch steps
 # installed in their order (72 50 74 68 70, then 10 21 17 76 78 80 19 27), then:
-#   * runs every ```sql block of review items 20, 21, 23 and 24 that is an after-check, and compares
+#   * runs every ```sql block of review items 20 (drafts 10, 21 and, since Nov 30 afternoon, 17), 21, 23 and 24 that is an after-check, and compares
 #     the answer with the "Expected" the item gives;
 #   * runs Query C (02_READONLY_C_agents.sql) twice: with agent_controls, feature_flags, system_mode and
 #     ai_decision_log present, and with all four missing (none of them was ever confirmed by a read-only
@@ -41,6 +41,12 @@ ok "item 20, rights: 6 functions, each 'false | true | false'" "$(runblock "$I20
 ok "item 20, fingerprint: the reviewed R1-R5" "$(runblock "$I20" 2)" "f6d9c2c8be690710eeb721041f6779d9"
 ok "item 20, switches: the five stock switches, all off" "$(runblock "$I20" 3)" \
   "stock_fn_adjust|f stock_fn_delete_product|f stock_fn_recall|f stock_fn_receive_po|f stock_fn_return|f"
+ok "item 20, after draft 17: '1 | false | false | false' (the guard on; nobody calls its function)" "$(runmatch "$I20" "as guard_on")" "1|f|f|f"
+q "grant execute on function public._he_po_line_delete_guard() to authenticated" >/dev/null
+ok "  the draft 17 check catches a wrong right planted on purpose" "$(runmatch "$I20" "as guard_on")" "1|f|t|f"
+q "revoke execute on function public._he_po_line_delete_guard() from authenticated; alter table public.purchase_order_items disable trigger he_po_line_delete_guard" >/dev/null
+ok "  and a guard switched off (0 on)" "$(runmatch "$I20" "as guard_on" | cut -d'|' -f1)" "0"
+q "alter table public.purchase_order_items enable trigger he_po_line_delete_guard" >/dev/null
 r21=$(runmatch "$I21" "as request_keys_switch")
 ok "item 21: one row, a number of tables with the key, then 'request_keys=false'" "$(echo "$r21" | sed -E 's/^[0-9]+\|/N|/')" "N|request_keys=false"
 ok "  the number is the tables draft 19 gave a key (more than 0)" "$(echo "$r21" | cut -d'|' -f1 | awk '{print ($1 > 0)}')" "1"

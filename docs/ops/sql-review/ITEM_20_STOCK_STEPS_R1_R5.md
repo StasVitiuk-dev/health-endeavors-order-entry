@@ -28,6 +28,11 @@ button back to today's way at once (no update needed).
 
 ## The order (one evening each, 15–30 minutes)
 
+**Schedule now (Nov 30):** the current plan (`LAUNCH_PLAN_DEC13.md`, Wed Dec 2) runs drafts **10, 21, then 17 in one
+sitting**, each followed by its check below, and turns the switches on only after the request keys (drafts 19
+and 27, `LAUNCH_PLAN_2_WEEKS.md`, sitting S4). The table below is the Nov 27 order; the files, checks and
+undo steps are the same.
+
 | Evening | What | Changes anything? | Needs first |
 |---|---|---|---|
 | 1 | **Query C** (only reads): is anything else writing stock (an agent, a timer, a trigger)? Guide: `docs/ops/QUERY_C_OWNER_RUN_GUIDE.md` | no | nothing |
@@ -103,6 +108,23 @@ select flag_key, enabled from public.feature_flags where flag_key like 'stock_fn
 Then on the dashboard: Feature Flags shows the five stock switches, all off (each named "Stock: all-or-nothing …").
 Turn on **Stock: all-or-nothing receive** only,
 receive one real delivery, and check its stock on Inventory. Tell me before the next switch.
+
+**After draft 17** (optional guard; added Nov 30: this step had no printed check). One row,
+`1 | false | false | false`: the guard is on, nobody can call its function directly, and it runs with the
+caller's own rights. `0` and empty values mean the guard is not there.
+
+```sql
+select count(*) filter (where t.tgenabled <> 'D') as guard_on,
+       bool_or(has_function_privilege('anon', p.oid, 'EXECUTE')) as visitors_can_run,
+       bool_or(has_function_privilege('authenticated', p.oid, 'EXECUTE')) as staff_can_run,
+       bool_or(p.prosecdef) as runs_with_raised_rights
+  from pg_trigger t
+  join pg_class c on c.oid = t.tgrelid
+  join pg_namespace n on n.oid = c.relnamespace
+  join pg_proc p on p.oid = t.tgfoid
+ where n.nspname = 'public' and c.relname = 'purchase_order_items'
+   and t.tgname = 'he_po_line_delete_guard';
+```
 
 ## Undo
 
