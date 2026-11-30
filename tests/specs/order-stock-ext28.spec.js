@@ -166,6 +166,37 @@ test.describe('on the Orders page', () => {
     expect(backend.requests.filter(r => r.rpc === 'take_order_stock' || r.rpc === 'give_back_order_stock')).toEqual([]);
   });
 
+  // Nov 29: a press on the card while another lookup is on its way used to show "Press again…" and then be undone
+  // when the lookup arrived (a lost press; seen once in a database journey test under load, then proven with a
+  // slowed lookup). Now the card's buttons are greyed out until the lookup has arrived.
+  test('while an order is being looked up, its card cannot be pressed (no lost press)', async ({ page, backend }) => {
+    install(backend);
+    await on(page);
+    await login(page);
+    await gotoPage(page, 'ordersPanel');
+    const host = page.locator('#orderStockHost');
+    await host.locator('#osOrder').fill('1001');
+    await host.locator('#osOrder').press('Enter');
+    const take = host.locator('button[data-os="take"]');
+    await expect(take).toBeFocused();
+    // the next lookup is held until the test lets it go
+    let release; const held = new Promise(r => { release = r; });
+    await page.route(/\/rest\/v1\/orders\?/, async (route) => { await held; await route.fallback(); });
+    await host.locator('#osOrder').fill('1001');
+    await host.locator('#osOrder').press('Enter');
+    await expect(take).toBeDisabled();                                             // while it is looking
+    await take.click({ force: true });                                             // a press anyway (force: past the disabled check)
+    await expect(take).toHaveText('Take these bottles off stock');                 // not armed
+    release();
+    await expect(take).toBeEnabled();
+    await expect(take).toBeFocused();
+    await expect(take).toHaveText('Take these bottles off stock');
+    expect(rpcCalls(backend, 'take_order_stock')).toEqual([]);
+    await take.click(); await take.click();                                       // then two presses take once, as always
+    await expect(host.locator('[data-osorder]')).toHaveAttribute('data-osstate', 'taken');
+    expect(rpcCalls(backend, 'take_order_stock')).toHaveLength(1);
+  });
+
   test('find an order, take its bottles off stock with two presses, once; then give them back once', async ({ page, backend }) => {
     install(backend);
     await on(page);
