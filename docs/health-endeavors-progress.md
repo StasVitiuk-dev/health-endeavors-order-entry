@@ -44,6 +44,7 @@ The weights are a judgement call: the platform is the largest body of work, and 
 
 ## Change log for this tracker
 
+- Nov 30 (about 5:30 PM, Central): no percentage moved. Merged by the owner: #177 (records, Rollo notes) and #178 (a read-only check after draft 17). Next: Query C + `feature_flags` look; the stock sitting Wed Dec 2.
 - Nov 30 (about 4:20 PM, Central): no percentage moved (merged work is guides, records and tests; nothing installed). Merged this afternoon by the owner: #174, #176 (Query C version 4 now on `main`), #175. The Rollo printer arrived (real-printer test pending). Next: the owner's read-only Query C + `feature_flags` look, then the stock sittings (Wed Dec 2).
 - Nov 30 (12:10 AM, Central): no percentage moved. The merge blocker is resolved: Claude works as `healthendeavors-claude` (write, this repository only), `stasvitiuk-reos` is Real Estate only, the owner approves. Next: the owner reviews and merges #168, then #169.
 - Nov 30 (early morning, Central): no percentage moved (drafts and tests only). Path B step 3 drafted (`drafts/82`/83, the 15-minute schedule; 41/41 with stand-ins) and step 2 ready (the order program now uses Shopify's Dev Dashboard app with a 24-hour key and refuses any app that can change the store; wrapper 33/33; click-by-click guide in item 24). Next: the owner reviews and merges #170, then #171; then this bundle.
