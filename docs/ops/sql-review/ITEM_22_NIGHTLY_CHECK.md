@@ -54,14 +54,24 @@ looks showed it (`docs/ops/sql/local-test/production_shape_install_test.sh`, 33 
 
 ## After running: check (read-only)
 
-The day after (at least one row `ok` with 15 checks; the switch `false`; the job active):
+The day after, three checks, **each in its own New query** (Supabase's SQL Editor shows only the answer to the last
+question in a box; split Nov 30). First, at least one row `ok` with 15 checks:
 
 ```sql
 select started_at, status, checks, error from public.integrity_check_runs order by started_at desc limit 3;
+```
+
+Second, the switch, `false`:
+
+```sql
 select flag_key, enabled from public.feature_flags where flag_key = 'integrity_results_home';
+```
+
+Third, the job, active (only if draft 25 said the job was scheduled; it errors when pg_cron is not installed):
+
+```sql
 select jobname, schedule, active from cron.job where jobname = 'integrity_check_nightly';
 ```
-The third line only if draft 25 said the job was scheduled (it errors when pg_cron is not installed).
 
 ## Undo
 

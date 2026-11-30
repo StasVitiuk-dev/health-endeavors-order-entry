@@ -54,3 +54,37 @@ test('the check catches a stale fingerprint (a planted one)', () => {
   const fps = [...planted.matchAll(/`([0-9a-f]{16})`/g)].map(m => m[1]);
   expect(fps.includes(now[f].sha)).toBe(false);
 });
+
+// Nov 30: Supabase's SQL Editor shows only the answer to the LAST statement in a box, so an owner's check with
+// two questions in one box silently hides the first answer (found in items 21 and 22). Every ```sql block a
+// review guide or the launch plan prints for the owner is one statement.
+function sqlBlocks(text) {
+  const out = [];
+  const re = /^```sql\n([\s\S]*?)^```/gm;
+  let m;
+  while ((m = re.exec(text))) out.push({ line: text.slice(0, m.index).split('\n').length, sql: m[1] });
+  return out;
+}
+function statements(sql) {
+  const body = sql.split('\n').filter(l => !/^\s*--/.test(l)).join('\n').replace(/'[^']*'/g, "''").replace(/--[^\n]*/g, '');
+  return body.split(';').filter(x => x.trim()).length;
+}
+
+test('every check printed for the owner in a review guide or the launch plan is one statement (Supabase shows only the last answer)', () => {
+  const docs = fs.readdirSync(REVIEW).filter(x => x.endsWith('.md')).map(x => path.join(REVIEW, x))
+    .concat([path.join(ROOT, 'docs', 'ops', 'LAUNCH_PLAN_2_WEEKS.md'), path.join(ROOT, 'docs', 'ops', 'QUERY_C_OWNER_RUN_GUIDE.md')]);
+  const many = [];
+  let seen = 0;
+  for (const d of docs) {
+    for (const b of sqlBlocks(fs.readFileSync(d, 'utf8'))) {
+      seen++;
+      const n = statements(b.sql);
+      if (n !== 1) many.push(path.relative(ROOT, d) + ':' + b.line + ' has ' + n + ' statements');
+    }
+  }
+  expect(many).toEqual([]);
+  expect(seen).toBeGreaterThan(15);
+  // the counter itself: two questions are two; a ';' inside quotes or a comment is not a second one
+  expect(statements("select 1;\nselect 2;")).toBe(2);
+  expect(statements("select 'a;b' as x; -- one; two")).toBe(1);
+});

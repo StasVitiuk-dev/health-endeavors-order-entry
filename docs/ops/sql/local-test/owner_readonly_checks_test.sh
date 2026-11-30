@@ -41,8 +41,9 @@ ok "item 20, rights: 6 functions, each 'false | true | false'" "$(runblock "$I20
 ok "item 20, fingerprint: the reviewed R1-R5" "$(runblock "$I20" 2)" "f6d9c2c8be690710eeb721041f6779d9"
 ok "item 20, switches: the five stock switches, all off" "$(runblock "$I20" 3)" \
   "stock_fn_adjust|f stock_fn_delete_product|f stock_fn_recall|f stock_fn_receive_po|f stock_fn_return|f"
-r21=$(runblock "$I21" 1)
-ok "item 21: a number of tables with the key, then 'request_keys | false'" "$(echo "$r21" | sed -E 's/^[0-9]+ /N /')" "N request_keys|f"
+r21=$(runmatch "$I21" "as request_keys_switch")
+ok "item 21: one row, a number of tables with the key, then 'request_keys=false'" "$(echo "$r21" | sed -E 's/^[0-9]+\|/N|/')" "N|request_keys=false"
+ok "  the number is the tables draft 19 gave a key (more than 0)" "$(echo "$r21" | cut -d'|' -f1 | awk '{print ($1 > 0)}')" "1"
 ok "item 23, after: '3 | true | false | true | 0 | true'" "$(runblock "$I23" 2)" "3|t|f|t|0|t"
 ok "item 24, after drafts/78: 'true | true | true | false | false | true'" "$(runmatch "$I24" "save_shopify_order(jsonb)') is not null as save_function")" "t|t|t|f|f|t"
 ok "item 24, after drafts/80: 'true | false | false | true | true'" "$(runmatch "$I24" "as paid_stock_function")" "t|f|f|t|t"
