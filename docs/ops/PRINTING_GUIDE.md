@@ -119,6 +119,32 @@ A deliberate break (the black-ink sheet turned off) makes the black-ink test fai
   opened the day pack's print window on the Brother (3 pages); cancelled, then the timer was
   switched off until launch (`AUTO_PRINT_MAC_SETUP_2026-11-24.md`).
 
+- **Rollo, Nov 30 (owner):** the printer arrived; set-up started in the Rollo phone app. Test page, size and
+  sharpness not yet checked (list below).
+
+## The Rollo app's "Connect to Shopify" (Nov 30) · OWNER DECISION REQUIRED
+
+The Rollo phone app offers to connect to the Shopify store ("authorize Rollo to retrieve your order information").
+**It is not needed to print.** The printer prints over Wi-Fi/AirPrint like any printer: the dashboard's 4 × 6
+slips and test page, and Shopify's own shipping labels.
+
+- **Postage is decided: Shopify Shipping** (`BUILD_TRACKER_2_WEEKS.md`, "Postage"). The label is bought inside
+  Shopify and printed to the Rollo; the test order checklist (`TEST_ORDER_CHECKLIST.md`, row 5) follows that path.
+- Connecting the Rollo app adds **a second place to buy postage** (Rollo's own shipping service). With both, the
+  same order's label can be bought twice, and the app can mark the order shipped in Shopify.
+- When an order is marked shipped (fulfilled) in Shopify, **by any app**, Shopify can email the customer its
+  shipping confirmation (`CUSTOMER_MESSAGING_MAP.md` §1). Normal for real orders; it matters for the test orders
+  (Dec 9–10).
+- The app also reads the store's orders, including names and addresses (that is what a label needs). It does not
+  change the dashboard's stock.
+
+**Recommendation (Claude, Nov 30):** don't connect it for now; use Shopify Shipping as decided. If the owner prefers
+Rollo's postage (some sellers find it cheaper), compare one label's price in both first, then use **one** of them
+only. Before approving any app in Shopify, send Claude a screenshot of the permission screen.
+
+If it is connected: the address it asks for is the store's address ending in `.myshopify.com` (Shopify → Settings →
+Domains, or the part after `/store/` in the admin web address), not the public website address.
+
 ## Still to check on the real printers (when they arrive)
 
 0. Print the two test pages (Orders → Packing slips) and measure the 1-inch square.

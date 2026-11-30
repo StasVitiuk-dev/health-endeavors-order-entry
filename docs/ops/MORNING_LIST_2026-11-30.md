@@ -8,6 +8,9 @@ Claude.** Plan and dates: `LAUNCH_PLAN_DEC13.md`. Readiness: `LAUNCH_READINESS_M
 Overnight, Claude found and fixed two problems in the guides for your sittings before you ran them (below), and
 brought four launch guides up to date.
 
+**Update, 4:20 PM:** section 1 is done: you merged #174, #176 and #175 (no bypass). Query C version 4 is on `main`.
+The Rollo printer arrived: connecting its app to Shopify is not needed (`PRINTING_GUIDE.md`, Nov 30 section).
+
 ## 1. Merge (5 minutes; each is documents and tests only, nothing on the live dashboard changes)
 
 Same clicks for each: **Files changed → Review changes → Approve → Submit review**, then **Merge pull request →
