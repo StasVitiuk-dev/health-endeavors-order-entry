@@ -12,6 +12,65 @@ Before the stock functions (R1–R5) can be installed safely, we need to know wh
 
 File: `docs/ops/sql/02_READONLY_C_agents.sql` (version 4, Nov 30, 2026).
 
+## Sitting card: Query C, then the `feature_flags` look (added Dec 1; owner present; about 15 minutes)
+
+Launch checklist line **L1** (`LAUNCH_CRITICAL_CHECKLIST.md`). It must be done before the stock session (L2), because
+the stock steps (drafts 10, 21, 17) are approved only on a CLEAR or a reviewed REVIEW answer. **Only you run it**, by
+hand, in the Supabase SQL Editor, with the chat open; Claude never runs it against production. Both parts only read.
+
+**Before you start:** last night's backup green (backups repository → Actions → Nightly Database Backup). Not needed
+for safety (nothing is written), but it is the habit for every database sitting.
+
+**Part 1, Query C.** Run it exactly as "How to run it" below says (Raw file, select all, copy, paste, check the first
+and last lines, Run). Then Export → Download CSV, look it over (below), and send it in the chat.
+
+What a safe answer looks like (Query C run on the throwaway copy shaped like production, as it is today, before any
+stock step; `node tests/tools/query-c-reader.js` gave **CLEAR**):
+
+| Section | Safe answer (what we expect or can accept) | **Stop** (don't approve L2; send the CSV) |
+|---|---|---|
+| (whole result) | 3 columns `section`, `item`, `result`; sections `0 counts` to `10 audit coverage`; about 100–200 rows (110 on the copy) | a red ERROR, a dialog about destructive operations, other columns, or fewer than about 50 rows |
+| `0 counts` | numbers, or "table not found" | — (information only; `products` 0 is expected until the product is entered) |
+| `1 agents` | "table not found", or each agent with ON/off | an agent ON whose name is about stock, inventory or orders (Claude reads it with you first) |
+| `2 switches` | `flag shopify_order_sync` = **off**; `system mode` = normal, or "table system_mode not found" | `shopify_order_sync` **on**, or missing (the 15-minute schedule, drafts/82, also stops if it is missing or twice) |
+| `3 agent #1 invoices` | any answer | — (information for a later step) |
+| `4 shopify sync` | the switch off; "scheduled jobs named like shopify / order sync" = none | **orders that came from Shopify > 0**: an older import has saved orders; tell Claude before path B (duplicates check) |
+| `5 scheduled jobs` | "NO" (no pg_cron) or every job with `reaches stock=false` | any **active** job with `reaches stock=true` |
+| `6 stock writers` | "none", or only the reviewed stock functions (drafts 10, 21) | any other function that writes stock |
+| `7 triggers` | triggers with `writes stock=false` | an **enabled** trigger with `writes stock=true` |
+| `8 direct writes` | `anon` on the three stock tables: insert, update and delete all `false`, `row_security=on`. `authenticated` `true` is expected today (closed later, INV-20) | `anon` with any `true`, or any stock table with `row_security=off` |
+| `9 value rules`, `10 audit coverage` | lists | — (information; `feature_flags` without `updated_by/updated_at` is known finding X3-17) |
+
+**After you send it:** Claude runs `node tests/tools/query-c-reader.js` on the file (it only reads the file) and
+answers with one word: **CLEAR** (go to Part 2, then L2), **REVIEW** (we read the named rows together before L2),
+**STOP** (L2 waits; each stock writer gets its own plan and your approval) or **UNKNOWN** (the file is incomplete:
+run it again; never read as clear). If `system mode` says "table system_mode not found", the **Emergency** step of the
+test order (check 8) uses the Shopify Order Sync switch instead; Claude updates the checklist.
+
+**Part 2, the `feature_flags` look** (the same query as `LAUNCH_PLAN_2_WEEKS.md`; a test keeps the two copies
+identical). New query, paste, Run:
+
+```sql
+select (select string_agg(column_name || ' ' || data_type || coalesce(' default ' || column_default, ''), ', ' order by ordinal_position)
+          from information_schema.columns where table_schema = 'public' and table_name = 'feature_flags') as columns,
+       (select string_agg(tgname || ' -> ' || tgfoid::regproc::text, ', ')
+          from pg_trigger where tgrelid = 'public.feature_flags'::regclass and not tgisinternal) as triggers,
+       (select count(*) from public.feature_flags) as switches,
+       (select string_agg(flag_key || '=' || enabled, ', ') from public.feature_flags where flag_key = 'shopify_order_sync') as order_sync_switch;
+```
+
+Safe answer: **one row**. `columns` includes `id uuid default gen_random_uuid()`, `flag_key text`, `label text`,
+`description text` and `enabled boolean` (other columns may follow; on the copy:
+`id uuid default gen_random_uuid(), flag_key text, label text, description text, enabled boolean default false`).
+`triggers`: any (an audit trigger is normal). `switches`: a number. `order_sync_switch`: exactly
+`shopify_order_sync=false`.
+
+**Stop** (send a screenshot; L2 waits) if: an error says `feature_flags` does not exist; `id` has no
+`default gen_random_uuid()` or `flag_key` / `enabled` is missing (drafts 21, 27 and 29 would stop by themselves);
+`order_sync_switch` is empty, says `true`, or lists two switches.
+
+**Rollback:** none needed. Both parts only read; closing the tab or clicking Cancel leaves everything as it was.
+
 ## The package at a glance
 
 | | |

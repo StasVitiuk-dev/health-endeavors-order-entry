@@ -1,0 +1,81 @@
+// Dec 1, 2026: the launch-critical checklist and its runbooks (LAUNCH_CRITICAL_CHECKLIST.md). Guards what the owner
+// relies on at a sitting, without a database: the feature_flags look printed in the Query C sitting card is the same
+// query the launch plan (and owner_readonly_checks_test.sh) checks; every file the checklist and the new runbooks
+// name exists; the Rollo runbook's expected pictures exist and are 4 x 6 (2:3); Query E's first and last lines are the
+// ones the Dec 2 card names; the test order's evidence queries are single, read-only statements and keep no customer
+// detail; PR #180 stays out of the launch-critical lines.
+const fs = require('fs');
+const path = require('path');
+const { test, expect } = require('@playwright/test');
+
+const ROOT = path.resolve(__dirname, '..', '..');
+const OPS = path.join(ROOT, 'docs', 'ops');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+const sqlBlocks = (text) => [...text.matchAll(/^```sql\n([\s\S]*?)^```/gm)].map(m => m[1]);
+
+test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop', 'Node-only; run once'); });
+
+test('the feature_flags look in the Query C sitting card is the launch plan\'s, word for word', () => {
+  const pick = (t) => sqlBlocks(t).find(b => b.includes('as order_sync_switch'));
+  const card = pick(read('docs/ops/QUERY_C_OWNER_RUN_GUIDE.md'));
+  const plan = pick(read('docs/ops/LAUNCH_PLAN_2_WEEKS.md'));
+  expect(card).toBeTruthy();
+  expect(card).toBe(plan);
+});
+
+test('every file the checklist and the new runbooks name exists', () => {
+  const docs = ['docs/ops/LAUNCH_CRITICAL_CHECKLIST.md', 'docs/ops/PRINTING_GUIDE.md', 'docs/ops/TEST_ORDER_CHECKLIST.md', 'docs/ops/QUERY_C_OWNER_RUN_GUIDE.md'];
+  const missing = [];
+  let named = 0;
+  for (const d of docs) {
+    for (const m of read(d).matchAll(/`([A-Za-z0-9_./-]+\.(?:md|sql|mjs|js|sh|png))`/g)) {
+      const name = m[1];
+      const candidates = [path.join(ROOT, name), path.join(OPS, name), path.join(OPS, 'sql-review', name), path.join(OPS, 'sql', name),
+        path.join(OPS, 'sql', 'local-test', name), path.join(OPS, 'sql', 'drafts', name), path.join(ROOT, 'tests', 'tools', name), path.join(ROOT, 'tests', 'specs', name)];
+      named++;
+      if (!candidates.some(c => fs.existsSync(c))) missing.push(d + ': ' + name);
+    }
+  }
+  expect(missing).toEqual([]);
+  expect(named).toBeGreaterThan(20);
+});
+
+test('the Rollo runbook\'s expected pictures exist and have the 4 x 6 shape', () => {
+  for (const f of ['rollo-4x6-test-page.png', 'rollo-4x6-synthetic-slip.png']) {
+    const b = fs.readFileSync(path.join(OPS, 'print-expected', f));
+    expect(b.slice(1, 4).toString()).toBe('PNG');
+    const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+    expect(Math.abs(w / h - 4 / 6)).toBeLessThan(0.01);
+  }
+  const guide = read('docs/ops/PRINTING_GUIDE.md');
+  expect(guide).toMatch(/Never buy a label for this test/);
+  expect(guide).toMatch(/SYN-preview/);
+});
+
+test('Query E\'s first and last lines are the ones the Dec 2 sitting card names', () => {
+  const lines = read('docs/ops/sql/04_READONLY_E_stock_reconciliation.sql').trimEnd().split('\n');
+  expect(lines[0].startsWith('-- ===')).toBe(true);
+  expect(lines[lines.length - 1].trim().endsWith("'none');")).toBe(true);
+  expect(read('docs/ops/sql-review/ITEM_20_STOCK_STEPS_R1_R5.md')).toMatch(/the last ends with `'none'\);`/);
+});
+
+test('the test order evidence queries are single read-only statements and select no customer detail', () => {
+  const blocks = sqlBlocks(read('docs/ops/TEST_ORDER_CHECKLIST.md'));
+  expect(blocks.length).toBeGreaterThanOrEqual(3);
+  for (const b of blocks) {
+    const body = b.split('\n').filter(l => !/^\s*--/.test(l)).join('\n').replace(/'[^']*'/g, "''");
+    expect(body.split(';').filter(x => x.trim()).length).toBe(1);
+    expect(body).not.toMatch(/\b(insert|update|delete|create|alter|drop|grant|revoke|truncate)\b/i);
+    expect(body).not.toMatch(/customer_(name|email)|raw_data|address/i);
+  }
+});
+
+test('PR #180 (records) stays out of the launch-critical lines', () => {
+  const t = read('docs/ops/LAUNCH_CRITICAL_CHECKLIST.md');
+  const rows = t.split('\n').filter(l => /^\| \*\*L\d+\*\*/.test(l));
+  expect(rows.length).toBe(15);
+  expect(rows.some(r => r.includes('#180'))).toBe(false);
+  expect(t).toMatch(/\*\*#180 is record-only,\s+not launch-critical\*\*/);
+  // every line has a state
+  expect(rows.every(r => /\*\*(READY|BLOCKED|DONE)\*\*/.test(r) || /NOT LAUNCH-CRITICAL/.test(r))).toBe(true);
+});

@@ -42,6 +42,24 @@ undo steps are the same.
 | 3 | Turn on **one** switch (Receive first), try it once on a real delivery, then the next: Receive → Adjust → Recall → Return → Delete | one button at a time | draft 21 |
 | 4 (optional) | **Draft 17**: a purchase-order line cannot be changed while that order is being received | adds 1 guard | nothing (best after evening 3) |
 
+## The Dec 2 sitting, in order (added Dec 1; launch checklist line L2)
+
+1. Last night's backup green (backups repository → Actions → Nightly Database Backup).
+2. Query C answered **CLEAR** (or REVIEW, read together) and the `feature_flags` look as expected
+   (`QUERY_C_OWNER_RUN_GUIDE.md`, "Sitting card"). Without them, stop here.
+3. **The stock baseline, Query E** (reads only; one statement): open
+   `docs/ops/sql/04_READONLY_E_stock_reconciliation.sql` on GitHub → Raw → copy all → New query → paste → Run. The
+   first line starts with `-- ===`, the last ends with `'none');`. Expected today (empty catalogue): 19 rows, every
+   result `0` or `none` (that is its answer on the copy shaped like production). Any other number: the stock steps
+   still install safely, but send the result first so the difference is understood (an opening balance typed before
+   the history existed is the usual cause; nothing is deleted or rewritten to make it agree).
+4. Draft **10**, then its two checks below; draft **21**, then its check; draft **17**, then its check. Before each
+   Run: the file's line count and first lines as in the table below. Stop at the first answer that differs.
+5. Feature Flags: the five stock switches are there, all **off**. Don't turn any on today (decision D2 in
+   `LAUNCH_CRITICAL_CHECKLIST.md`: after the request keys, Adjust first).
+
+The same Query E is run again on Dec 8, after the opening count (expected: `0` differences).
+
 ## The exact SQL
 
 | File | Lines | Fingerprint (SHA-256, first 16) |

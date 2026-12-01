@@ -1,0 +1,127 @@
+# Launch-critical checklist (Dec 1 → Dec 13, 2026)
+
+Status: **CURRENT · the one action list for the launch** · written Tue Dec 1, 2026, about 1 PM Central, after the owner
+asked for one checklist with owners, dates, dependencies, rollback and a clear ready/blocked state. All dates and
+times are **America/Chicago**.
+
+How it fits with the other pages (one authoritative page per topic, linked, not copied):
+- **This page:** what has to happen, who does it, when, after what, how to undo it, and whether it can start.
+- `LAUNCH_READINESS_MATRIX.md`: the evidence for each item (built, tested, merged, installed, verified).
+- `LAUNCH_PLAN_DEC13.md`: the must-have scope, the go/no-go lines and the forecast. Its day-by-day table is replaced by
+  section 2 below.
+- The runbooks named in each line hold the exact steps, SQL, expected answers and stop conditions.
+
+**States.** **READY** = can be done now; nothing it depends on is missing. **BLOCKED** = waits on the named item.
+**DONE** = done, with the evidence named. **NOT LAUNCH-CRITICAL** = useful, but the launch does not wait for it.
+Nothing on this page authorizes a production step: each install, deploy, switch, Shopify change and merge is the
+owner's own, approved separately. Claude prepares, tests and guides; it never runs anything against production.
+
+## 1. Where things stand (checked read-only, Tue Dec 1, about 1 PM)
+
+- `main` = `c50afdd` (#179, merged by the owner at 12:07 PM). The live dashboard is unchanged by it (records only).
+- Open pull requests: **#180** (records of the #179 merge; docs only; green) and this one. **#180 is record-only,
+  not launch-critical**: merge it whenever convenient; nothing on the live site or in this checklist waits for it.
+  This pull request includes #180's one commit, so merging this one also completes #180.
+- Protection: ruleset `protect-main` active (pull request, 1 approval, code owner, last push approved by someone else,
+  stale approvals dismissed, no force push, no deletion). Claude's account `healthendeavors-claude`: push yes, admin
+  no, maintain no.
+- Working copy: one checkout, no uncommitted work outside this pull request. The session's assigned branch
+  `claude/sweet-hamilton-5ty3zp` is an old, unmerged branch left untouched.
+- Production: nothing new installed since Nov 27 (steps 0, A, A2, 18, 19 and FIX 3, verified then). Every launch
+  step below is still to do.
+- Self check-ins stopped on Dec 1 at the owner's request (the 15-minute chain deleted, the hourly one disabled).
+
+## 2. The checklist
+
+| # | Item | Owner does | Claude / system does | Date | Needs first | Rollback | State |
+|---|---|---|---|---|---|---|---|
+| **L1** | Query C + `feature_flags` look (read-only) | runs both in the SQL Editor, sends the CSV (15 min) | reads the CSV with `query-c-reader.js`: CLEAR / REVIEW / STOP / UNKNOWN | **Tue Dec 1** (latest before the Dec 2 sitting) | — | none needed (reads only) | **READY** · runbook: `QUERY_C_OWNER_RUN_GUIDE.md`, "Sitting card" |
+| **L2** | Stock session 1: Query E baseline, then drafts 10, 21, 17, each with its check | approves and runs each file (30 min) | guides; checks each answer against the runbook | **Wed Dec 2** | L1 = CLEAR (or REVIEW read together); last night's backup green | switches stay off; undo 18, then 22, then 11 (no record deleted) | **BLOCKED** by L1 · `sql-review/ITEM_20_STOCK_STEPS_R1_R5.md`; section 3 below |
+| **L3** | Rollo print test (synthetic payload; no postage, no order) | prints 2 labels from the Mac and the iPhone (20 min) | expected pictures and pass/fail ready | any day **Dec 2–7** | — | preview switch off | **READY** · `PRINTING_GUIDE.md`, "Rollo print test" |
+| **L4** | Stock session 2: drafts 76 (stock per order), then 19 + 27 (request keys, switch off) | approves and runs (30 min) | guides | **Thu Dec 3** | L2 | undo 28, 20, 77 | **BLOCKED** by L2 · items 23, 21 |
+| **L5** | Path B step 1: drafts 78 (orders saved once), then 80 (stock when paid) | approves and runs (20 min) | guides | **Fri Dec 4** | L4 | undo 81, then 79 (keep every order and stock record) | **BLOCKED** by L4 · item 24, sitting 1 |
+| **L6** | Money: send the accountant email; sales tax registration | sends the ready email; registers (or asks the accountant) | email ready (`ACCOUNTANT_QUESTIONS_2026-11-30.md`) | **Thu Dec 3** | — | — | **READY** (owner) |
+| **L7** | Product facts: SKU (partner), final ingredient list (lab), **filling date of sellable bottles** (lab) | asks; sends the answers | updates the store texts and the dashboard product | **by Sat Dec 5** at the latest | — | — | **BLOCKED** (outside: partner, lab) |
+| **L8** | Shopify store: payments first (review takes 1–3 days), then shipping, taxes, policies, legal pages, the product | sets up with the guide | guide ready (`SHOPIFY_STORE_SETUP_GUIDE.md`); never opens the store | payments **started by Fri Dec 4**; the rest **Sat Dec 5** | L7 for the product page; L6 for tax | Shopify settings changed back by hand | **READY** to start (not started) |
+| **L9** | Rollback practice (15 min) and one backup restore drill | does both | guides (`LAUNCH_DAY_ROLLBACK_PRACTICE.md`, `RECOVERY_AND_BACKUP_READINESS.md` §4) | **Sun Dec 6** | — | the drill uses a throwaway project or only reads | **READY** |
+| **L10** | Path B step 2: read-only Shopify app (Dev Dashboard, `read_orders` only), 4 secrets, deploy, switch **off**; Customer Notification Agent proven log-only or off | does each step (45 min) | guides (item 24, "Step 2"); `CUSTOMER_MESSAGING_MAP.md` | **Mon Dec 7** | L5, L8 (the store exists) | delete the function; uninstall the app; delete the secrets | **BLOCKED** by L5, L8 |
+| **L11** | Path B step 3 (schedule, drafts/82) **and the opening count**: filled bottles counted into the dashboard (one adjustment with its history line) and the same number in Shopify (Track quantity on, Continue selling off); then Query E and E2 | runs 82; counts; sets Shopify | guides; reads Query E and E2 | **Tue Dec 8** | L10; filled bottles (L7) | undo 83 (job only); a wrong count is fixed by a new adjustment, never by deleting | **BLOCKED** by L10, L7 |
+| **L12** | Fake-card test order, end to end | places it with the owner's own email; captures the evidence | expected answers ready (E1–E3) | **Wed Dec 9** | L3, L11, the Agent (L10) | sync switch off or Emergency; cancel + Give back | **BLOCKED** by L11 · `TEST_ORDER_CHECKLIST.md` (runbook tested 31/31) |
+| **L13** | One real small order, refunded | places and refunds it | reads E1–E3 | **Thu Dec 10** | L12; decision D3 | refund in Shopify; Give back or Returns | **BLOCKED** by L12 |
+| **L14** | Go / no-go | decides | fills the readiness matrix with the evidence | **Fri Dec 11** | L1–L13 | — | **BLOCKED** · `LAUNCH_PLAN_DEC13.md` §4 |
+| **L15** | Launch (publish the store); switch on Packing slips and the daily recap timer | publishes | watches orders, stock and money | **Sat Dec 12** (or Sun Dec 13) | L14 = GO | unpublish the store; sync switch off | **BLOCKED** by L14 |
+
+**Not launch-critical (the launch does not wait for these):** PR **#180** (records); the red "Screenshots" check
+(informational; cause measured, `SCREENSHOT_CHECK_2026-11-29.md`); stock-count approval, staff see purchase orders,
+partial receiving (34, 44, 40); invoices (32); payouts (42); the nightly check (23, 25, 29; recommended soon after
+launch); the import-health view; the custom website; every frozen optional feature.
+
+## 3. Is the Dec 2 stock session enough? (review, Dec 1)
+
+**For its own scope, yes:** drafts 10, 21 and 17 install the five all-or-nothing stock functions, their five switches
+(all **off**) and the purchase-order guard. Each file stops by itself if what it needs is missing, every after-check
+is tested as printed (`owner_readonly_checks_test.sh`, 24/24), and with every switch off the dashboard behaves
+exactly as today. **For launch, no, not alone:** stock is right from the first order only after L4 (drafts 76, 19,
+27), L5 (78, 80) and L11 (the opening count, the same number in Shopify). Two gaps found and closed in this review:
+
+1. **No inventory baseline was planned.** Query E (`docs/ops/sql/04_READONLY_E_stock_reconciliation.sql`, read-only,
+   one statement, prepared in October, never in the launch plan) compares every product's stock with its history,
+   deliveries with their stock and expense, and finds orders without items. Run on the copy shaped like production
+   today, it finishes and answers **0 / none** on every line. **Added to L2, before draft 10:** if it shows any
+   difference, the stock steps still install safely, but the difference is understood first (an opening balance
+   typed before the history existed is the usual cause; nothing is deleted or rewritten). **And to L11, after the
+   opening count:** `0` differences, and E2 (`TEST_ORDER_CHECKLIST.md`) `available` = `history_total`.
+2. **The opening count had no method.** It is done on Dec 8, when the filled bottles exist (not Dec 2): one
+   adjustment on Inventory with the reason "Opening count (filled bottles)", so the count has its history line, and
+   the **same** number typed into Shopify. Proven on the copy: E2 and Query E then agree through the whole test order,
+   cancel, refund and give-back (`test_order_runbook_test.mjs`, 31/31).
+
+**What must be confirmed at the Dec 2 sitting (in this order):** last night's backup green; L1 answered CLEAR (or
+REVIEW, read together); the **Query E** baseline (expected: every line `0` or `none`; with an empty catalogue,
+`products` 0 in Query C); each file's fingerprint and line count as in item 20 before Run; the check after each file
+(10: six rows `false | true | false` and the fingerprint `f6d9c2c8be690710eeb721041f6779d9`; 21: five switches, all
+`false`; 17: `1 | false | false | false`); Feature Flags shows the five stock switches **off**. **Stop** at the first
+answer that differs: the next file waits, and nothing is "fixed by hand".
+
+**Owner decisions that belong to the stock sessions (D1–D5 below):** approving each file; when the stock switches go
+on (recommended: after the request keys, Dec 3, starting with **Adjust**, so the Dec 8 opening count goes through the
+all-or-nothing path); confirming S1 and deciding S2 (`OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md`); Shopify as the
+selling count (S3) and its two settings on Dec 8.
+
+## 4. Genuine blockers (each with the smallest action)
+
+| # | Blocker | Blocks | Smallest action | Who |
+|---|---|---|---|---|
+| B-1 | Query C not run yet | L2 and every database step after it | run L1 (15 min, read-only) **today** | owner |
+| B-2 | **No filling date for sellable, stickered bottles** | L11, L12, the launch itself | ask the lab for the date (and the final ingredient list) | owner → lab |
+| B-3 | SKU and final ingredient list | the product in Shopify and on the dashboard (the same SKU), the stickers | ask the partner and the lab; **by Sat Dec 5** | owner → partner, lab |
+| B-4 | Shopify store and payments not started | L10, L12 | start payments now (approval can take 1–3 days) | owner |
+| B-5 | Sales tax registration | correct tax at checkout (go/no-go) | register, or ask the accountant (L6) | owner |
+| B-6 | Customer Notification Agent unproven | L12 (a test order must not message anyone but Shopify) | switch it off, or send the evidence in `CUSTOMER_MESSAGING_MAP.md` | owner |
+
+## 5. Owner decisions (each needs the owner's own words)
+
+| # | Decision | Needed by | Recommendation |
+|---|---|---|---|
+| D1 | Approve each stock file (10, 21, 17; later 76, 19, 27, 78, 80, 82), one at a time | the sitting | yes, when its check before matches |
+| D2 | When the stock switches go on | Dec 3 | after the request keys; **Adjust** first, before the Dec 8 count |
+| D3 | S2: what a refund or cancellation does to stock (today: nothing by itself; Give back or Returns, once) | Dec 10 | keep as is for launch |
+| D4 | S1: card held but not charged, part-paid orders: not taken until paid | Dec 9 | keep as is |
+| D5 | S3: Shopify's count is the selling count; Track quantity on, Continue selling off | Dec 8 | yes (owner sets it in Shopify) |
+| D6 | Revenue: the accountant's answer, or accept the labelled limitation (switch "Revenue: show what it includes") | Dec 11 | accept the label if no answer by then |
+| D7 | The Rollo app's "Connect to Shopify" | any time | don't connect; postage stays Shopify Shipping |
+| D8 | The launch date moves with the filled bottles | Dec 5 | decide on Dec 5 if no filling date by then |
+
+## 6. Launch status (one screen)
+
+| Area | Colour | Why |
+|---|---|---|
+| Dashboard, built and tested (non-production) | **GREEN** | every launch step written, tested on the production-shape copy and merged; runbooks for L1, L3 and L12 ready (the test order runbook tested 31/31) |
+| Production install chain (L1 → L11) | **YELLOW** | nothing installed yet; 8 short owner sittings Dec 1–8 with one spare day (Sat Dec 5); L1 is today |
+| Store launch on Dec 12–13 | **RED** | no filling date for sellable bottles; SKU and ingredient list pending; Shopify store, payments and tax registration not started. Nothing in the dashboard can make up for these |
+
+**Next 3 actions:**
+1. **Owner, today (15 min):** L1, Query C and the `feature_flags` look, with the chat open (read-only).
+2. **Owner, today:** ask the lab for the **filling date** and the final ingredient list, and the partner for the
+   **SKU** (B-2, B-3). This decides whether Dec 12–13 holds.
+3. **Owner, by Fri Dec 4:** start **Shopify Payments** (B-4). The Rollo test (L3) fits any evening before Dec 7.

@@ -91,6 +91,7 @@ step "the active staff check production lacked (drafts/72, then step A on top)" 
 step "every waiting draft installs on a copy shaped like production (role as a fixed list, no is_active_staff)" bash "$LT/production_shape_install_test.sh" $C
 step "the four production-shape problems of Nov 27, each caught again when its fix is removed" bash "$LT/production_shape_mutation_test.sh" $C
 step "the owner's read-only checks (items 20, 21, 23, 24, the switch look, Query C with and without the four unconfirmed tables) give the answers the guides promise" bash "$LT/owner_readonly_checks_test.sh" $C
+step "the Dec 9-10 test order runbook: E1 and E2 as printed in TEST_ORDER_CHECKLIST.md give its Expected answers (once, amounts, stock, cancel, refund, duplicates, Query E)" node "$LT/test_order_runbook_test.mjs" $C
 step "Shopify payouts and money differences (drafts/42)" bash "$LT/shopify_payouts_test.sh" $C
 step "money differences: the dashboard's code against drafts/42" node "$LT/money_issues_store_adapter_test.js" $C
 step "the daily Shopify payout program against made-up Shopify replies (edge draft + drafts/42)" node "$LT/shopify_sync_core_test.mjs" $C

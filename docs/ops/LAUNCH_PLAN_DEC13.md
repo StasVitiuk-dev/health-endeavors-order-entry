@@ -101,6 +101,10 @@ approved**. The latest of those three chains sets the launch day.
 
 ## 3. Day by day
 
+> **Dec 1:** the actions, owners, dates, dependencies, rollback and ready/blocked state now live in
+> `LAUNCH_CRITICAL_CHECKLIST.md` (lines L1–L15). The table below is kept as the Nov 29 plan; where they differ, the
+> checklist is current.
+
 | Day | Claude (autonomous, non-production) | Owner (each approval separate) | Milestone / acceptance evidence |
 |---|---|---|---|
 | **Sun Nov 29** | gap fixes (out-of-order guard, stock when paid), records, this plan | — | #168 CI green on its last commit |
