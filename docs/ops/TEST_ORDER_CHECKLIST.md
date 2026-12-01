@@ -132,7 +132,7 @@ Expected after the run that brought the fake-card order in: `200`, with `"ok":tr
 | 5 | The shipping label prints | Shopify's own label, on the Rollo (4 × 6, margins None, scale 100%) | Readable barcode; nothing cut off. (For a test order, Shopify may not sell a real label: print its sample, or skip and note it) |
 | 6 | Only Shopify wrote to you | Your own inbox | Shopify's order confirmation only; nothing from the dashboard or any other sender |
 | 7 | Nothing unexpected asks for attention | Home / Needs Your Attention | No new warning, or one you understand |
-| 8 | Emergency works, once, live | Feature Flags → System mode → **Emergency**, then back to normal | Shopify Order Sync shows **off** while in Emergency; back to normal, switch it on again |
+| 8 | Emergency works, once, live | Feature Flags → System mode → **Emergency**, then back to normal | Shopify Order Sync shows **off** while in Emergency; back to normal, switch it on again. If Query C said `system_mode` or `agent_controls` was not found, the page also says the mode could not be recorded or Agent #7 could not be paused: expected then; the pass is the sync switch **off** |
 | 9 | The next morning: the order is in the daily recap | Report History (and the 12:02 AM printout) | One order, the right total |
 
 **After check 9 (the next morning): put things back (5 minutes).** The fake-card order is not a sale; it took 1
