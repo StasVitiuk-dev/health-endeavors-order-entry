@@ -87,7 +87,9 @@ select created, status_code, left(content, 300) from net._http_response order by
 ```
 
 Expected after the run that brought the fake-card order in: `200`, with `"ok":true`, `"created":1`, `"test_orders":1`,
-`"stock_taken":1` and `"problems":[]` in the text. Runs after it: `"created":0`, `"stock_taken":0`.
+`"stock_taken":1` and `"problems":[]` in the text. Runs after it: `"created":0`, `"stock_taken":0`. A run while Shopify Order
+Sync is off (the switch, or Emergency): `200` with `"skipped":"The Shopify Order Sync switch is off (or could not be read): nothing
+was asked or written."`.
 
 ## What the import saves, field by field (and what it must equal)
 
@@ -132,7 +134,7 @@ Expected after the run that brought the fake-card order in: `200`, with `"ok":tr
 | 5 | The shipping label prints | Shopify's own label, on the Rollo (4 × 6, margins None, scale 100%) | Readable barcode; nothing cut off. (For a test order, Shopify may not sell a real label: print its sample, or skip and note it) |
 | 6 | Only Shopify wrote to you | Your own inbox | Shopify's order confirmation only; nothing from the dashboard or any other sender |
 | 7 | Nothing unexpected asks for attention | Home / Needs Your Attention | No new warning, or one you understand |
-| 8 | Emergency works, once, live | Feature Flags → System mode → **Emergency**, then back to normal | Shopify Order Sync shows **off** while in Emergency; back to normal, switch it on again. If Query C said `system_mode` or `agent_controls` was not found, the page also says the mode could not be recorded or Agent #7 could not be paused: expected then; the pass is the sync switch **off** |
+| 8 | Emergency works, once, live | Feature Flags → System mode → **Emergency**, then back to normal; then E3 | Shopify Order Sync shows **off** while in Emergency (reload Feature Flags to see it), and E3 for the next run shows `"skipped"` with "The Shopify Order Sync switch is off". Back to normal, switch Shopify Order Sync on again by hand. **If Query C said "table system_mode not found"** (expected): the page shows "Emergency mode was NOT confirmed … Agent #7 (Customer Service) could NOT be paused", then "Could not load system mode …"; no success message, no banner; choosing Normal shows "Could not change system mode" and changes nothing. All expected: **the pass is the same** (the switch off, E3 skipped); the switch is then turned on by hand |
 | 9 | The next morning: the order is in the daily recap | Report History (and the 12:02 AM printout) | One order, the right total |
 
 **After check 9 (the next morning): put things back (5 minutes).** The fake-card order is not a sale; it took 1
@@ -159,8 +161,9 @@ Test payments **off**. Place one real order for 1 bottle with your own card. Sam
 ## When something does not match
 
 1. **Stop.** Don't fix it by hand, and don't press anything twice to "make it right".
-2. Feature Flags → **Shopify Order Sync** → **off** (or System mode → **Emergency** if orders keep arriving wrong).
-   The program then does nothing; nothing is lost, and it catches up when switched back on.
+2. Feature Flags → **Shopify Order Sync** → **off**. This is the direct stop and works whatever Query C said about
+   `system_mode`. (System mode → **Emergency** turns the same switch off; without the `system_mode` table it also shows
+   error messages, see check 8.) The program then does nothing; nothing is lost, and it catches up when switched back on.
 3. Take a screenshot of the check that failed and send it to Claude, with the Shopify order number (no customer
    details). Undo options, fastest first: item 24, "If something is wrong: undo".
 

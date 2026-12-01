@@ -422,7 +422,8 @@ every run would have read the same oldest 1,000 again, keeping the newest out un
 
 ## If something is wrong: undo (fastest first)
 
-1. **Stop at once:** Feature Flags → Shopify Order Sync **off** (or System mode → **Emergency**). The next run asks
+1. **Stop at once:** Feature Flags → Shopify Order Sync **off** (or System mode → **Emergency**, which turns the same
+   switch off, also when the `system_mode` table is missing, then with error messages: `TEST_ORDER_CHECKLIST.md`, check 8). The next run asks
    Shopify nothing and writes nothing (proven). Nothing already saved is changed.
 2. **Stop the schedule:** paste `83_DRAFT_rollback_shopify_sync_schedule.sql` and run it, so the program is not even
    started. It removes the job only (no order, line, stock, switch or Vault secret is changed) and is harmless twice.

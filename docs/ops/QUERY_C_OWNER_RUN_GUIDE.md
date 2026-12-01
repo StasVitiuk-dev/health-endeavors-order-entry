@@ -44,10 +44,22 @@ stock step; `node tests/tools/query-c-reader.js` gave **CLEAR**):
 **After you send it:** Claude runs `node tests/tools/query-c-reader.js` on the file (it only reads the file) and
 answers with one word: **CLEAR** (go to Part 2, then L2), **REVIEW** (we read the named rows together before L2),
 **STOP** (L2 waits; each stock writer gets its own plan and your approval) or **UNKNOWN** (the file is incomplete:
-run it again; never read as clear). If `system mode` says "table system_mode not found" (or `1 agents` says
-`agent_controls` not found), Emergency still works for what the launch needs: the page switches **Shopify Order Sync**
-off even when the mode cannot be saved, and then names what it could not do (checked in the page's code, Dec 1). The
-test order's check 8 says what to expect.
+run it again; never read as clear).
+
+**If `2 switches` says "table system_mode not found"** (on the copy shaped like production it does, and `1 agents` says
+`agent_controls` not found): this does **not** stop L2, and nothing has to be created for the launch. What it changes
+(proven on the page with the database answering "table not found", `tests/specs/emergency-no-mode-table-ext30.spec.js`, Dec 1):
+- Feature Flags shows the error "Could not load system mode: Could not find the table 'public.system_mode' …" and no
+  mode banner. The page treats the mode as Normal.
+- **Emergency still switches Shopify Order Sync off**, the one switch the order import obeys (each run then asks
+  Shopify nothing and saves nothing). But the page does **not** say so: it first shows "Emergency mode was NOT
+  confirmed: The mode could not be recorded … Agent #7 (Customer Service) could NOT be paused …", then the error box
+  ends on "Could not load system mode …". No success message, no Emergency banner. **The proof is the Shopify Order
+  Sync switch shown off** on Feature Flags.
+- Choosing Normal afterwards fails ("Could not change system mode …") and changes nothing: Shopify Order Sync stays off
+  until you switch it on by hand.
+- So, while `system_mode` is missing, the direct stop is the **Shopify Order Sync switch itself**; Emergency does the
+  same thing with more alarming messages. The test order (check 8) and the launch-day pages say this.
 
 **Part 2, the `feature_flags` look** (the same query as `LAUNCH_PLAN_2_WEEKS.md`; a test keeps the two copies
 identical). New query, paste, Run:

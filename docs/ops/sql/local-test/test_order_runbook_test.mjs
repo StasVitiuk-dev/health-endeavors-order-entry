@@ -11,7 +11,9 @@
 //   5 a non-zero shipping total is saved to the cent (the field the Nov 30 documentation check could not settle)
 //   6 the duplicate check: an order the old import saved under the plain number is not saved again (same_number 1);
 //     a planted second copy under the same number makes E1 show same_number 2 (the check can fail)
-//   7 Query E (04_READONLY_E_stock_reconciliation.sql) finds no stock-vs-history difference at the end
+//   7 Emergency's effect on the import (check 8): with Shopify Order Sync off a run is skipped with the words E3 quotes and
+//     saves nothing; switched back on by hand, the order placed during the stop comes in once
+//   8 Query E (04_READONLY_E_stock_reconciliation.sql) finds no stock-vs-history difference at the end
 // Usage: node test_order_runbook_test.mjs -h /var/tmp/hepg -p 5499 -U postgres
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -165,7 +167,20 @@ const avail = () => Number(q("select i.available from inventory i join products 
   ok('a planted second copy under the same number: E1 shows same_number 2 (the check can fail)', E1().split('\n').find(l => l.startsWith('#1003|')).split('|')[7], '2');
   q("update orders set deleted_at = now() where source = 'planted'");
 
-  console.log(' 7. Query E at the end');
+  console.log(' 7. Emergency (check 8): what the page does to the import is switch Shopify Order Sync off');
+  const e2 = () => E2().split('|').map(Number).slice(1);   // [available, history_total, order_takes, order_give_backs]
+  const before = e2();
+  q("update feature_flags set enabled = false where flag_key = 'shopify_order_sync'");
+  const during = order(1009, { tax, created: '2026-12-10T17:00:00Z' });
+  const rOff = await sync([during]);
+  ok('E3 while the switch is off: skipped, with the words the checklist quotes', rOff.skipped, 'The Shopify Order Sync switch is off (or could not be read): nothing was asked or written.');
+  ok('  an order placed during the stop is not saved, and no stock moves', [q("select count(*) from orders where order_number = '#1009'"), e2()], ['0', before]);
+  q("update feature_flags set enabled = true where flag_key = 'shopify_order_sync'");
+  const rBack = await sync([during]); await sync([during]);
+  ok('switched back on by hand: the order of the stop comes in once (E1 first row), its bottle taken once',
+     [rBack.created, E1().split('\n')[0], e2()], [1, '#1009|paid|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0', [before[0] - 1, before[1] - 1, before[2] + 1, before[3]]]);
+
+  console.log(' 8. Query E at the end');
   const e = qfile(QUERY_E);
   ok('Query E: no product bucket whose stock differs from its history, none below zero, no history without a product',
      ['product buckets whose stock differs from the sum of their history', 'any bucket below zero', 'history rows for a product that no longer exists']

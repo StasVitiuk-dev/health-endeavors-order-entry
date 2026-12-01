@@ -79,3 +79,28 @@ test('PR #180 (records) stays out of the launch-critical lines', () => {
   // every line has a state
   expect(rows.every(r => /\*\*(READY|BLOCKED|DONE)\*\*/.test(r) || /NOT LAUNCH-CRITICAL/.test(r))).toBe(true);
 });
+
+// Dec 1 (evening): Emergency without the system_mode table. Every launch runbook that tells the owner to use Emergency
+// also says what happens when that table is missing (Query C prints "table not found" for it), and the page and
+// program messages they quote are the code's own words (proven on the page by emergency-no-mode-table-ext30.spec.js).
+test('runbooks that send the owner to Emergency say what happens without system_mode, quoting the code\'s own words', () => {
+  const runbooks = ['docs/ops/TEST_ORDER_CHECKLIST.md', 'docs/ops/LAUNCH_DAY_CHECKLIST.md', 'docs/ops/LAUNCH_DAY_ROLLBACK_PRACTICE.md',
+    'docs/ops/sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md', 'docs/ops/QUERY_C_OWNER_RUN_GUIDE.md', 'docs/ops/LAUNCH_PLAN_DEC13.md'];
+  const silent = runbooks.filter(f => /\*\*Emergency\*\*/.test(read(f)) && !/system_mode/.test(read(f)));
+  expect(silent).toEqual([]);
+  const app = read('assets/owner-login-app.js');
+  const core = read('docs/ops/edge-drafts/shopify-orders-sync/sync-core.mjs');
+  // the words the runbooks quote, and where the code says them
+  expect(app).toContain("' mode was NOT confirmed: '");   // shown as "Emergency mode was NOT confirmed: …"
+  expect(app).toContain("'The mode could not be recorded ('");
+  expect(app).toContain("'Agent #7 (Customer Service) could NOT be paused'");
+  expect(app).toContain("'Could not load system mode: '");
+  expect(app).toContain("'Could not change system mode: '");
+  expect(core).toContain("The Shopify Order Sync switch is off (or could not be read): nothing was asked or written.");
+  for (const f of ['docs/ops/TEST_ORDER_CHECKLIST.md', 'docs/ops/QUERY_C_OWNER_RUN_GUIDE.md']) {
+    const t = read(f).replace(/\s+/g, ' ');   // the guides wrap long lines
+    expect(t).toContain('Emergency mode was NOT confirmed');
+    expect(t).toContain('Could not load system mode');
+  }
+  expect(read('docs/ops/TEST_ORDER_CHECKLIST.md').replace(/\s+/g, ' ')).toContain('The Shopify Order Sync switch is off (or could not be read): nothing was asked or written.');
+});

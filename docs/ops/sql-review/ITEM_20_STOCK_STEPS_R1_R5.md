@@ -69,6 +69,10 @@ same number goes into Shopify, so the two counts start equal. Needs: the filled 
 1. **The product (once, as soon as the SKU is known, by Sat Dec 5):** Inventory → **Add a product**: Product name as
    on the label; **SKU exactly as in Shopify** (same letters and dashes); Status **Active**; Retail price 36.99; Cost
    if known. Save. The product shows on Inventory with Available 0.
+1b. **Shopify Order Sync stays off** during the count (it is off until the Dec 9 test order; the schedule installed the
+   same day calls nothing while it is off). So no order can take bottles while you count, and no System mode change is
+   needed or useful here. If Query C said "table system_mode not found", Feature Flags shows "Could not load system
+   mode": expected, and it does not affect stock or this count.
 2. **Count** the sellable bottles twice (stickered, sealed). Write the number: ____. Damaged or unlabelled bottles are
    not in this number.
 3. **Recommended first (decision D2):** Feature Flags → **Stock: all-or-nothing adjustment** → on, so the count is saved

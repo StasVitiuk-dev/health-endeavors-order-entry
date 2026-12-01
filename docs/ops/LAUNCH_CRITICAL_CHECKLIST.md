@@ -46,7 +46,7 @@ owner's own, approved separately. Claude prepares, tests and guides; it never ru
 | **L9** | Rollback practice (15 min) and one backup restore drill | does both | guides (`LAUNCH_DAY_ROLLBACK_PRACTICE.md`, `RECOVERY_AND_BACKUP_READINESS.md` §4) | **Sun Dec 6** | — | the drill uses a throwaway project or only reads | **READY** |
 | **L10** | Path B step 2: read-only Shopify app (Dev Dashboard, `read_orders` only), 4 secrets, deploy, switch **off**; Customer Notification Agent proven log-only or off | does each step (45 min) | guides (item 24, "Step 2"); `CUSTOMER_MESSAGING_MAP.md` | **Mon Dec 7** | L5, L8 (the store exists) | delete the function; uninstall the app; delete the secrets | **BLOCKED** by L5, L8 |
 | **L11** | Path B step 3 (schedule, drafts/82) **and the opening count** (item 20, "The Dec 8 opening count"): filled bottles counted into the dashboard (one adjustment with its history line) and the same number in Shopify (Track quantity on, Continue selling off); then Query E and E2 | runs 82; counts; sets Shopify | guides; reads Query E and E2 | **Tue Dec 8** | L10; filled bottles (L7) | undo 83 (job only); a wrong count is fixed by a new adjustment, never by deleting | **BLOCKED** by L10, L7 |
-| **L12** | Fake-card test order, end to end | places it with the owner's own email; captures the evidence | expected answers ready (E1–E3) | **Wed Dec 9** | L3, L11, the Agent (L10) | sync switch off or Emergency; cancel + Give back | **BLOCKED** by L11 · `TEST_ORDER_CHECKLIST.md` (runbook tested 31/31) |
+| **L12** | Fake-card test order, end to end | places it with the owner's own email; captures the evidence | expected answers ready (E1–E3) | **Wed Dec 9** | L3, L11, the Agent (L10) | Shopify Order Sync switch off (the direct stop; Emergency also turns it off, see section 5b); cancel + Give back | **BLOCKED** by L11 · `TEST_ORDER_CHECKLIST.md` (runbook tested 31/31) |
 | **L13** | One real small order, refunded | places and refunds it | reads E1–E3 | **Thu Dec 10** | L12; decision D3 | refund in Shopify; Give back or Returns | **BLOCKED** by L12 |
 | **L14** | Go / no-go | decides | fills the readiness matrix with the evidence | **Fri Dec 11** | L1–L13 | — | **BLOCKED** · `LAUNCH_PLAN_DEC13.md` §4 |
 | **L15** | Launch (publish the store); switch on Packing slips and the daily recap timer | publishes | watches orders, stock and money | **Sat Dec 12** (or Sun Dec 13) | L14 = GO | unpublish the store; sync switch off | **BLOCKED** by L14 |
@@ -111,6 +111,25 @@ selling count (S3) and its two settings on Dec 8.
 | D6 | Revenue: the accountant's answer, or accept the labelled limitation (switch "Revenue: show what it includes") | Dec 11 | accept the label if no answer by then |
 | D7 | The Rollo app's "Connect to Shopify" | any time | don't connect; postage stays Shopify Shipping |
 | D8 | The launch date moves with the filled bottles | Dec 5 | decide on Dec 5 if no filling date by then |
+
+## 5b. Emergency when the `system_mode` table is missing (checked Dec 1)
+
+Query C prints "table not found" for `system_mode` and `agent_controls` on the copy shaped like production; production
+has never been looked at. **Verified safe behaviour** (on the page with the database answering "table not found":
+`tests/specs/emergency-no-mode-table-ext30.spec.js`, 3/3, and a deliberate breakage of the page code fails it; on the
+import side: `test_order_runbook_test.mjs`, section 7):
+- Emergency **still switches Shopify Order Sync off**; the next import run is skipped ("The Shopify Order Sync switch
+  is off …") and saves nothing; switched back on by hand, an order placed during the stop comes in once.
+- The page reports **no success**: "Emergency mode was NOT confirmed … Agent #7 (Customer Service) could NOT be paused",
+  then the error box ends on "Could not load system mode …"; no Emergency banner. Choosing Normal afterwards fails
+  and changes nothing (the switch stays off until turned on by hand).
+- So the **Shopify Order Sync switch is the direct stop**; every runbook that mentions Emergency now says so.
+
+**Launch impact: none on safety; small on clarity (not launch-critical).** The confusing part is the message: the
+page never says the sync **was** switched off, and the Emergency outcome is replaced in the error box by the failed
+reload of the mode. A small page fix (keep the outcome visible, name the switch as off) is possible as its own pull
+request; it changes the live dashboard, so only with the owner's go-ahead. Creating the `system_mode` table is a
+database change and **not needed** for launch.
 
 ## 6. Launch status (one screen)
 
