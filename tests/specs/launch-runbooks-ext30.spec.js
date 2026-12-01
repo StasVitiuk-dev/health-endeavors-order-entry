@@ -104,3 +104,24 @@ test('runbooks that send the owner to Emergency say what happens without system_
   }
   expect(read('docs/ops/TEST_ORDER_CHECKLIST.md').replace(/\s+/g, ' ')).toContain('The Shopify Order Sync switch is off (or could not be read): nothing was asked or written.');
 });
+
+// Dec 1: the one-page owner preflight packet for L1 (Query C + the feature_flags look). It must carry the same query as
+// the launch plan, the same stop rules as the reader, and name the file by its real first/last lines and size.
+test('the L1 preflight packet matches the plan\'s query, the reader\'s stop rule and Query C\'s own first and last lines', () => {
+  const packet = read('docs/ops/OWNER_PREFLIGHT_L1_QUERY_C.md');
+  const pick = (t) => sqlBlocks(t).find(b => b.includes('as order_sync_switch'));
+  expect(pick(packet)).toBe(pick(read('docs/ops/LAUNCH_PLAN_2_WEEKS.md')));
+  const q = read('docs/ops/sql/02_READONLY_C_agents.sql').trimEnd().split('\n');
+  expect(packet).toContain('`order by 1, 2;`');
+  expect(q[q.length - 1].trim()).toBe('order by 1, 2;');
+  expect(packet).toContain('**' + q.length + ' lines**');
+  // the reader stops only for these; anon rights with row rules on are REVIEW (query-c-reader.js)
+  const reader = read('tests/tools/query-c-reader.js');
+  expect(reader).toMatch(/writes\.length && \/\^OFF\/\.test\(f\.row_security\)\) add\('STOP'/);
+  expect(reader).toMatch(/writes\.length && anon\) add\('REVIEW'/);
+  expect(packet).toMatch(/\*\*any\*\* write `true` with `row_security=off`/);
+  expect(packet).toMatch(/`anon` with any write `true` while `row_security=on`/);
+  const guide = read('docs/ops/QUERY_C_OWNER_RUN_GUIDE.md');
+  expect(guide).toMatch(/\*\*any\*\* write `true` with `row_security=off`/);
+  expect(guide).not.toMatch(/`anon` with any `true`, or any stock table/);
+});

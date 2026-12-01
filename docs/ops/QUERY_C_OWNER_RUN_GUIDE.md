@@ -14,6 +14,10 @@ File: `docs/ops/sql/02_READONLY_C_agents.sql` (version 4, Nov 30, 2026).
 
 ## Sitting card: Query C, then the `feature_flags` look (added Dec 1; owner present; about 15 minutes)
 
+**The one-page version to follow at the sitting is `OWNER_PREFLIGHT_L1_QUERY_C.md`** (checklist, exact clicks, safe answers
+with REVIEW and STOP separated, what to send, blockers). The table below is the same content; a test keeps the shared
+query and the key stop rule identical.
+
 Launch checklist line **L1** (`LAUNCH_CRITICAL_CHECKLIST.md`). It must be done before the stock session (L2), because
 the stock steps (drafts 10, 21, 17) are approved only on a CLEAR or a reviewed REVIEW answer. **Only you run it**, by
 hand, in the Supabase SQL Editor, with the chat open; Claude never runs it against production. Both parts only read.
@@ -34,11 +38,11 @@ stock step; `node tests/tools/query-c-reader.js` gave **CLEAR**):
 | `1 agents` | "table not found", or each agent with ON/off | an agent ON whose name is about stock, inventory or orders (Claude reads it with you first) |
 | `2 switches` | `flag shopify_order_sync` = **off**; `system mode` = normal, or "table system_mode not found" | `shopify_order_sync` **on**, or missing (the 15-minute schedule, drafts/82, also stops if it is missing or twice) |
 | `3 agent #1 invoices` | any answer | — (information for a later step) |
-| `4 shopify sync` | the switch off; "scheduled jobs named like shopify / order sync" = none | **orders that came from Shopify > 0**: an older import has saved orders; tell Claude before path B (duplicates check) |
+| `4 shopify sync` | the switch off; "scheduled jobs named like shopify / order sync" = none | — (orders that came from Shopify **above 0** is information: an older import has saved orders; tell Claude, who checks for duplicates before path B) |
 | `5 scheduled jobs` | "NO" (no pg_cron) or every job with `reaches stock=false` | any **active** job with `reaches stock=true` |
-| `6 stock writers` | "none", or only the reviewed stock functions (drafts 10, 21) | any other function that writes stock |
+| `6 stock writers` | "none", or only the reviewed stock functions (drafts 10, 21) | a stock-writing function that anyone not signed in can call, or that an enabled trigger or a scheduled job runs (any other one is REVIEW: we read it together) |
 | `7 triggers` | triggers with `writes stock=false` | an **enabled** trigger with `writes stock=true` |
-| `8 direct writes` | `anon` on the three stock tables: insert, update and delete all `false`, `row_security=on`. `authenticated` `true` is expected today (closed later, INV-20) | `anon` with any `true`, or any stock table with `row_security=off` |
+| `8 direct writes` | `authenticated` writes `true` with `row_security=on`: expected today (closed later, INV-20); `anon` all `false` | **any** write `true` with `row_security=off` on a stock table. (`anon` with a write `true` while `row_security=on` is REVIEW, not Stop: unexpected, since visitors should hold no table rights, but the row rules still stop them; it is closed by a reviewed draft, never by hand) |
 | `9 value rules`, `10 audit coverage` | lists | — (information; `feature_flags` without `updated_by/updated_at` is known finding X3-17) |
 
 **After you send it:** Claude runs `node tests/tools/query-c-reader.js` on the file (it only reads the file) and
