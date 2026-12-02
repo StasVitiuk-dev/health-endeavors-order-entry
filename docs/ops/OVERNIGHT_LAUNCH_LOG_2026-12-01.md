@@ -89,4 +89,4 @@ three undo files and the packet. The SQL files were **not** touched (their finge
 ## 6. Local commits tonight (not pushed)
 
 1. `6ee6d95` overnight log (created).
-2. *(next)* F1: L4/L5 packet wording about the second run of 77, 79, 81, plus its guard test.
+2. `37f5a26` F1: L4/L5 packet wording about the second run of 77, 79, 81, plus its guard test.
