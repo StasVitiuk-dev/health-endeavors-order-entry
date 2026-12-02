@@ -164,6 +164,8 @@ the Dec 13 plan and the packets (L4 Thu Dec 3, L5 Fri Dec 4, L10 Mon Dec 7, L11 
 
 **L4 done (Dec 2, 1:30 to 1:36 PM Central).** Drafts 76, 19 and 27 installed by the owner on production, every check matched (`LAUNCH_CRITICAL_CHECKLIST.md` section 7). Drafts 76 and 19 show the one-row `pg_advisory_xact_lock` result, like 10 and 17 (normal).
 
+**L5 done (Dec 2, 1:40 to 1:42 PM Central).** Drafts 78 and 80 installed by the owner on production, every check matched. With L2 and L4, all three database sittings are done in one afternoon (1:24 to 1:42 PM); every switch is still off (`LAUNCH_CRITICAL_CHECKLIST.md` section 7).
+
 ## 6. Local commits tonight (not pushed)
 
 1. `6ee6d95` overnight log (created).
