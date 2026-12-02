@@ -98,3 +98,4 @@ lists them and the owner and Claude read that list together. A guard test pins t
 
 1. `6ee6d95` overnight log (created).
 2. `37f5a26` F1: L4/L5 packet wording about the second run of 77, 79, 81, plus its guard test.
+3. `5da5995` F2, F3: Query C reader (non-normal mode is REVIEW), L1 packet and guide wording, planted-condition tests.
