@@ -133,3 +133,5 @@ the Dec 13 plan and the packets (L4 Thu Dec 3, L5 Fri Dec 4, L10 Mon Dec 7, L11 
 2. `37f5a26` F1: L4/L5 packet wording about the second run of 77, 79, 81, plus its guard test.
 3. `5da5995` F2, F3: Query C reader (non-normal mode is REVIEW), L1 packet and guide wording, planted-condition tests.
 4. `9bb384d` F4 to F7 and T6/T7: `OWNER_PREFLIGHT_MORNING_PACKET.md` (new), Feature Flags / Feature Switches note in the L2 and L4/L5 packets, TEST_ORDER_CHECKLIST step 1 note, guide-switch-names extractor fix, revenue-note timing fix, guard tests.
+5. `8cd9547` and `249c98e`: project record row; 10:23 checkpoint.
+6. `32cd61f` F8: Query C reader counts the per-order stock functions as reviewed (and still stops on visitors, triggers, jobs), packet wording, planted tests.
