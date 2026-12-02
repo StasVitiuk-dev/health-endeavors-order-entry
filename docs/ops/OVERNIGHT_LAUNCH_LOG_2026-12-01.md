@@ -1,0 +1,87 @@
+# Overnight launch log: Tue Dec 1 night → Wed Dec 2, 2026
+
+Status: **CURRENT · LOCAL ONLY (not pushed)** · started Wed Dec 2, 09:31 UTC (3:31 AM Central), owner asleep. Dates and times
+are **America/Chicago** unless marked UTC. This file lives on the local branch `claude/overnight-local` (local commits
+only) and is mirrored in Claude's scratch folder; **nothing from tonight has been pushed or opened as a pull request**
+(owner's rule for the night). The owner reviews it, and Claude pushes only when the owner says so.
+
+**Rules of the night (owner's words, Dec 2):** stay local and read-only for every external system: no production database or
+Supabase, no feature flag, no Shopify setting, no customer data, payments, email or live automation. No merge. **No push and
+no new pull request, even for a fix**: a verified fix stays a local commit and is documented here. Only monitor the existing
+pull requests. Every 15 minutes: self-check, record a checkpoint row below, continue with the next safe task. Stop only for an
+owner decision or an unsafe action.
+
+Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINESS_MATRIX.md` (the evidence),
+`OWNER_PREFLIGHT_L1_QUERY_C.md`, `OWNER_PREFLIGHT_L2_STOCK_SESSION.md`, `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md`.
+
+## 1. Task list (in order)
+
+| # | Task | State |
+|---|---|---|
+| T1 | Dry-run the L2 sitting exactly as its packet says, on a production-shape local copy (Query E, drafts 10 / 21 / 17, the printed checks, the undo order 18 → 22 → 11, "harmless twice", refusal while a switch is on) | TODO |
+| T2 | Same for L4 (76, 19, 27) and L5 (78, 80), including the undo order | TODO |
+| T3 | Query C and its reader: plant each condition of the L1 packet's table; confirm Fine / REVIEW / STOP match the packet | TODO |
+| T4 | Audit every UI label (page, button, switch) quoted in the owner packets and runbooks against the dashboard's real labels | TODO |
+| T5 | `guide-switch-names` test recognises only 2 of 5 stock switch names: local fix with a test (local commit) | TODO |
+| T6 | Emergency Mode / sync-switch discrepancy: document the safest owner procedure, no UX change | TODO |
+| T7 | One concise owner preflight packet for the whole read-only morning (steps, safe results, stop conditions, dependencies, blockers) | TODO |
+| T8 | Reconcile the packets and runbooks against current code and guides (Query C / `feature_flags`, stock and order-sync recovery, rollback and stop conditions); expand local tests or docs where a real gap is found | ongoing |
+| T9 | Keep monitoring #183 (read-only); the known screenshot-font check stays informational | ongoing |
+
+## 2. Checkpoints (every 15 minutes)
+
+| Time (UTC) | Active task | Git (local) | CI / suites | Docs consistency | Blockers / notes |
+|---|---|---|---|---|---|
+| 09:31 | start; branch `claude/overnight-local` from the tip of #183 (`db657a9`) | clean; nothing pushed | #183: 4 browser shards ✓, static ✓, DB job skipped (docs and static tests only), Screenshots ✗ (informational font cause; one comment already on the PR); #182 merged (`main` = `d012b11`); local DB suite 82/82 on the earlier content; wide local doc-reading run 984 passed | one known gap: `guide-switch-names` reads 2 of 5 stock switch names (T5) | none new |
+
+## 3. Launch-blocker inventory (complete; ID, what it blocks, the smallest action, who)
+
+"Blocked" here means the launch cannot go ahead (or the next step cannot start) until it is answered. Source lines:
+`LAUNCH_CRITICAL_CHECKLIST.md` §4, `LAUNCH_READINESS_MATRIX.md`, `LAUNCH_PLAN_DEC13.md` §4 (go / no-go), `MORNING_LIST_2026-11-30.md`.
+
+| ID | Blocker | Blocks | Smallest action | Who | State |
+|---|---|---|---|---|---|
+| B-1 | Query C and the `feature_flags` look not yet run | L2 (Wed Dec 2) and every database step after it | the 15-minute read-only sitting in `OWNER_PREFLIGHT_L1_QUERY_C.md` | owner | open, **today** |
+| B-2 | No filling date for sellable, stickered bottles | opening count (L11), test order (L12), the launch itself | ask the lab for the date | owner → lab | open (latest unknown) |
+| B-3 | SKU (partner) and final ingredient list (lab) | product in Shopify and on the dashboard (same SKU), stickers | ask; **by Sat Dec 5** | owner → partner, lab | open |
+| B-4 | Shopify store and payments not started (review takes 1–3 days) | L10, L12, launch | start Settings → Payments **by Fri Dec 4** | owner | open |
+| B-5 | Sales tax registration and rate | go / no-go line 7 and must-have 5; correct tax at checkout | send `ACCOUNTANT_QUESTIONS_2026-11-30.md`; answers by **Thu Dec 3** | owner → accountant | open |
+| B-6 | Outside "Customer Notification Agent" unproven (enabled in the backups repository, Nov 29) | the test order (a test must not message anyone but Shopify) | switch it off (1 minute, reversible) **or** send the evidence in `CUSTOMER_MESSAGING_MAP.md` | owner | open |
+| B-7 | Backup **restore** never tested (the nightly backup job is green, reported by the owner) | go / no-go line 5 | restore drill, level 1 (1 minute, read-only) or level 2: `RECOVERY_AND_BACKUP_READINESS.md` §4; planned **Sun Dec 6** | owner (Claude guides) | open |
+| B-8 | Rollback not practised | go / no-go line 5 | 15-minute practice: `LAUNCH_DAY_ROLLBACK_PRACTICE.md`; **Sun Dec 6** | owner | open |
+| B-9 | The real chain (Shopify → hosted program → scheduler → database → dashboard) has never run | go / no-go lines 2 and 3 | the fake-card test order (Dec 9) and one real small order refunded (Dec 10) | owner | planned |
+| B-10 | Old "Shopify Order Sync" workflow in the backups repository must stay **Disabled** (one importer only) | the test order | owner confirms it shows Disabled | owner | to confirm |
+| B-11 | Shopify store content: shipping policy, legal pages, products, theme, **store contact email is personal** (change before opening) | launch (go / no-go line 8) | `SHOPIFY_STORE_SETUP_GUIDE.md`; **Sat Dec 5** | owner (lawyer for legal pages) | open |
+| B-12 | Rollo print test not yet done (the Brother passed Nov 26) | test order check 4 and 5 | `PRINTING_GUIDE.md` "Rollo print test" | owner | ready, any day Dec 2–7 |
+| B-13 | Opening stock count method needs filled bottles (B-2) | the stock being right from the first order | item 20, "The Dec 8 opening count" | owner | waits on B-2 |
+
+**Known, not blockers:** `system_mode` / `agent_controls` tables missing (Query C prints "table not found"; Emergency still switches the
+sync off, see §5); `feature_flags` without `updated_by` / `updated_at` (finding X3-17, the page falls back); `products` = 0 until the product
+is entered; the red informational "Screenshots" check (cause measured, `SCREENSHOT_CHECK_2026-11-29.md`); invoices, payouts matching,
+stock-count approval, staff see purchase orders, partial receiving, nightly integrity check (all after launch).
+
+## 4. Owner-decision inventory (each needs the owner's own words)
+
+| ID | Decision | Needed by | Recommendation | Source |
+|---|---|---|---|---|
+| D1 | Approve each database file, one at a time, at its sitting (10, 21, 17, 76, 19, 27, 78, 80, later 82) | each sitting | yes, when its checks match | packets L2, L4, L5 |
+| D2 | When the stock switches go on | Dec 3 | after the request keys; the one named "Stock: all-or-nothing adjustment" first, before the Dec 8 count | checklist §5 |
+| D3 | S2: refund / cancellation and stock (today: nothing comes back by itself; Give back or Returns, once) | Dec 10 | keep for launch | `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md` |
+| D4 | S1: card held but not charged (`authorized`) and part-paid orders (not taken until paid) | Dec 9 | keep | same |
+| D5 | S3: Shopify's count is the selling count; Track quantity on, Continue selling off | Dec 8 | yes | same |
+| D6 | Revenue: the accountant's answers, or accept the labelled limitation (switch "Revenue: show what it includes") | Dec 11 | accept the label if no answer | `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` |
+| D7 | The Rollo app's "Connect to Shopify" | any time | don't connect; postage stays Shopify Shipping | `PRINTING_GUIDE.md` |
+| D8 | The launch date moves with the filled bottles | Dec 5 | decide Dec 5 if no filling date | plan §6 |
+| D9 | The dashboard's own warning text on the Shopify Order Sync switch is out of date (see §5): leave it, or have Claude change the wording in a small pull request (a dashboard change, only with the owner's go-ahead) | before Dec 9 | leave it for launch; the runbooks now say how to read it | §5 |
+| D10 | The Emergency messages when `system_mode` is missing never say that the sync **was** switched off: leave, or fix the wording (dashboard change) | any time | leave; the safest procedure below does not depend on it | §5 |
+| D11 | Whether to create the `system_mode` and `agent_controls` tables at all (database change) | after launch | not needed for launch | checklist §5b |
+| D12 | Optional: GitHub Support removal of the old email commit (details in chat only) | any time | owner's choice | `MORNING_LIST_2026-11-30.md` §5 |
+| D13 | Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`, or approve a helper session on the approved environment | any time (not launch-critical) | optional | `SCREENSHOT_CHECK_2026-11-29.md` |
+
+## 5. Findings and corrections (filled in as the night goes on)
+
+*(none recorded yet)*
+
+## 6. Local commits tonight (not pushed)
+
+*(none yet)*
