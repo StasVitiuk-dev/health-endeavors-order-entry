@@ -118,6 +118,15 @@ number as soon as the stat box was **visible**, which it already is on the previ
 page fault** (the page, with the same data, shows `$221.94` once the range loads; it passed alone 3 of 3 before and 3 of 3 after the fix). The test now waits for
 the all-time figure itself. No page code changed.
 
+**F8 (found 10:24Z, fixed, local commit; read-only tool and packet text).** On the local copy with every sitting installed (10, 21, 17, 76, 19, 27, 78, 80), Query C
+read by `query-c-reader.js` answered **REVIEW** for the reviewed per-order functions (`_he_order_stock`, `_he_paid_order_stock` and their callers), because the reader knew only the
+six R1 to R5 functions as "reviewed". Anyone re-running Query C after the Dec 3 and Dec 4 sittings would have been asked to "read together" the intended path. The reader now
+counts those five as reviewed (answer CLEAR on that copy), **and** a reviewed function (R1 to R5 and the per-order ones) is now a **STOP** if visitors can call it, an enabled trigger fires it or
+a scheduled job calls it (before, a reviewed name skipped every rule: a small hole). Planted tests for both. The pre-install answer on the production-shape copy is unchanged (CLEAR).
+
+**Checked, nothing wrong (10:24Z).** 165 weekday-and-date pairs ("Wed Dec 9" …) across `docs/` match the 2026 calendar. The sitting dates agree between the checklist,
+the Dec 13 plan and the packets (L4 Thu Dec 3, L5 Fri Dec 4, L10 Mon Dec 7, L11 Tue Dec 8, L12 Wed Dec 9). Undo file 83 (the schedule) is harmless twice, with and without pg_cron.
+
 ## 6. Local commits tonight (not pushed)
 
 1. `6ee6d95` overnight log (created).

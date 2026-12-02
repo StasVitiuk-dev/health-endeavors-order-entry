@@ -31,7 +31,12 @@ const NEEDED = ['5 scheduled jobs', '6 stock writers', '7 triggers', '8 direct w
 // The reviewed stock functions themselves (drafts 10 and 21, R1-R5). Once installed they are
 // the intended path into stock, not a second one.
 const REVIEWED = ['_he_apply_stock_change', 'adjust_inventory', 'receive_purchase_order', 'quarantine_recall', 'receive_return', 'delete_unused_product'];
-const reviewed = (item) => REVIEWED.includes(String(item).replace(/^public\./, ''));
+// Dec 2 (night): the per-order stock functions of drafts 76 and 80 (take / give back / paid-order stock, and the program's
+// save_shopify_order that calls them) are reviewed too. Re-running Query C after those sittings would otherwise answer REVIEW
+// for the intended path. A reviewed function is still a STOP if anyone not signed in can call it, an enabled trigger fires it
+// or a scheduled job calls it: only the REVIEW-level "it exists" notes are skipped for it.
+const REVIEWED_ORDER = ['_he_order_stock', 'take_order_stock', 'give_back_order_stock', '_he_paid_order_stock', 'save_shopify_order'];
+const reviewed = (item) => REVIEWED.concat(REVIEWED_ORDER).includes(String(item).replace(/^public\./, ''));
 
 // "a=1; b=x, y; c=true" -> { a: '1', b: 'x, y', c: 'true' }. The masked agent error is
 // last in its row and may itself hold "; ", so everything after "last_error=" is kept whole.
@@ -94,8 +99,9 @@ function read(text) {
   // 6 stock writers
   const s6 = by('6 stock writers');
   const installed = s6.filter(r => reviewed(r.item)).map(r => r.item.replace(/^public\./, ''));
-  if (installed.length) add('NOTE', '6 stock writers', installed.join(', '), 'The reviewed stock functions (R1-R5, drafts 10 and 21) are installed: they are the intended path, not a second one.');
-  for (const r of s6.filter(r => !/^\(/.test(r.item) && !reviewed(r.item))) {
+  if (installed.length) add('NOTE', '6 stock writers', installed.join(', '), 'The reviewed stock functions (R1-R5, drafts 10 and 21; per order, drafts 76 and 80) are installed: they are the intended path, not a second one.');
+  for (const r of s6.filter(r => !/^\(/.test(r.item))) {
+    const isReviewed = reviewed(r.item);
     const f = fields(r.result);
     if (!('anon_can_execute' in f)) { add('UNKNOWN', '6 stock writers', r.item, 'This row cannot be read.'); continue; }
     const callable = f.kind !== 'trigger function';            // a trigger function cannot be called on its own
@@ -104,6 +110,7 @@ function read(text) {
     if (callable && yes(f.anon_can_execute)) add('STOP', '6 stock writers', r.item, 'Anyone who is not signed in can call this function, and it writes stock. Close it (a reviewed draft) before anything else.');
     else if (fired) add('STOP', '6 stock writers', r.item, 'An enabled trigger runs this stock-writing function automatically (' + f.fired_by_triggers + '). It is a second path into stock that R1-R5 would not protect.');
     else if (jobs.length) add('STOP', '6 stock writers', r.item, 'A scheduled job calls this stock-writing function (' + jobs.join(', ') + ').');
+    else if (isReviewed) continue;                             // reviewed and closed to visitors, triggers and jobs: the intended path
     else if (callable && yes(f.authenticated_can_execute)) add('REVIEW', '6 stock writers', r.item, 'Any signed-in account can call this stock-writing function' + (yes(f.checks_caller) ? ' (it does check who is calling)' : ' and it does NOT check who is calling') + '. Decide: keep, replace by R1-R5, or close.');
     else add('REVIEW', '6 stock writers', r.item, callable ? 'A stock-writing function exists but nothing visible calls it. A person reads it before R1-R5.' : 'A stock-writing trigger function that no enabled trigger runs. It must stay unused, or be removed by a reviewed draft.');
   }

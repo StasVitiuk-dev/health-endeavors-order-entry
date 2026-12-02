@@ -170,3 +170,29 @@ test('the L1 packet and the guide state the tiers the reader really uses (ON in 
   // the SQL prints the switch as ON / off
   expect(fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'ops', 'sql', '02_READONLY_C_agents.sql'), 'utf8')).toMatch(/then 'ON' when/);
 });
+
+// Dec 2 (night): after the L4 and L5 sittings Query C lists the per-order stock functions (drafts 76 and 80). They are the reviewed path
+// (no REVIEW), but a reviewed function that visitors can call, a trigger fires or a job calls is still a STOP.
+test('the per-order stock functions of drafts 76 and 80 are the intended path, but never exempt from the STOP rules', () => {
+  const row = (name, o) => '6 stock writers,public.' + name + ',kind=callable; security_definer=true; anon_can_execute=' + (o.anon || 'false') + '; authenticated_can_execute=' + (o.auth || 'true') + '; fired_by_triggers=' + (o.fired || 'none') + '; called_by_jobs=' + (o.jobs || 'none') + '; called_via_wrapper_by_jobs=none; checks_caller=true';
+  for (const name of ['_he_order_stock', 'take_order_stock', 'give_back_order_stock', '_he_paid_order_stock', '_he_apply_stock_change']) {
+    const ok = read(csv(CLEAN.concat([row(name, {})])));
+    expect(ok.verdict).toBe('CLEAR');
+    expect(ok.findings.find(f => f.level === 'NOTE' && /reviewed stock functions/.test(f.what) && f.item.includes(name))).toBeTruthy();
+    expect(read(csv(CLEAN.concat([row(name, { anon: 'true' })]))).verdict).toBe('STOP');
+    expect(read(csv(CLEAN.concat([row(name, { fired: 'orders.t (enabled)' })]))).verdict).toBe('STOP');
+    expect(read(csv(CLEAN.concat([row(name, { jobs: 'agent9' })]))).verdict).toBe('STOP');
+  }
+  // a function that is not one of the reviewed ones keeps the old answer
+  expect(read(csv(CLEAN.concat([row('some_other_writer', {})]))).verdict).toBe('REVIEW');
+  // the wrapper pair of drafts 80 (save_shopify_order -> _he_paid_order_stock) is no longer listed for review
+  const wrapped = CLEAN.map(l => (/^6 stock writers,\(functions that call a stock writer\)/.test(l) ? '6 stock writers,(functions that call a stock writer),public.save_shopify_order -> _he_paid_order_stock, public.take_order_stock -> _he_order_stock' : l));
+  expect(read(csv(wrapped)).verdict).toBe('CLEAR');
+});
+
+test('the L1 packet says that the reader counts the per-order functions as reviewed once installed, and still stops on visitors, triggers and jobs', () => {
+  const packet = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'ops', 'OWNER_PREFLIGHT_L1_QUERY_C.md'), 'utf8');
+  expect(packet).toMatch(/per-order ones of drafts 76 and 80 as reviewed; it still answers STOP if visitors can call one, a trigger fires one or a job calls one/);
+  const reader = fs.readFileSync(path.join(__dirname, '..', 'tools', 'query-c-reader.js'), 'utf8');
+  for (const f of ['_he_order_stock', 'take_order_stock', 'give_back_order_stock', '_he_paid_order_stock', 'save_shopify_order']) expect(reader).toContain("'" + f + "'");
+});
