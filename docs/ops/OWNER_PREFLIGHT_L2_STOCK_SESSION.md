@@ -41,7 +41,8 @@ for Claude's "go on"** before the next file.
 | 3 | `17_DRAFT_po_line_delete_guard.sql` (optional guard) | 139 | `3c09d100648ba588` | `commit;` | `18_DRAFT_rollback_po_line_delete_guard.sql` |
 
 Each file **stops by itself, changing nothing**, if what it needs is missing (it names what). A file that finishes
-normally ends on `commit;` and Supabase shows its plain "Success" answer (no table of rows); a file that stops shows a
+normally ends on `commit;` and Supabase shows its plain "Success" answer (no table of rows), except files 1 and 3, which
+show one row named `pg_advisory_xact_lock` (their install lock; normal, seen Dec 2); a file that stops shows a
 red message naming what is missing. If Supabase shows a warning Claude did not mention beforehand, click **Cancel** and
 send a screenshot.
 

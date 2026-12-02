@@ -160,6 +160,8 @@ the Dec 13 plan and the packets (L4 Thu Dec 3, L5 Fri Dec 4, L10 Mon Dec 7, L11 
 
 **F9 (Dec 2, 12:06 PM Central, from the owner's Query C, `feature_flags` and Query E results).** Production differs from the production-shape test copy in four ways, all harmless: (a) `system_mode` (NORMAL) and `agent_controls` exist, so decisions D10 and most of D9's Emergency wording only concern a database without them; (b) `feature_flags` has `updated_by` / `updated_at`; (c) a new switch defaults to **on**, so every switch-adding draft must say `false` (21, 27 and 29 do); (d) `anon` holds write grants on the three stock tables, blocked by row-security rules that need a signed-in owner or administrator. Summary: `LAUNCH_CRITICAL_CHECKLIST.md` section 7.
 
+**L2 done (Dec 2, 1:24 to 1:27 PM Central).** Drafts 10, 21 and 17 installed by the owner on production and every check matched (details: `LAUNCH_CRITICAL_CHECKLIST.md` section 7). Two things the packet did not say beforehand, both harmless: draft 10 and draft 17 each show a one-row `pg_advisory_xact_lock` result (the file's own install lock) instead of a plain "Success". The L2 packet now says so.
+
 ## 6. Local commits tonight (not pushed)
 
 1. `6ee6d95` overnight log (created).
