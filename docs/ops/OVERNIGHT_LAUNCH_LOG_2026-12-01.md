@@ -20,7 +20,7 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 |---|---|---|
 | T1 | Dry-run the L2 sitting exactly as its packet says, on a production-shape local copy (Query E, drafts 10 / 21 / 17, the printed checks, the undo order 18 → 22 → 11, "harmless twice", refusal while a switch is on) | **DONE 09:35Z**: every printed check, count and fingerprint matched; 22 and 11 refused while a switch was on and changed nothing; 18 / 22 / 11 harmless twice; reinstall and a second install changed nothing |
 | T2 | Same for L4 (76, 19, 27) and L5 (78, 80), including the undo order | **DONE 09:35Z**: checks matched (`3\|t\|f\|t\|0\|t`; `14\|request_keys=false`; `t\|t\|t\|f\|f\|t`; `t\|f\|f\|t\|t`); 28 refused while on; 80 and 27 stop by themselves without their dependencies; one wording gap found (F1) |
-| T3 | Query C and its reader: plant each condition of the L1 packet's table; confirm Fine / REVIEW / STOP match the packet | TODO |
+| T3 | Query C and its reader: plant each condition of the L1 packet's table; confirm Fine / REVIEW / STOP match the packet | **DONE 09:37Z**: 13 planted conditions; two mismatches found and fixed (F2, F3) |
 | T4 | Audit every UI label (page, button, switch) quoted in the owner packets and runbooks against the dashboard's real labels | TODO |
 | T5 | `guide-switch-names` test recognises only 2 of 5 stock switch names: local fix with a test (local commit) | TODO |
 | T6 | Emergency Mode / sync-switch discrepancy: document the safest owner procedure, no UX change | TODO |
@@ -85,6 +85,14 @@ stock-count approval, staff see purchase orders, partial receiving, nightly inte
 "Nothing to undo: drafts/76 (78, 80) … is not installed" error on a second run** (nothing is changed). The packet's own stop rule says to stop on a red ERROR, so
 the owner could have stopped on an expected answer. The packet now says "run 77, 79, 81 once; a second run's red message is expected". A guard test reads the
 three undo files and the packet. The SQL files were **not** touched (their fingerprints stay as reviewed).
+
+**F2 (found 09:37Z, local commit).** The L1 packet promised **REVIEW** for "any other [system] mode", but the reader (`tests/tools/query-c-reader.js`) printed
+every system mode as a plain note, so a database already **in Emergency mode would have been answered CLEAR**. The reader now answers REVIEW for any mode that
+is not `normal` (a missing table or "no mode row" stays a note). Planted and tested. A read-only analysis tool only; no dashboard or database file changed.
+
+**F3 (found 09:37Z, local commit, wording only).** (a) Query C prints the switch as `ON` / `off`; the packet and guide said `on`. (b) The packet put "an agent switched on
+whose job is about stock…" in the REVIEW column, but the reader can only list ON agents as a note (it cannot know an agent's job). The packet now says so: Claude
+lists them and the owner and Claude read that list together. A guard test pins the three statements.
 
 ## 6. Local commits tonight (not pushed)
 

@@ -35,15 +35,15 @@ L2. **Fine** = information only.
 | Look at | Fine | **REVIEW** (send it; we read it together) | **STOP** (don't approve L2; send the CSV or a screenshot) |
 |---|---|---|---|
 | The whole result | 3 columns `section`, `item`, `result`; sections `0 counts` … `10 audit coverage`; about 100–200 rows (110 on the test copy) | — | a red **ERROR**; a dialog about "destructive operations"; other columns; fewer than about 50 rows (wrong text pasted, or incomplete: run again) |
-| `2 switches` → `flag shopify_order_sync` | `off` | `on` (it must be off until launch), or "flag row not found" | — |
-| `2 switches` → `system mode` | `NORMAL`, or **"table system_mode not found"** (see below) | any other mode | — |
+| `2 switches` → `flag shopify_order_sync` | `off` | `ON` (it must be off until launch), or "flag row not found" | — |
+| `2 switches` → `system mode` | `NORMAL`, or **"table system_mode not found"** (see below) | any other mode (for example `EMERGENCY since …`: someone switched Emergency on; the reader answers REVIEW) | — |
 | `4 shopify sync` | switch `off`; "scheduled jobs named like shopify / order sync" = `none`; "orders that came from Shopify" = `0` | — | — (orders from Shopify **above 0** is information: something imported orders before; tell Claude, who checks for duplicates before path B) |
 | `5 scheduled jobs` | `NO` (no pg_cron), or every job `reaches stock=false` | a paused job that reaches stock; a job that calls a program outside the database | any **active** job with `reaches stock=true` |
 | `6 stock writers` | `none`, or only the reviewed stock functions | a stock-writing function that exists, or that any signed-in account can call | one that **anyone not signed in** can call; one run by an **enabled trigger**; one called by a **scheduled job** |
 | `7 triggers` | `writes stock=false` | a **disabled** trigger with `writes stock=true` | an **enabled** trigger with `writes stock=true` |
 | `8 direct writes` | `authenticated` with writes `true` and `row_security=on`: **expected today** (closed later, INV-20) | `anon` with any write `true` while `row_security=on` (unexpected: `AUTHORIZATION_CONTRACT_EXT18.md` says visitors hold no table rights; only the row rules stop them; closed by a reviewed draft, INV-20, never by hand) | **any** write `true` with `row_security=off` on a stock table |
 | `0 counts` → `products` | any number (**0 is expected** until the product is entered) | — | — |
-| `1 agents`, `3 agent #1 invoices`, `9`, `10` | any | an agent switched **on** whose job is about stock, inventory or orders | — |
+| `1 agents`, `3 agent #1 invoices`, `9`, `10` | any (agents shown `switch=ON` are listed as a note) | an agent switched **ON** whose job is about stock, inventory or orders: the reader lists every ON agent as a note and cannot judge its job, so **Claude and you read that list together** | — |
 
 "table not found" on `agent_controls`, `ai_decision_log` or `system_mode` is **information, not a failure** (Query C
 version 4 reads them only if they exist). If `system_mode` is missing, Emergency mode still switches **Shopify Order

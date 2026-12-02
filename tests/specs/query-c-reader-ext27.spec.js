@@ -136,3 +136,37 @@ test('from the command line: exit 1 for STOP or UNKNOWN, 0 otherwise; the file i
   fs.writeFileSync(tmp, csv(CLEAN));
   try { expect(execFileSync(process.execPath, [tool, tmp, '--json'], { encoding: 'utf8' })).toMatch(/"verdict": "CLEAR"/); } finally { fs.unlinkSync(tmp); }
 });
+
+// Dec 2 (night): every row of the L1 packet's Fine / REVIEW / STOP table (docs/ops/OWNER_PREFLIGHT_L1_QUERY_C.md) is planted
+// on the clean answer, and the reader must answer with the tier the packet prints.
+test('the L1 packet table: each planted condition gets the tier the packet promises', () => {
+  const fn = (opts) => '6 stock writers,public.x,kind=callable; security_definer=true; anon_can_execute=false; authenticated_can_execute=true; fired_by_triggers=none; called_by_jobs=' + (opts.jobs || 'none') + '; called_via_wrapper_by_jobs=none; checks_caller=true';
+  // Fine
+  expect(read(csv(CLEAN)).verdict).toBe('CLEAR');
+  expect(read(csv(replace(/^4 shopify sync,orders that came from Shopify/, '4 shopify sync,orders that came from Shopify (including deleted),3'))).verdict).toBe('CLEAR');   // information
+  expect(read(csv(replace(/^0 counts,products,/, '0 counts,products,12'))).verdict).toBe('CLEAR');
+  expect(read(csv(replace(/^2 switches,system mode,/, '2 switches,system mode,table system_mode not found'))).verdict).toBe('CLEAR');
+  // REVIEW
+  // Query C prints the switch twice (sections 2 and 4), as `ON` / `off`
+  const syncOn = CLEAN.map(l => (/^2 switches,flag shopify_order_sync,/.test(l) ? '2 switches,flag shopify_order_sync,ON' : /^4 shopify sync,flag shopify_order_sync,/.test(l) ? '4 shopify sync,flag shopify_order_sync,ON' : l));
+  expect(read(csv(syncOn)).verdict).toBe('REVIEW');
+  expect(read(csv(replace(/^2 switches,system mode,/, '2 switches,system mode,EMERGENCY since 2026-12-01T10:00:00+00:00'))).verdict).toBe('REVIEW');
+  const edge = '5 scheduled jobs,jobX,schedule=* * * * *; active=true; last_run=never; last_status=none; runs_7d=0; not_succeeded_7d=0; calls=none; edge_function=some-program; uses_http=true; reaches stock=false';
+  expect(read(csv(CLEAN.concat([edge]))).verdict).toBe('REVIEW');
+  const disabledTrig = '7 triggers,orders.old_restock,state=DISABLED; function=public.restock; writes stock=true';
+  expect(read(csv(CLEAN.concat([disabledTrig]))).verdict).toBe('REVIEW');
+  // STOP
+  expect(read(csv(CLEAN.concat([fn({ jobs: 'agent9' })]))).verdict).toBe('STOP');
+  expect(read(csv(CLEAN.concat([fn({})]))).verdict).toBe('REVIEW');   // a stock writer that exists, signed-in callable, nothing fires it
+});
+
+test('the L1 packet and the guide state the tiers the reader really uses (ON in capitals, a mode that is not normal, ON agents as a note)', () => {
+  const packet = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'ops', 'OWNER_PREFLIGHT_L1_QUERY_C.md'), 'utf8');
+  const guide = fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'ops', 'QUERY_C_OWNER_RUN_GUIDE.md'), 'utf8');
+  expect(packet).toMatch(/`ON` \(it must be off until launch\)/);
+  expect(packet).toMatch(/`EMERGENCY since …`[^|]*the reader answers REVIEW/);
+  expect(packet).toMatch(/listed as a note\)[^|]*\|[^|]*the reader lists every ON agent as a note and cannot judge its job/);
+  expect(guide).toMatch(/`shopify_order_sync` \*\*ON\*\*[^|]*"EMERGENCY since …"/);
+  // the SQL prints the switch as ON / off
+  expect(fs.readFileSync(path.join(__dirname, '..', '..', 'docs', 'ops', 'sql', '02_READONLY_C_agents.sql'), 'utf8')).toMatch(/then 'ON' when/);
+});

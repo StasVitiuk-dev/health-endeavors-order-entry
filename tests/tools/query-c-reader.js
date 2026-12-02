@@ -151,7 +151,8 @@ function read(text) {
   const fromShopify = by('4 shopify sync').find(r => /orders that came from Shopify/.test(r.item));
   if (fromShopify && Number(fromShopify.result) > 0) add('NOTE', '4 shopify sync', fromShopify.item, fromShopify.result + ' order(s) came from Shopify: something has imported orders before.');
   const mode = by('2 switches').find(r => r.item === 'system mode');
-  if (mode) add('NOTE', '2 switches', 'system mode', 'System mode: ' + mode.result + '.');
+  if (mode && /^[A-Za-z_]+ since /.test(mode.result) && !/^normal /i.test(mode.result)) add('REVIEW', '2 switches', 'system mode', 'System mode is not NORMAL (' + mode.result + '). Emergency or another mode is on: read it together before the stock steps.');
+  else if (mode) add('NOTE', '2 switches', 'system mode', 'System mode: ' + mode.result + '.');
   const products = by('0 counts').find(r => r.item === 'products');
   if (products && (products.result === '0' || /not found/.test(products.result))) add('NOTE', '0 counts', 'products', 'No products in the catalogue yet (R8 waits on the product list from the lab).');
   const agentsOn = by('1 agents').filter(r => /switch=ON/.test(r.result)).map(r => r.item);
