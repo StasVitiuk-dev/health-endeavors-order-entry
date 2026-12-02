@@ -63,7 +63,7 @@ const CHANGED = [
   // EXT20J calendar wave: every calendar renderer returns DOM nodes (h) instead
   // of HTML strings (data-shown/data-had carried via setAttribute, round-tripped):
   'eventHtml', 'noteEditorHtml', 'dayGroupHtml', 'renderCalendar', 'personalEventEditorHtml'];
-const ADDED = ['focusDialog', 'inspectLabel', 'keyLink', 'setReportHistoryView', 'inquiriesList', 'agentControls', 'poReceiveOps',
+const ADDED = ['downloadLabelPdf', 'focusDialog', 'inspectLabel', 'keyLink', 'setReportHistoryView', 'inquiriesList', 'agentControls', 'poReceiveOps',
   // EXT17: manual stock adjustments report to an explicit operation state (he-ops, repeatable)
   'adjustOps', 'adjustPending', 'adjustKey', 'checkUnknownAdjustment',
   'openGroupsMem', 'pinnedMem',
@@ -257,7 +257,9 @@ const CHANGED_TEXT = ["closest('#orderStockHost form[data-osform=\"find\"]')", "
   "e.target.closest('[data-partialrcv]')",
   // Nov 22: closing the phone menu when an iPhone Duo is folded or unfolded
   // across the 820-point line (anonymous top-level try statement).
-  "window.matchMedia('(max-width: 820px)')"];
+  "window.matchMedia('(max-width: 820px)')",
+  // Dec 2: the two 4 x 6 PDF buttons' delegated listeners (anonymous top-level stmts).
+  "e.target.closest('[data-pdftest]')", "e.target.closest('#ordersTableWrap [data-slippdf]')"];
 
 test('the module moves were byte-identical: every original statement once, only the named edits differ', ({}, ti) => {
   nodeOnly(ti);
