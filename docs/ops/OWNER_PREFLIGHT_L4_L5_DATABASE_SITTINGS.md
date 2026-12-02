@@ -53,7 +53,7 @@ ERROR; the line count or first line differs; the check differs from the expected
 **Request keys on new records** or **Stock per order** already **on** (both must be **off**).
 
 **Afterwards:** Feature Flags shows **Stock per order** as installed, and **Request keys on new records** off. **Don't
-turn any switch on at this sitting** except as decision D2 says (the stock switch **Adjust** may go on after the
+turn any switch on at this sitting** except as decision D2 says (the stock switch for Adjust (named "Stock: all-or-nothing adjustment" on Feature Flags) may go on after the
 request keys, Dec 3, so the Dec 8 opening count goes through the all-or-nothing path; Claude walks you through it).
 **Rollback:** 28, then 20, then 77 (each harmless twice; 28 stops while the switch is on, so turn the switch off first);
 no stock number and no record is changed by any undo.
