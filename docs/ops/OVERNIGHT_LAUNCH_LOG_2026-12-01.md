@@ -162,6 +162,8 @@ the Dec 13 plan and the packets (L4 Thu Dec 3, L5 Fri Dec 4, L10 Mon Dec 7, L11 
 
 **L2 done (Dec 2, 1:24 to 1:27 PM Central).** Drafts 10, 21 and 17 installed by the owner on production and every check matched (details: `LAUNCH_CRITICAL_CHECKLIST.md` section 7). Two things the packet did not say beforehand, both harmless: draft 10 and draft 17 each show a one-row `pg_advisory_xact_lock` result (the file's own install lock) instead of a plain "Success". The L2 packet now says so.
 
+**L4 done (Dec 2, 1:30 to 1:36 PM Central).** Drafts 76, 19 and 27 installed by the owner on production, every check matched (`LAUNCH_CRITICAL_CHECKLIST.md` section 7). Drafts 76 and 19 show the one-row `pg_advisory_xact_lock` result, like 10 and 17 (normal).
+
 ## 6. Local commits tonight (not pushed)
 
 1. `6ee6d95` overnight log (created).
