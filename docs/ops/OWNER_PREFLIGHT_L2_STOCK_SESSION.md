@@ -119,6 +119,8 @@ select count(*) filter (where t.tgenabled <> 'D') as guard_on,
 | The switches | `22_…` | refuses while any switch is on; removes the five rows only |
 | The functions | `11_…` | refuses while any `stock_fn_*` switch is on (turn them off first); removes the six functions; no table, no record is touched |
 
+The refusal of 22 and 11 says "Turn it off on Feature Switches first": that page is called **Feature Flags** in the menu (same page).
+
 Order of undoing: **18, then 22, then 11** (the reverse of installing). Then the read-only check in the file's own
 comment. The backups are never touched.
 

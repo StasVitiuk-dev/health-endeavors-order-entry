@@ -20,8 +20,9 @@ function knownNames() {
     for (const m of read(f).matchAll(/\{ key: '\w+',(?: launch: true,)? name: '([^']+)'/g)) names.add(m[1]);
   const D = 'docs/ops/sql/drafts';
   for (const f of fs.readdirSync(path.join(ROOT, D)).filter(x => /_DRAFT_/.test(x) && !/rollback/i.test(x))) {
-    for (const st of read(D + '/' + f).matchAll(/insert into public\.feature_flags[\s\S]*?;/gi))
-      for (const q of st[0].matchAll(/'([^']{3,60})'/g)) names.add(q[1]);
+    // the statement ends at a semicolon that ends a line (a description may hold a "; " inside its text: Dec 2, draft 21 lost 3 of its 5 names)
+    for (const st of read(D + '/' + f).matchAll(/insert into public\.feature_flags[\s\S]*?;[ \t]*\r?\n/gi))
+      for (const q of st[0].matchAll(/'((?:[^']|'')*)'/g)) if (q[1].length >= 3 && q[1].length <= 60) names.add(q[1]);   // whole string literals, so a long description cannot shift the pairing
   }
   return names;
 }
@@ -41,6 +42,8 @@ const guides = () => ['docs/ops', 'docs/ops/sql-review'].flatMap(d => fs.readdir
 test('every switch a guide tells the owner to turn on exists by that exact name', () => {
   const names = knownNames();
   expect(names.has('Ready to launch') && names.has('Request keys on new records') && names.has('Stock: all-or-nothing receive')).toBe(true);
+  // all five stock switches of draft 21 are known, not only the first ones
+  for (const n of ['receive', 'recall', 'return', 'adjustment', 'delete']) expect(names.has('Stock: all-or-nothing ' + n)).toBe(true);
   const named = namedInGuides(guides());
   expect(named.length).toBeGreaterThanOrEqual(8);   // the check really reads the guides
   expect(named.filter(n => !names.has(n.name)).map(n => n.file + ': **' + n.name + '**')).toEqual([]);

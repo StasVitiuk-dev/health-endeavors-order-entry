@@ -70,7 +70,8 @@ test('the figures are identical with the switch off and on (Home, Daily Summary,
     const daily = await page.locator('#dailySummaryStats .stat').nth(1).locator('.num').textContent();
     await gotoPage(page, 'accountingPanel');
     await page.locator('#accountingPanel button[data-range="all"]').click();
-    await expect(page.locator('#acctStats .stat').first()).toBeVisible();
+    // wait for the "All time" figure itself (both days = $221.94); the page first shows the previous range, so "visible" alone can read the old number (flaked once under load, Dec 2)
+    await expect(page.locator('#acctStats .stat').first().locator('.num')).toHaveText('$221.94', { timeout: 15000 });
     const acct = await page.locator('#acctStats .stat').first().locator('.num').textContent();
     return { home, daily, acct };
   };

@@ -12,7 +12,7 @@ pull requests. Every 15 minutes: self-check, record a checkpoint row below, cont
 owner decision or an unsafe action.
 
 Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINESS_MATRIX.md` (the evidence),
-`OWNER_PREFLIGHT_L1_QUERY_C.md`, `OWNER_PREFLIGHT_L2_STOCK_SESSION.md`, `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md`.
+`OWNER_PREFLIGHT_MORNING_PACKET.md` (the one page to start with), `OWNER_PREFLIGHT_L1_QUERY_C.md`, `OWNER_PREFLIGHT_L2_STOCK_SESSION.md`, `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md`.
 
 ## 1. Task list (in order)
 
@@ -21,10 +21,10 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 | T1 | Dry-run the L2 sitting exactly as its packet says, on a production-shape local copy (Query E, drafts 10 / 21 / 17, the printed checks, the undo order 18 → 22 → 11, "harmless twice", refusal while a switch is on) | **DONE 09:35Z**: every printed check, count and fingerprint matched; 22 and 11 refused while a switch was on and changed nothing; 18 / 22 / 11 harmless twice; reinstall and a second install changed nothing |
 | T2 | Same for L4 (76, 19, 27) and L5 (78, 80), including the undo order | **DONE 09:35Z**: checks matched (`3\|t\|f\|t\|0\|t`; `14\|request_keys=false`; `t\|t\|t\|f\|f\|t`; `t\|f\|f\|t\|t`); 28 refused while on; 80 and 27 stop by themselves without their dependencies; one wording gap found (F1) |
 | T3 | Query C and its reader: plant each condition of the L1 packet's table; confirm Fine / REVIEW / STOP match the packet | **DONE 09:37Z**: 13 planted conditions; two mismatches found and fixed (F2, F3) |
-| T4 | Audit every UI label (page, button, switch) quoted in the owner packets and runbooks against the dashboard's real labels | TODO |
-| T5 | `guide-switch-names` test recognises only 2 of 5 stock switch names: local fix with a test (local commit) | TODO |
-| T6 | Emergency Mode / sync-switch discrepancy: document the safest owner procedure, no UX change | TODO |
-| T7 | One concise owner preflight packet for the whole read-only morning (steps, safe results, stop conditions, dependencies, blockers) | TODO |
+| T4 | Audit every UI label (page, button, switch) quoted in the owner packets and runbooks against the dashboard's real labels | **DONE 09:38Z**: bold and quoted strings of 8 runbooks/packets checked against the dashboard source and the switch rows in drafts 21 and 27; one wording clash (F4); every other page, button and switch name exists |
+| T5 | `guide-switch-names` test recognises only 2 of 5 stock switch names: local fix with a test (local commit) | **DONE 10:00Z** (F6) |
+| T6 | Emergency Mode / sync-switch discrepancy: document the safest owner procedure, no UX change | **DONE 09:45Z**: section 3 of the morning packet; checklist, launch-day pages already say the same (see F5, D9, D10) |
+| T7 | One concise owner preflight packet for the whole read-only morning (steps, safe results, stop conditions, dependencies, blockers) | **DONE 09:45Z**: `OWNER_PREFLIGHT_MORNING_PACKET.md`, with a guard test |
 | T8 | Reconcile the packets and runbooks against current code and guides (Query C / `feature_flags`, stock and order-sync recovery, rollback and stop conditions); expand local tests or docs where a real gap is found | ongoing |
 | T9 | Keep monitoring #183 (read-only); the known screenshot-font check stays informational | ongoing |
 
@@ -34,6 +34,7 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 |---|---|---|---|---|---|
 | 09:31 | start; branch `claude/overnight-local` from the tip of #183 (`db657a9`) | clean; nothing pushed | #183: 4 browser shards ✓, static ✓, DB job skipped (docs and static tests only), Screenshots ✗ (informational font cause; one comment already on the PR); #182 merged (`main` = `d012b11`); local DB suite 82/82 on the earlier content; wide local doc-reading run 984 passed | one known gap: `guide-switch-names` reads 2 of 5 stock switch names (T5) | none new |
 | 09:35 | T1 and T2 done (L2, L4, L5 dry-runs on the production-shape copy); next T3 (Query C reader tiers) | F1 edit to the L4/L5 packet and one guard test pending commit; nothing pushed | #183 unchanged (open, blocked on owner approval, head `db657a9`); launch-runbooks spec 12/12 | packet now agrees with the undo files | none |
+| 10:01 | T3 (reader tiers), T4 (labels), T5 (extractor), T6 and T7 (stop procedure, morning packet) done; next T8 reconcile, then a last full local run | 3 local commits (F1; F2/F3 + reader fix); uncommitted: F4 to F6 edits, the morning packet, TEST_ORDER note; nothing pushed | #183 unchanged (head `db657a9`, 0 reviews, blocked on owner approval; 4 shards ✓, static ✓, DB job skipped, Screenshots ✗ informational); local DB suite 82/82 (566 s) on the T3 commit; docs-reading specs: 797 passed without a browser, run with chromium in progress | packets agree with the reader, the undo files and the dashboard labels (F1 to F5); F4: "Feature Switches" vs "Feature Flags" noted | none new; D14 added |
 
 ## 3. Launch-blocker inventory (complete; ID, what it blocks, the smallest action, who)
 
@@ -78,6 +79,7 @@ stock-count approval, staff see purchase orders, partial receiving, nightly inte
 | D11 | Whether to create the `system_mode` and `agent_controls` tables at all (database change) | after launch | not needed for launch | checklist §5b |
 | D12 | Optional: GitHub Support removal of the old email commit (details in chat only) | any time | owner's choice | `MORNING_LIST_2026-11-30.md` §5 |
 | D13 | Screenshot references: upload the 20 `.png` files to `claude/screenshot-refs-ci`, or approve a helper session on the approved environment | any time (not launch-critical) | optional | `SCREENSHOT_CHECK_2026-11-29.md` |
+| D14 | The dashboard's own messages (and the undo files) say "Feature Switches" where the page is called "Feature Flags": leave, or change the dashboard wording in a small pull request (dashboard change, only with the owner's go-ahead) | any time | leave; the packets explain it | §5 F4 |
 
 ## 5. Findings and corrections (filled in as the night goes on)
 
@@ -93,6 +95,27 @@ is not `normal` (a missing table or "no mode row" stays a note). Planted and tes
 **F3 (found 09:37Z, local commit, wording only).** (a) Query C prints the switch as `ON` / `off`; the packet and guide said `on`. (b) The packet put "an agent switched on
 whose job is about stock…" in the REVIEW column, but the reader can only list ON agents as a note (it cannot know an agent's job). The packet now says so: Claude
 lists them and the owner and Claude read that list together. A guard test pins the three statements.
+
+**F4 (found 09:38Z, local commit, wording only).** The menu page is **Feature Flags**, but the refusal messages of undo files 11, 22 and 28 (and a few dashboard messages,
+for example `he-status.js` and `he-data.js`) say "Turn it off on **Feature Switches**". The SQL files are frozen (their fingerprints are in the packets), so the L2 and L4/L5
+packets now say it is the same page. Decision **D14** (section 4): leave the dashboard's own messages, or change the wording in a small dashboard pull request.
+
+**F5 (found earlier tonight, documented 09:45Z).** The warning text the dashboard shows on the **Shopify Order Sync** switch (`LAUNCH_BLOCKED_FLAGS` in
+`assets/app/he-config.js`) is older than the plan: it says to keep the switch off "until the stock fixes (R1–R4) are live and Agent #1 (invoices) is confirmed
+on". Turning the switch on shows that text, then **"Turn it ON anyway?"**, then asks for the password; turning it **off** asks only for the password. The click only flips
+the switch (nothing is sent to Shopify from the page). The runbooks now say this is expected; changing the wording is decision D9. **No dashboard change was made.**
+
+**F6 (found Dec 1, fixed 09:44Z, local commit; test code only).** `tests/specs/guide-switch-names-ext28.spec.js` read the switch names out of the database drafts with a pattern that
+(a) stopped at the first `;` and (b) paired quote marks wrongly once a description was longer than 60 characters, so it knew only 2 of draft 21's 5 stock switch names.
+That is how a guide naming "**Adjust**" (not an exact switch name) was caught only by chance, and why "Stock: all-or-nothing adjustment" needed care. It now reads whole
+string literals to the end of the statement and asserts that all five stock names are known. The check is no looser for guides: every name a guide uses must still be an exact
+switch name (the planted test still passes).
+
+**F7 (found 10:12Z, fixed, local commit; test code only).** In the wide local run of 1,452 doc-reading and page specs (19 minutes, chromium), exactly one failed:
+`revenue-note-ext30.spec.js` "the figures are identical with the switch off and on" read `$110.97` instead of `$221.94` for Accounting "All time". Cause: the test read the
+number as soon as the stat box was **visible**, which it already is on the previous range, so under load it read the old figure. It is a **test timing race, not a
+page fault** (the page, with the same data, shows `$221.94` once the range loads; it passed alone 3 of 3 before and 3 of 3 after the fix). The test now waits for
+the all-time figure itself. No page code changed.
 
 ## 6. Local commits tonight (not pushed)
 

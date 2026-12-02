@@ -55,7 +55,7 @@ ERROR; the line count or first line differs; the check differs from the expected
 **Afterwards:** Feature Flags shows **Stock per order** as installed, and **Request keys on new records** off. **Don't
 turn any switch on at this sitting** except as decision D2 says (the stock switch for Adjust (named "Stock: all-or-nothing adjustment" on Feature Flags) may go on after the
 request keys, Dec 3, so the Dec 8 opening count goes through the all-or-nothing path; Claude walks you through it).
-**Rollback:** 28, then 20, then 77 (28 stops while the switch is on, so turn the switch off first; 28 and 20 can be run
+**Rollback:** 28, then 20, then 77 (28 stops while the switch is on, so turn the switch off first: its message says "Feature Switches", the page is called **Feature Flags** in the menu; 28 and 20 can be run
 twice with no message; run **77 once**: a second run shows a red "Nothing to undo: drafts/76 … is not installed" and changes
 nothing, which is the expected answer, not a fault); no stock number and no record is changed by any undo.
 

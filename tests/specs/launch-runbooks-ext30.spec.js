@@ -198,3 +198,47 @@ test('the L4/L5 packet tells the owner that undo files 77, 79 and 81 are run onc
   expect(t).toMatch(/Nothing to undo/);
   expect(t).not.toMatch(/each harmless twice/);
 });
+
+// Dec 2 (night): the reviewed undo files 11, 22 and 28 say "Turn it off on Feature Switches first"; the menu page is called
+// "Feature Flags" (owner-login.html). The SQL files are frozen (fingerprints in the packets), so the packets say they are the same page.
+test('the packets tell the owner that "Feature Switches" in an undo refusal is the page called Feature Flags', () => {
+  for (const f of ['11_DRAFT_rollback_stock_functions.sql', '22_DRAFT_rollback_stock_function_switches.sql', '28_DRAFT_rollback_request_keys_switch.sql']) {
+    expect(fs.readFileSync(path.join(DRAFTS, f), 'utf8')).toMatch(/Turn it off on Feature Switches first/);
+  }
+  expect(fs.readFileSync(path.join(ROOT, 'owner-login.html'), 'utf8')).toMatch(/<h2>Feature Flags<\/h2>/);
+  expect(read('docs/ops/OWNER_PREFLIGHT_L2_STOCK_SESSION.md')).toMatch(/Feature Switches first".{0,60}\*\*Feature Flags\*\*/s);
+  expect(read('docs/ops/OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md')).toMatch(/"Feature Switches", the page is called \*\*Feature Flags\*\*/);
+});
+
+// Dec 2 (night): the single morning packet only orders the read-only looks; it must agree with the pages it points to.
+test('the owner morning packet: real file sizes, the same stop rules as the L1 packet, the order switch as the safest stop, no SQL of its own', () => {
+  const t = read('docs/ops/OWNER_PREFLIGHT_MORNING_PACKET.md');
+  const lines = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n').length - 1;
+  expect(t).toContain('(' + lines('docs/ops/sql/02_READONLY_C_agents.sql') + ' lines)');
+  expect(t).toContain('(' + lines('docs/ops/sql/04_READONLY_E_stock_reconciliation.sql') + ' lines)');
+  expect(sqlBlocks(t).length).toBe(0);                       // every statement stays in the one page that owns it
+  expect(t).not.toMatch(/\b(insert into|update public|delete from|create table|alter table|drop )/i);
+  const l1 = read('docs/ops/OWNER_PREFLIGHT_L1_QUERY_C.md');
+  expect(l1).toContain('exactly `shopify_order_sync=false`');
+  expect(t).toMatch(/`order_sync_switch` empty, `true`, or two switches/);
+  // the safest stop is the switch, proven by reloading the page; Emergency is second
+  expect(t).toMatch(/safest stop is that switch itself, \*\*not\*\* Emergency mode/);
+  expect(t).toMatch(/\*\*Reload\*\* Feature Flags and check that the switch shows \*\*off\*\*/);
+  expect(t).toMatch(/Emergency mode is optional, second/);
+  // every blocker it names exists in the log
+  const log = read('docs/ops/OVERNIGHT_LAUNCH_LOG_2026-12-01.md');
+  for (const b of t.match(/\*\*B-\d+\*\*/g)) expect(log).toContain('| ' + b.replace(/\*/g, '') + ' |');
+  // the steps it names exist in the real dashboard and the real confirm text
+  expect(fs.readFileSync(path.join(ROOT, 'assets', 'owner-login-app.js'), 'utf8')).toContain("'\\n\\nTurn it ON anyway?'");
+});
+
+// Dec 2 (night): the page's warning on the Shopify Order Sync switch is older than the plan. The test order's first step says what the owner will see.
+test('TEST_ORDER_CHECKLIST step 1 quotes the real warning start and confirm text of the Shopify Order Sync switch', () => {
+  const cfg = fs.readFileSync(path.join(ROOT, 'assets', 'app', 'he-config.js'), 'utf8');
+  const app = fs.readFileSync(path.join(ROOT, 'assets', 'owner-login-app.js'), 'utf8');
+  expect(cfg).toContain('shopify_order_sync: \'Kept off on purpose. Blocked until launch checks');
+  expect(app).toContain('Turn it ON anyway?');
+  const t = read('docs/ops/TEST_ORDER_CHECKLIST.md');
+  expect(t).toContain('"Kept off on purpose. Blocked until launch checks …"');
+  expect(t).toContain('**"Turn it ON anyway?"**');
+});
