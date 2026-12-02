@@ -125,3 +125,62 @@ test('the L1 preflight packet matches the plan\'s query, the reader\'s stop rule
   expect(guide).toMatch(/\*\*any\*\* write `true` with `row_security=off`/);
   expect(guide).not.toMatch(/`anon` with any `true`, or any stock table/);
 });
+
+// Dec 1 (night): the owner preflight packets for the database sittings (L2, L4, L5). Every file named in them has the
+// line count and fingerprint the file really has, every undo file named exists, and every SQL check printed in them is
+// one statement taken word for word from the reviewed item it summarizes (so a packet can never print an untested check).
+const crypto = require('crypto');
+const DRAFTS = path.join(ROOT, 'docs', 'ops', 'sql', 'drafts');
+const draftInfo = (f) => { const b = fs.readFileSync(path.join(DRAFTS, f)); return { lines: b.toString('utf8').split('\n').length - 1, sha: crypto.createHash('sha256').update(b).digest('hex').slice(0, 16) }; };
+
+for (const [packet, items] of [
+  ['docs/ops/OWNER_PREFLIGHT_L2_STOCK_SESSION.md', ['docs/ops/sql-review/ITEM_20_STOCK_STEPS_R1_R5.md']],
+  ['docs/ops/OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md', ['docs/ops/sql-review/ITEM_21_REQUEST_KEYS.md', 'docs/ops/sql-review/ITEM_23_STOCK_PER_ORDER.md', 'docs/ops/sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md']],
+]) {
+  test(`${path.basename(packet)}: files, line counts and fingerprints are the real ones; checks are the reviewed items' own`, () => {
+    const text = read(packet);
+    const wrong = [];
+    let rows = 0;
+    for (const line of text.split('\n')) {
+      // a file with its own line count and fingerprint: `NN_DRAFT_….sql` … | 618 | `7fd83dde8009f018` |, or an undo "(51 lines, `f72332a5dd33f643`)"
+      const m = line.match(/`(\d{2}_DRAFT_[A-Za-z0-9_]+\.sql)`/);
+      if (!m) continue;
+      const file = m[1];
+      expect(fs.existsSync(path.join(DRAFTS, file))).toBe(true);
+      const info = draftInfo(file);
+      const own = line.match(new RegExp('`' + file + '`[^|]*\\|\\s*(\\d+)\\s*\\|\\s*`([0-9a-f]{16})`'));
+      if (own) { rows++; if (Number(own[1]) !== info.lines || own[2] !== info.sha) wrong.push(file + ' says ' + own[1] + '/' + own[2] + ', is ' + info.lines + '/' + info.sha); }
+      for (const u of line.matchAll(/`(\d{2}_DRAFT_[A-Za-z0-9_]+\.sql)`\s*\((\d+) lines, `([0-9a-f]{16})`\)/g)) {
+        rows++;
+        const ui = draftInfo(u[1]);
+        if (Number(u[2]) !== ui.lines || u[3] !== ui.sha) wrong.push(u[1] + ' says ' + u[2] + '/' + u[3] + ', is ' + ui.lines + '/' + ui.sha);
+      }
+    }
+    expect(wrong).toEqual([]);
+    expect(rows).toBeGreaterThanOrEqual(3);
+    // every printed SQL check is one statement and appears word for word in a reviewed item
+    const source = items.map(read).join('\n');
+    const blocks = sqlBlocks(text);
+    expect(blocks.length).toBeGreaterThanOrEqual(3);
+    for (const b of blocks) {
+      expect(source).toContain(b.trimEnd());
+      const body = b.split('\n').filter(l => !/^\s*--/.test(l)).join('\n').replace(/'[^']*'/g, "''");
+      expect(body.split(';').filter(x => x.trim()).length).toBe(1);
+      expect(body).not.toMatch(/\b(insert|update|delete|create|alter|drop|grant|revoke|truncate)\b/i);
+    }
+  });
+}
+
+test('the L2 packet names Query E by its real size and the three files\' real last SQL line', () => {
+  const t = read('docs/ops/OWNER_PREFLIGHT_L2_STOCK_SESSION.md');
+  const e = read('docs/ops/sql/04_READONLY_E_stock_reconciliation.sql').trimEnd().split('\n');
+  expect(t).toContain(e.length + ' lines');
+  expect(e[e.length - 1].trim().endsWith("'none');")).toBe(true);
+  for (const f of ['10_DRAFT_stock_functions.sql', '17_DRAFT_po_line_delete_guard.sql', '21_DRAFT_stock_function_switches.sql']) {
+    const code = fs.readFileSync(path.join(DRAFTS, f), 'utf8').split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('--'));
+    expect(code[code.length - 1]).toBe('commit;');
+  }
+  // the order of installing and of undoing, and the one thing that must stay off
+  expect(t).toMatch(/Order of undoing: \*\*18, then 22, then 11\*\*/);
+  expect(t).toMatch(/Don't turn\s+any on today/);
+});
