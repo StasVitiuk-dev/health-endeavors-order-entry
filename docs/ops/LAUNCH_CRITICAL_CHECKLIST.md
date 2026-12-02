@@ -18,10 +18,11 @@ owner's own, approved separately. Claude prepares, tests and guides; it never ru
 
 ## 1. Where things stand (checked read-only, Tue Dec 1, about 1 PM)
 
-- `main` = `c50afdd` (#179, merged by the owner at 12:07 PM). The live dashboard is unchanged by it (records only).
-- Open pull requests: **#180** (records of the #179 merge; docs only; green) and this one. **#180 is record-only,
-  not launch-critical**: merge it whenever convenient; nothing on the live site or in this checklist waits for it.
-  This pull request includes #180's one commit, so merging this one also completes #180.
+- `main` = `8552114` (#181, merged by the owner at 6:39 PM Central, Dec 1; it carried #180's records commit, so #180
+  closed as merged too). **#180 was record-only, not launch-critical**; no line below ever waited for it. The live
+  dashboard is unchanged by it (guides, records, tests and two images only).
+- Open pull requests: none, apart from the records update that records this merge (record-only, **not
+  launch-critical**).
 - Protection: ruleset `protect-main` active (pull request, 1 approval, code owner, last push approved by someone else,
   stale approvals dismissed, no force push, no deletion). Claude's account `healthendeavors-claude`: push yes, admin
   no, maintain no.
