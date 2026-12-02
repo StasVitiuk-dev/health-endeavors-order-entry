@@ -101,6 +101,10 @@ approved**. The latest of those three chains sets the launch day.
 
 ## 3. Day by day
 
+> **Dec 1:** the actions, owners, dates, dependencies, rollback and ready/blocked state now live in
+> `LAUNCH_CRITICAL_CHECKLIST.md` (lines L1–L15). The table below is kept as the Nov 29 plan; where they differ, the
+> checklist is current.
+
 | Day | Claude (autonomous, non-production) | Owner (each approval separate) | Milestone / acceptance evidence |
 |---|---|---|---|
 | **Sun Nov 29** | gap fixes (out-of-order guard, stock when paid), records, this plan | — | #168 CI green on its last commit |
@@ -122,7 +126,8 @@ approved**. The latest of those three chains sets the launch day.
 ## 4. Go / no-go (Fri Dec 11): GO only if every line is yes
 
 1. #170 (was #168) merged normally (no bypass); every install step 1–4 approved, run and checked read-only.
-2. Fake-card order: arrived once; stock down once; slip printed; Emergency switch tested once live.
+2. Fake-card order: arrived once; stock down once; slip printed; Emergency switch tested once live (pass: Shopify Order
+   Sync off and the next run skipped, also when `system_mode` is missing; `TEST_ORDER_CHECKLIST.md`, check 8).
 3. Real small order: arrived once; the refund shows correctly; no message except Shopify's own.
 4. Customer Notification Agent proven log-only, or switched off.
 5. Rollback practised and one restore tested.

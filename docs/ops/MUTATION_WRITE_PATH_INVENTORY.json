@@ -613,6 +613,7 @@
    "testFiles": [
     "admin-pages",
     "agent-truth",
+    "emergency-no-mode-table-ext30",
     "guarded-toggles",
     "operations-pages",
     "query-c-reader-ext27",
@@ -2468,6 +2469,7 @@
    "pageRoleCheck": false,
    "testFiles": [
     "admin-pages",
+    "emergency-no-mode-table-ext30",
     "nightly-check-ext10",
     "query-c-reader-ext27",
     "request-keys",
@@ -2500,7 +2502,8 @@
    "serverRule": "UNKNOWN until Query D (table outside the export)",
    "pageRoleCheck": false,
    "testFiles": [
-    "admin-pages"
+    "admin-pages",
+    "emergency-no-mode-table-ext30"
    ]
   },
   {
@@ -2530,6 +2533,7 @@
    "pageRoleCheck": false,
    "testFiles": [
     "admin-pages",
+    "emergency-no-mode-table-ext30",
     "nightly-check-ext10",
     "query-c-reader-ext27",
     "request-keys",
@@ -2563,6 +2567,7 @@
    "pageRoleCheck": false,
    "testFiles": [
     "admin-pages",
+    "emergency-no-mode-table-ext30",
     "nightly-check-ext10",
     "query-c-reader-ext27",
     "request-keys",
@@ -2597,6 +2602,7 @@
    "testFiles": [
     "admin-pages",
     "agent-truth",
+    "emergency-no-mode-table-ext30",
     "guarded-toggles",
     "operations-pages",
     "query-c-reader-ext27",

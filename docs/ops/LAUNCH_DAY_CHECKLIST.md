@@ -37,7 +37,8 @@ If any answer is no and you don't waive it: **no-go**, and the plan moves by the
 
 ## Launch morning (about 15 minutes)
 
-1. Feature Flags → System mode: **Normal**.
+1. Feature Flags → System mode: **Normal**. (If Query C said "table system_mode not found", the page shows "Could not
+   load system mode" and treats the mode as Normal: nothing to do.)
 2. The switches you chose are on (Packing slips; Stock per order; "Revenue: show what it includes" if you chose
    line 11's label); everything else stays off.
 3. Feature Flags → **Shopify Order Sync on**. Since Nov 29 the order path is **path B** (the new program; the old
@@ -63,9 +64,13 @@ If any answer is no and you don't waive it: **no-go**, and the plan moves by the
 - A customer receives something you did not approve.
 - A page shows an error you have not seen before.
 
-**What to do:** Feature Flags → System mode → **Emergency** (under a minute). It pauses the AI agents
-and turns Shopify order sync off; the rule-based agents (#1 invoices, #4, #5, #6) keep running, and
-nobody is signed out. Then a screenshot to Claude. The store can stay open; orders wait in
+**What to do:** Feature Flags → System mode → **Emergency** (under a minute). On the page it does two things:
+turns **Shopify Order Sync** off and pauses **Agent #7** (Customer Service). Other agents run outside the dashboard and
+pause only if they read the mode themselves; the rule-based agents (#1 invoices, #4, #5, #6) keep running, and nobody
+is signed out. **Then check that Shopify Order Sync shows off** (reload Feature Flags). If Query C said "table
+system_mode not found" (or `agent_controls` not found), Emergency still switches Shopify Order Sync off, but it says
+"Emergency mode was NOT confirmed", that Agent #7 could not be paused, and then "Could not load system mode"; the
+quickest stop is then the **Shopify Order Sync** switch itself (proven: `tests/specs/emergency-no-mode-table-ext30.spec.js`). Then a screenshot to Claude. The store can stay open; orders wait in
 Shopify and are brought in once the cause is found (with path B, a pause longer than 3 days needs one
 catch-up run: review item 24, "After a pause"). The schedule keeps running but calls nothing while the switch
 is off; to stop it completely, run drafts/83 (item 24, undo step 2). Going back to the previous version:

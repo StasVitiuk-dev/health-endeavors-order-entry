@@ -2,7 +2,8 @@
 
 Status: **CURRENT.** This page replaces, for launch readiness, `PRODUCTION_READINESS_MATRIX.md` (historical, Oct),
 `READINESS_GATE.md` and the readiness rows of older pages. Dates are **America/Chicago**. Plan and dates:
-`LAUNCH_PLAN_DEC13.md`. Detail per database step: `sql-review/START_HERE_GUIDED_RUNS.md`.
+`LAUNCH_PLAN_DEC13.md`. Actions, owners, dates and ready/blocked: `LAUNCH_CRITICAL_CHECKLIST.md` (Dec 1). Detail per
+database step: `sql-review/START_HERE_GUIDED_RUNS.md`.
 
 **How to read it.** Y = yes, with the evidence named · N = no · **?** = unknown (never read as "fine") · — = does not
 apply. "Staging" = the throwaway database shaped like production (from Query A) with made-up data and made-up Shopify
@@ -46,11 +47,11 @@ order lines' Shopify ids and order times when any exist.
 | B6 | Customer messages: which system sends what | Shopify + the outside job **?** | `CUSTOMER_MESSAGING_MAP.md` | owner/maintainer evidence on the Customer Notification Agent |
 | B7 | Backups | nightly job green (REPORTED by owner) · **restore never tested: ?** | — | one restore drill (owner; Claude guides; backups unchanged). Step by step since Nov 30 (#175): `RECOVERY_AND_BACKUP_READINESS.md` §4, level 1 (1 minute, read-only) or level 2 (throwaway project) |
 | B8 | Rollback practice | N | `LAUNCH_DAY_ROLLBACK_PRACTICE.md` | owner, 15 min (B1 resolved, so the merge part can be practised) |
-| B9 | Packing slips, 4×6 and Letter printing | **Letter on the Brother: confirmed by the owner (Nov 26).** **4×6 on the Rollo: not yet** (corrected Nov 30: the Rollo arrived that day; test page, 1-inch square and a 4×6 slip pending, `PRINTING_GUIDE.md`). Switch `he_order_slips` off | owner's printer tests | Rollo test page before the test order (Dec 9); switched on at launch |
+| B9 | Packing slips, 4×6 and Letter printing | **Letter on the Brother: confirmed by the owner (Nov 26).** **4×6 on the Rollo: not yet** (corrected Nov 30: the Rollo arrived that day; test page, 1-inch square and a 4×6 slip pending, `PRINTING_GUIDE.md`). Switch `he_order_slips` off | owner's printer tests | Rollo test page before the test order (Dec 9): runbook with a synthetic payload, expected pictures and pass/fail ready (Dec 1, `PRINTING_GUIDE.md`, checklist L3); switched on at launch |
 | B10 | Daily recap print (12:02 AM timer) | set up, off until launch | owner, Nov 26 | switch on at launch |
 | B11 | Import health on the dashboard | N (the program's run report is in Supabase's function logs only) | — | small view, only if it fits (plan) |
 | B12 | Dashboard pages against the staging database, end to end | **Y (local)**, Nov 29 | `tests/specs/order-journey-pg-ext29.spec.js`: paid order → stock taken once by itself → Orders card "taken" → packing slip from the database → cancelled → no stock back by itself → Give back once; fails when drafts/80 is left out. **Refunds (Nov 29, late):** full and partial refund keep the bottles taken (nothing back by itself); Home's "Today's revenue" follows today's rule (refunded order out; partly refunded one still in full). Runs only with the local Postgres (skips on GitHub, by design) | money for partial refunds stays today's rule until B4 is decided |
-| B13 | Real Shopify + hosted function + scheduler together | **N** (never run) | — | the test order (production) or a non-production chain (owner accounts) |
+| B13 | Real Shopify + hosted function + scheduler together | **N** (never run) | — | the test order (production) or a non-production chain (owner accounts). Its runbook's expected answers (E1–E3: once, amounts, stock, cancel, refund, duplicates) tested on the production-shape copy: `test_order_runbook_test.mjs` 31/31 (Dec 1) |
 
 ## C. Product and store (outside the dashboard; not proven by dashboard tests)
 

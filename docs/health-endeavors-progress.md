@@ -44,6 +44,8 @@ The weights are a judgement call: the platform is the largest body of work, and 
 
 ## Change log for this tracker
 
+- Dec 1 (afternoon, Central): no percentage moved (guides, runbooks and a test; nothing installed). New: the launch-critical checklist (`docs/ops/LAUNCH_CRITICAL_CHECKLIST.md`), the Query C sitting card, the Rollo print test, the test-order evidence queries (tested 31/31), Query E added to the Dec 2 stock sitting. Next: L1 (Query C), then the stock sitting Wed Dec 2.
+- Dec 1 (about 12:10 PM, Central): no percentage moved. Merged by the owner: #179 (records; Dec 13 plan status; docs only). Next: Query C + `feature_flags` look; the stock sitting Wed Dec 2.
 - Nov 30 (about 5:30 PM, Central): no percentage moved. Merged by the owner: #177 (records, Rollo notes) and #178 (a read-only check after draft 17). Next: Query C + `feature_flags` look; the stock sitting Wed Dec 2.
 - Nov 30 (about 4:20 PM, Central): no percentage moved (merged work is guides, records and tests; nothing installed). Merged this afternoon by the owner: #174, #176 (Query C version 4 now on `main`), #175. The Rollo printer arrived (real-printer test pending). Next: the owner's read-only Query C + `feature_flags` look, then the stock sittings (Wed Dec 2).
 - Nov 30 (12:10 AM, Central): no percentage moved. The merge blocker is resolved: Claude works as `healthendeavors-claude` (write, this repository only), `stasvitiuk-reos` is Real Estate only, the owner approves. Next: the owner reviews and merges #168, then #169.

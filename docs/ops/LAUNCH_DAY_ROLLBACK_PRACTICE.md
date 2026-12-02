@@ -18,7 +18,7 @@ a different thing: that one brings back **data**; this guide brings back the **p
 | Kind of change | First response (the "2 minutes") | Back to exactly as before | Total |
 |---|---|---|---|
 | **A new feature behind a switch** (most new pages) | Feature Flags → turn its switch **off**. Off always works, right away | Done; the code can stay | **under 1 minute** |
-| **An AI agent or the Shopify order sync misbehaving** | Feature Flags → System mode → **No AI** (pauses every AI agent) or **Emergency** (also turns Shopify Order Sync off) → Change mode | Switch back to Normal once Claude has found the cause | **under 1 minute** |
+| **An AI agent or the Shopify order sync misbehaving** | Feature Flags → System mode → **No AI** (records the mode and pauses Agent #7; other agents pause only if they read the mode) or **Emergency** (also turns Shopify Order Sync off) → Change mode. For the order sync alone, the **Shopify Order Sync** switch is the direct stop. If Query C said "table system_mode not found": the mode cannot be recorded, so No AI does nothing useful and Emergency only turns the sync switch off (with error messages; `TEST_ORDER_CHECKLIST.md`, check 8) | Switch back to Normal once Claude has found the cause; without the `system_mode` table, switch Shopify Order Sync back on by hand | **under 1 minute** |
 | **A dashboard change without a switch** (a merged pull request) | Tell Claude **"revert #N"**. Claude (`healthendeavors-claude`) opens the revert pull request; you **Approve** and **Merge** it the normal way (never with GitHub's bypass: owner rule of Nov 29). **Don't press GitHub's Revert button yourself** (Nov 30): that pull request would be opened by your own account, and GitHub's rules need someone other than its author to approve it, so it could never be merged. The switches and undo files above need no merge, which is why they come first | GitHub publishes the old version in **1–5 minutes**; then a hard refresh (Cmd+Shift+R) | **about 5 minutes (Claude's pull request + your 2 clicks) + 1–5 minutes of waiting** |
 | **A database step** (one of the numbered drafts) | Open that step's **undo file** (named in the step's guide; usually the next number, for example 71 undoes 70) and run it in Supabase, then the read-only check in its guide | Done; the step can be done again later | **2–5 minutes** |
 | **The website theme** (once the store is live) | Shopify → Online Store → Themes → the previous theme → **Publish** | Done | **about 1 minute** (to be practised on the development theme once the website is approved) |
@@ -55,7 +55,8 @@ Goal: step 2 to step 3 in **about 5 minutes**.
    everyone for that minute.
 2. Find **System mode** at the top of Feature Flags and read the four choices. **Don't change it
    in practice**: No AI really pauses the agents that run every hour. Knowing where it is, is the
-   practice.
+   practice. (If the page shows "Could not load system mode", the `system_mode` table is missing, as Query C may
+   say: then the stop for orders is the **Shopify Order Sync** switch on the same page.)
 
 ### Part 3. Undo a database step (about 5 minutes, at the schedule sitting)
 

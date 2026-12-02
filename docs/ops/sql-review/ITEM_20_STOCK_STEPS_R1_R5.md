@@ -42,6 +42,61 @@ undo steps are the same.
 | 3 | Turn on **one** switch (Receive first), try it once on a real delivery, then the next: Receive → Adjust → Recall → Return → Delete | one button at a time | draft 21 |
 | 4 (optional) | **Draft 17**: a purchase-order line cannot be changed while that order is being received | adds 1 guard | nothing (best after evening 3) |
 
+## The Dec 2 sitting, in order (added Dec 1; launch checklist line L2)
+
+1. Last night's backup green (backups repository → Actions → Nightly Database Backup).
+2. Query C answered **CLEAR** (or REVIEW, read together) and the `feature_flags` look as expected
+   (`QUERY_C_OWNER_RUN_GUIDE.md`, "Sitting card"). Without them, stop here.
+3. **The stock baseline, Query E** (reads only; one statement): open
+   `docs/ops/sql/04_READONLY_E_stock_reconciliation.sql` on GitHub → Raw → copy all → New query → paste → Run. The
+   first line starts with `-- ===`, the last ends with `'none');`. Expected today (empty catalogue): 19 rows, every
+   result `0` or `none` (that is its answer on the copy shaped like production). Any other number: the stock steps
+   still install safely, but send the result first so the difference is understood (an opening balance typed before
+   the history existed is the usual cause; nothing is deleted or rewritten to make it agree).
+4. Draft **10**, then its two checks below; draft **21**, then its check; draft **17**, then its check. Before each
+   Run: the file's line count and first lines as in the table below. Stop at the first answer that differs.
+5. Feature Flags: the five stock switches are there, all **off**. Don't turn any on today (decision D2 in
+   `LAUNCH_CRITICAL_CHECKLIST.md`: after the request keys, Adjust first).
+
+The same Query E is run again on Dec 8, after the opening count (expected: `0` differences).
+
+## The Dec 8 opening count (added Dec 1; launch checklist line L11)
+
+The first real stock number: the filled, stickered bottles. It is entered **once**, with its history line, and the
+same number goes into Shopify, so the two counts start equal. Needs: the filled bottles (blocker B-2), the SKU
+(B-3), and the request keys and stock steps installed (Dec 2–3). About 20 minutes.
+
+1. **The product (once, as soon as the SKU is known, by Sat Dec 5):** Inventory → **Add a product**: Product name as
+   on the label; **SKU exactly as in Shopify** (same letters and dashes); Status **Active**; Retail price 36.99; Cost
+   if known. Save. The product shows on Inventory with Available 0.
+1b. **Shopify Order Sync stays off** during the count (it is off until the Dec 9 test order; the schedule installed the
+   same day calls nothing while it is off). So no order can take bottles while you count, and no System mode change is
+   needed or useful here. If Query C said "table system_mode not found", Feature Flags shows "Could not load system
+   mode": expected, and it does not affect stock or this count.
+2. **Count** the sellable bottles twice (stickered, sealed). Write the number: ____. Damaged or unlabelled bottles are
+   not in this number.
+3. **Recommended first (decision D2):** Feature Flags → **Stock: all-or-nothing adjustment** → on, so the count is saved
+   in one step. (With it off the count is still saved with its history line, in two writes.)
+4. Inventory → **Adjust stock**: Product = the lotion; Bucket = **Available**; Change amount = **the count**; Reason =
+   `Opening count (filled bottles), Dec 8`. Press **Save adjustment** once. If the page says it cannot tell whether it was saved,
+   don't press again: it checks by itself and says so.
+5. Shopify (you; decision D5): the product → Inventory → **Track quantity** on, **Continue selling when out of stock**
+   off, quantity = **the same count**.
+6. Checks (read-only): **E2** from `docs/ops/TEST_ORDER_CHECKLIST.md`: one row for the SKU, `available` = the count
+   = `history_total`, `order_takes` 0. Then **Query E**: `0` on "product buckets whose stock differs from the sum of
+   their history" and on "products with stock but no history at all".
+
+**Stop** if E2 shows `available` different from `history_total`, a second row for the same product, or Query E
+shows a difference: don't edit anything by hand; send the answers.
+
+**Rollback / correction:** a wrong count is never deleted or overwritten: save one more adjustment of the difference
+(for example `-2`) with the reason `Correction of the opening count`, and change the Shopify quantity to match. A
+product entered by mistake: set its Status to **Draft**.
+
+**From launch on (daily, 2 minutes, by hand):** Shopify's quantity for the product should equal the dashboard's
+Available, plus the bottles of paid orders not yet imported (at most the last 15 minutes). A difference: send both
+numbers; nothing is "fixed" by hand.
+
 ## The exact SQL
 
 | File | Lines | Fingerprint (SHA-256, first 16) |

@@ -1,6 +1,6 @@
 # Printing guide: the owner's two printers (Nov 23)
 
-Status: CURRENT for the dashboard's print layouts (tested locally) · real printers NOT yet tested.
+Status: CURRENT for the dashboard's print layouts (tested locally) · Brother tested by the owner (Nov 26) · Rollo: runbook ready (Dec 1, below), not yet printed.
 
 | Printer | Kind | Used for | Paper |
 |---|---|---|---|
@@ -145,10 +145,58 @@ only. Before approving any app in Shopify, send Claude a screenshot of the permi
 If it is connected: the address it asks for is the store's address ending in `.myshopify.com` (Shopify → Settings →
 Domains, or the part after `/store/` in the admin web address), not the public website address.
 
-## Still to check on the real printers (when they arrive)
+## Rollo print test: the runbook (added Dec 1; launch checklist line L3; about 20 minutes, any day before Dec 9)
 
-0. Print the two test pages (Orders → Packing slips) and measure the 1-inch square.
-1. Brother: print the invoice preview; check it is black only and nothing is cut off.
-2. Rollo: print the 4 × 6 label slip from iPhone (AirPrint) and from the computer; check the size
-   and that the text is sharp.
-3. Send me a photo of each (blur any real customer details).
+**What it proves:** the Rollo prints the dashboard's 4 × 6 printouts at the right size, sharp and complete, from the
+Mac and from the iPhone, before the test order needs it (Dec 9, check 4). **What it does not do:** no order, no
+customer, no postage. **Never buy a label for this test**, and don't connect the Rollo app to Shopify (section above).
+Everything printed is made up (`SYN-preview`, two demo items); nothing is saved or sent anywhere.
+
+**The test payload (two printouts, both synthetic):**
+
+| # | Printout | Where it comes from | Expected (rendered locally from today's code, 4 × 6 in = 288 × 432 points) |
+|---|---|---|---|
+| P1 | **Printer test page, 4 × 6** | Orders → Packing slips → **Test page: Rollo 4×6** | `docs/ops/print-expected/rollo-4x6-test-page.png`: the title "Health Endeavors — printer test page", "Rollo label printer · 4 × 6 inch label", a black frame (about 5.2 in tall, so the bottom of the label is blank), a square marked "1 inch" |
+| P2 | **Synthetic packing slip, 4 × 6** | Report History → Invoice preview → **Print 4×6 label slip** | `docs/ops/print-expected/rollo-4x6-synthetic-slip.png`: the Health Endeavors wordmark, "PACKING SLIP", **Order SYN-preview**, "SIMULATED — not an invoice, not a carrier label", "Page 1 of 1", two rows `HE-HONEY-8OZ · 6 · LOT-A` and `HE-VEGAN-8OZ · 4 · LOT-B`, the swirl, "Thank you for choosing Health Endeavors." and "WE APPRECIATE YOUR BUSINESS". **No prices** |
+
+**Before you start (5 minutes):**
+1. Rollo powered on, 4 × 6 labels loaded, on the same Wi-Fi as the Mac and iPhone (the Rollo app's set-up of Nov 30;
+   its own quick-start guide covers loading labels). Don't press "Connect to Shopify".
+2. Mac: System Settings → Printers & Scanners → **Add Printer** → choose the Rollo (AirPrint). Paper size 4 × 6 in.
+3. Dashboard (on the Mac), two switches:
+   - Feature Flags → preview switches → **Packing slips** → **Turn on**. This one is shared by every device; it only adds print buttons
+     (Orders), prints nothing by itself, and is planned on for launch anyway.
+   - Feature Flags → preview switches → **Invoice preview** → **Turn on**. This one is for this device only; it shows the made-up invoice and slip
+     on Report History.
+
+**Steps (Mac, Safari):**
+1. Orders → Packing slips → **Test page: Rollo 4×6** (P1). In the print window: printer **Rollo**, paper **4 × 6**,
+   margins **None**, scale **100 %**, Safari's "Print headers and footers" **unticked**. Print.
+2. Report History → Invoice preview → **Print 4×6 label slip** (P2). Same settings. Print.
+3. Save the settings as a preset named **"Rollo 4x6"** (the print window's Presets menu), so the test order uses
+   the same ones.
+
+**Steps (iPhone, AirPrint):** open the dashboard in Safari, the same two buttons, Share → Print → printer **Rollo**,
+paper 4 × 6 if asked. One label each.
+
+**Pass when all are true** (write the date and "pass" in the chat with a photo of each label):
+
+| # | Check | Pass | Fail → what to change, then print again |
+|---|---|---|---|
+| 1 | Size | Each printout fits **one** label; the printer stops at the gap (one label used per print) | Two labels used, or the print continues on a second label → paper size is not 4 × 6, or scale is not 100 % |
+| 2 | The 1-inch square (P1) | It measures **1 inch (25 mm)** with a ruler, ±1/16 in | Smaller or larger → scale is not 100 % ("Fit to page" on) |
+| 3 | The frame (P1) | Black frame visible on **all four sides** | A side missing → margins not None |
+| 4 | Sharpness | Text black and crisp; rules solid, not speckled; the wordmark readable | Grey or speckled → the print window's "darkness/density" if the Rollo driver offers it; tell Claude |
+| 5 | Content (P2) | Exactly as the expected picture: SYN-preview, 2 rows, quantities 6 and 4, no prices, "SIMULATED" line | Anything missing or a price shown → stop and send the photo |
+| 6 | Both devices | The Mac and the iPhone give the same result | Only one works → note which; the test order uses the Mac |
+
+**Rollback (2 minutes):** Feature Flags → preview switches → **Invoice preview** → **Turn off** (this device). **Packing slips**: leave it on if
+you are happy (needed for the test order and launch), or turn it off; either way nothing in the database changes.
+Remove the printer from the Mac only if you want to (System Settings → Printers & Scanners → −). No order, stock,
+money or Shopify setting is touched by this test, so there is nothing else to undo.
+
+**Afterwards:** the Launch page's "Both printers printed their test page" can be marked done (the Brother passed on
+Nov 26). The **carrier** label (Shopify Shipping) is not part of this test: it is checked at the test order (check 5),
+where Shopify may not sell a real label for a test order; never buy one just to test.
+
+Still open from the first list (unchanged): the Brother's 1-inch square was not measured on the Nov 26 photo.
