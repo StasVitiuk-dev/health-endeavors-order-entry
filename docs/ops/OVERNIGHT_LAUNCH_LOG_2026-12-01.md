@@ -1,9 +1,7 @@
 # Overnight launch log: Tue Dec 1 night → Wed Dec 2, 2026
 
-Status: **CURRENT · LOCAL ONLY (not pushed)** · started Wed Dec 2, 09:31 UTC (3:31 AM Central), owner asleep. Dates and times
-are **America/Chicago** unless marked UTC. This file lives on the local branch `claude/overnight-local` (local commits
-only) and is mirrored in Claude's scratch folder; **nothing from tonight has been pushed or opened as a pull request**
-(owner's rule for the night). The owner reviews it, and Claude pushes only when the owner says so.
+Status: **CURRENT · published Wed Dec 2, 2026 (the owner said "push the overnight work" after merging #183)** · started Wed Dec 2, 09:31 UTC (3:31 AM Central), owner asleep. Dates and times
+are **America/Chicago** unless marked UTC. During the night nothing was pushed or opened as a pull request (the owner's rule for the night); the work sat in local commits on `claude/overnight-local`. After #183 was merged the owner asked for it to be published, as one pull request from branch `claude/overnight-launch-2026-12-02`.
 
 **Rules of the night (owner's words, Dec 2):** stay local and read-only for every external system: no production database or
 Supabase, no feature flag, no Shopify setting, no customer data, payments, email or live automation. No merge. **No push and
