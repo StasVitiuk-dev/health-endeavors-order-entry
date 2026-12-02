@@ -75,7 +75,7 @@ test('PR #180 (records) stays out of the launch-critical lines', () => {
   const rows = t.split('\n').filter(l => /^\| \*\*L\d+\*\*/.test(l));
   expect(rows.length).toBe(15);
   expect(rows.some(r => r.includes('#180'))).toBe(false);
-  expect(t).toMatch(/\*\*#180 is record-only,\s+not launch-critical\*\*/);
+  expect(t).toMatch(/\*\*#180 (is|was) record-only,\s+not launch-critical\*\*/);
   // every line has a state
   expect(rows.every(r => /\*\*(READY|BLOCKED|DONE)\*\*/.test(r) || /NOT LAUNCH-CRITICAL/.test(r))).toBe(true);
 });
