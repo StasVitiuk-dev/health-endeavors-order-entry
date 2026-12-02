@@ -242,3 +242,10 @@ test('TEST_ORDER_CHECKLIST step 1 quotes the real warning start and confirm text
   expect(t).toContain('"Kept off on purpose. Blocked until launch checks …"');
   expect(t).toContain('**"Turn it ON anyway?"**');
 });
+
+test('the launch-day pages point to the one safest-stop procedure (the Shopify Order Sync switch, proven by reloading Feature Flags)', () => {
+  for (const f of ['docs/ops/LAUNCH_DAY_ROLLBACK_PRACTICE.md', 'docs/ops/LAUNCH_DAY_CHECKLIST.md']) {
+    expect(read(f)).toMatch(/OWNER_PREFLIGHT_MORNING_PACKET\.md` section 3/);
+  }
+  expect(read('docs/ops/OWNER_PREFLIGHT_MORNING_PACKET.md')).toMatch(/## 3\. The safest way to stop orders/);
+});
