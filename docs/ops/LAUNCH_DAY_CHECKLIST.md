@@ -70,7 +70,7 @@ pause only if they read the mode themselves; the rule-based agents (#1 invoices,
 is signed out. **Then check that Shopify Order Sync shows off** (reload Feature Flags). If Query C said "table
 system_mode not found" (or `agent_controls` not found), Emergency still switches Shopify Order Sync off, but it says
 "Emergency mode was NOT confirmed", that Agent #7 could not be paused, and then "Could not load system mode"; the
-quickest stop is then the **Shopify Order Sync** switch itself (proven: `tests/specs/emergency-no-mode-table-ext30.spec.js`). Then a screenshot to Claude. The store can stay open; orders wait in
+quickest stop is then the **Shopify Order Sync** switch itself (proven: `tests/specs/emergency-no-mode-table-ext30.spec.js`; the steps and the proof to look for: `OWNER_PREFLIGHT_MORNING_PACKET.md` section 3). Then a screenshot to Claude. The store can stay open; orders wait in
 Shopify and are brought in once the cause is found (with path B, a pause longer than 3 days needs one
 catch-up run: review item 24, "After a pause"). The schedule keeps running but calls nothing while the switch
 is off; to stop it completely, run drafts/83 (item 24, undo step 2). Going back to the previous version:

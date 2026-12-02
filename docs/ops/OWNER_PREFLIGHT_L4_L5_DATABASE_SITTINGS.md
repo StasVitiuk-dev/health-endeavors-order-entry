@@ -55,8 +55,9 @@ ERROR; the line count or first line differs; the check differs from the expected
 **Afterwards:** Feature Flags shows **Stock per order** as installed, and **Request keys on new records** off. **Don't
 turn any switch on at this sitting** except as decision D2 says (the stock switch for Adjust (named "Stock: all-or-nothing adjustment" on Feature Flags) may go on after the
 request keys, Dec 3, so the Dec 8 opening count goes through the all-or-nothing path; Claude walks you through it).
-**Rollback:** 28, then 20, then 77 (each harmless twice; 28 stops while the switch is on, so turn the switch off first);
-no stock number and no record is changed by any undo.
+**Rollback:** 28, then 20, then 77 (28 stops while the switch is on, so turn the switch off first: its message says "Feature Switches", the page is called **Feature Flags** in the menu; 28 and 20 can be run
+twice with no message; run **77 once**: a second run shows a red "Nothing to undo: drafts/76 … is not installed" and changes
+nothing, which is the expected answer, not a fault); no stock number and no record is changed by any undo.
 
 ## L5, Fri Dec 4 (about 15 minutes): Shopify orders saved once (78), then stock when paid (80)
 
@@ -92,7 +93,9 @@ from (select to_regprocedure('public._he_paid_order_stock(uuid)')::oid as f) x;
 
 **Stop:** a file says it stopped (for example the one-order-per-Shopify-id rule is missing, or the program's key may
 not write orders); a red ERROR; a differing line count or answer. Send a screenshot; nothing is "fixed" by hand.
-**Rollback:** 81, then 79 (79 keeps every order and every line's Shopify id). Backups are never touched.
+**Rollback:** 81, then 79 (79 keeps every order and every line's Shopify id). Run each **once**: a second run of 81 or 79
+shows a red "Nothing to undo: drafts/80 (or 78) … is not installed" and changes nothing (expected, not a fault). Backups are
+never touched.
 
 ## What these sittings do and do not settle
 

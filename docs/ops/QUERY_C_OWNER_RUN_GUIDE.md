@@ -36,7 +36,7 @@ stock step; `node tests/tools/query-c-reader.js` gave **CLEAR**):
 | (whole result) | 3 columns `section`, `item`, `result`; sections `0 counts` to `10 audit coverage`; about 100–200 rows (110 on the copy) | a red ERROR, a dialog about destructive operations, other columns, or fewer than about 50 rows |
 | `0 counts` | numbers, or "table not found" | — (information only; `products` 0 is expected until the product is entered) |
 | `1 agents` | "table not found", or each agent with ON/off | an agent ON whose name is about stock, inventory or orders (Claude reads it with you first) |
-| `2 switches` | `flag shopify_order_sync` = **off**; `system mode` = normal, or "table system_mode not found" | `shopify_order_sync` **on**, or missing (the 15-minute schedule, drafts/82, also stops if it is missing or twice) |
+| `2 switches` | `flag shopify_order_sync` = **off**; `system mode` = normal, or "table system_mode not found" | `shopify_order_sync` **ON**, or missing; a `system mode` that is not normal (for example "EMERGENCY since …") (the 15-minute schedule, drafts/82, also stops if it is missing or twice) |
 | `3 agent #1 invoices` | any answer | — (information for a later step) |
 | `4 shopify sync` | the switch off; "scheduled jobs named like shopify / order sync" = none | — (orders that came from Shopify **above 0** is information: an older import has saved orders; tell Claude, who checks for duplicates before path B) |
 | `5 scheduled jobs` | "NO" (no pg_cron) or every job with `reaches stock=false` | any **active** job with `reaches stock=true` |

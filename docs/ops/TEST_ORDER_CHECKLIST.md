@@ -119,6 +119,8 @@ was asked or written."`.
 ## Part 1 — a fake-card order (Wed Dec 9, about 45 minutes, most of it waiting)
 
 1. Feature Flags → **Shopify Order Sync** → **on**. Write the time: ____.
+   The page first shows an older warning ("Kept off on purpose. Blocked until launch checks …"), then **"Turn it ON anyway?"**: click OK,
+   then enter your password. That is expected; the warning predates the plan, and the click only flips the switch (nothing is sent to Shopify from the page).
 2. Shopify → turn on test payments → place one order for **1 bottle** with Shopify's test card, as yourself.
    **The exact clicks are in Shopify's own help pages** (Settings → Payments; search "test orders"). Claude doesn't
    open your store; confirm the steps there. Write the Shopify order number: ____ and the time: ____.
