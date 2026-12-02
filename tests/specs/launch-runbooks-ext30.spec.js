@@ -184,3 +184,17 @@ test('the L2 packet names Query E by its real size and the three files\' real la
   expect(t).toMatch(/Order of undoing: \*\*18, then 22, then 11\*\*/);
   expect(t).toMatch(/Don't turn\s+any on today/);
 });
+
+// Dec 2 (night, local dry-run): the undo files 77, 79 and 81 refuse a SECOND run with a red "Nothing to undo" error (and change
+// nothing); 20, 28 (and 18, 22, 11) accept a second run quietly. The L4/L5 packet must say so, or the owner meets a red ERROR
+// that the packet's own stop rule ("a red ERROR") tells them to stop on.
+test('the L4/L5 packet tells the owner that undo files 77, 79 and 81 are run once and answer "Nothing to undo" the second time', () => {
+  const t = read('docs/ops/OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md');
+  for (const f of ['77_DRAFT_rollback_order_stock_moves.sql', '79_DRAFT_rollback_shopify_orders.sql', '81_DRAFT_rollback_paid_order_stock.sql']) {
+    expect(fs.readFileSync(path.join(DRAFTS, f), 'utf8')).toMatch(/raise exception 'Nothing to undo:/);
+  }
+  expect(t).toMatch(/run \*\*77 once\*\*/);
+  expect(t).toMatch(/Run each \*\*once\*\*: a second run of 81 or 79/);
+  expect(t).toMatch(/Nothing to undo/);
+  expect(t).not.toMatch(/each harmless twice/);
+});

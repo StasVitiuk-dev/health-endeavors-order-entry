@@ -18,8 +18,8 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 
 | # | Task | State |
 |---|---|---|
-| T1 | Dry-run the L2 sitting exactly as its packet says, on a production-shape local copy (Query E, drafts 10 / 21 / 17, the printed checks, the undo order 18 → 22 → 11, "harmless twice", refusal while a switch is on) | TODO |
-| T2 | Same for L4 (76, 19, 27) and L5 (78, 80), including the undo order | TODO |
+| T1 | Dry-run the L2 sitting exactly as its packet says, on a production-shape local copy (Query E, drafts 10 / 21 / 17, the printed checks, the undo order 18 → 22 → 11, "harmless twice", refusal while a switch is on) | **DONE 09:35Z**: every printed check, count and fingerprint matched; 22 and 11 refused while a switch was on and changed nothing; 18 / 22 / 11 harmless twice; reinstall and a second install changed nothing |
+| T2 | Same for L4 (76, 19, 27) and L5 (78, 80), including the undo order | **DONE 09:35Z**: checks matched (`3\|t\|f\|t\|0\|t`; `14\|request_keys=false`; `t\|t\|t\|f\|f\|t`; `t\|f\|f\|t\|t`); 28 refused while on; 80 and 27 stop by themselves without their dependencies; one wording gap found (F1) |
 | T3 | Query C and its reader: plant each condition of the L1 packet's table; confirm Fine / REVIEW / STOP match the packet | TODO |
 | T4 | Audit every UI label (page, button, switch) quoted in the owner packets and runbooks against the dashboard's real labels | TODO |
 | T5 | `guide-switch-names` test recognises only 2 of 5 stock switch names: local fix with a test (local commit) | TODO |
@@ -33,6 +33,7 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 | Time (UTC) | Active task | Git (local) | CI / suites | Docs consistency | Blockers / notes |
 |---|---|---|---|---|---|
 | 09:31 | start; branch `claude/overnight-local` from the tip of #183 (`db657a9`) | clean; nothing pushed | #183: 4 browser shards ✓, static ✓, DB job skipped (docs and static tests only), Screenshots ✗ (informational font cause; one comment already on the PR); #182 merged (`main` = `d012b11`); local DB suite 82/82 on the earlier content; wide local doc-reading run 984 passed | one known gap: `guide-switch-names` reads 2 of 5 stock switch names (T5) | none new |
+| 09:35 | T1 and T2 done (L2, L4, L5 dry-runs on the production-shape copy); next T3 (Query C reader tiers) | F1 edit to the L4/L5 packet and one guard test pending commit; nothing pushed | #183 unchanged (open, blocked on owner approval, head `db657a9`); launch-runbooks spec 12/12 | packet now agrees with the undo files | none |
 
 ## 3. Launch-blocker inventory (complete; ID, what it blocks, the smallest action, who)
 
@@ -80,8 +81,12 @@ stock-count approval, staff see purchase orders, partial receiving, nightly inte
 
 ## 5. Findings and corrections (filled in as the night goes on)
 
-*(none recorded yet)*
+**F1 (found 09:35Z, fixed in a local commit).** The L4/L5 packet said the undo files are "each harmless twice". True for 28 and 20, but **77, 79 and 81 end in a red
+"Nothing to undo: drafts/76 (78, 80) … is not installed" error on a second run** (nothing is changed). The packet's own stop rule says to stop on a red ERROR, so
+the owner could have stopped on an expected answer. The packet now says "run 77, 79, 81 once; a second run's red message is expected". A guard test reads the
+three undo files and the packet. The SQL files were **not** touched (their fingerprints stay as reviewed).
 
 ## 6. Local commits tonight (not pushed)
 
-*(none yet)*
+1. `6ee6d95` overnight log (created).
+2. *(next)* F1: L4/L5 packet wording about the second run of 77, 79, 81, plus its guard test.
