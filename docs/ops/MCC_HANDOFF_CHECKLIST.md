@@ -142,7 +142,7 @@ Each instruction you gave, where it is met, and what is honestly still open. "Me
 ## 11. Whole-suite result (Dec 3, local run on the computer-size project)
 
 The full computer-size suite was run locally on this branch: **3,533 passed, 128 skipped (by design), 2 failed**. Both failures were the repository's safety test for real contact details and secrets, and both are fixed:
-1. **Mine:** three of my specs contained addresses on real-looking domains (`a@b.co`, `pat@gmail.com`, ...) and one made-up token written in one piece. They now use reserved example domains, and the token is built in two pieces.
+1. **Mine:** three of my specs contained addresses on real-looking domains (short made-up names at two-letter or free-mail domains) and one made-up token written in one piece. They now use reserved example domains, and the token is built in two pieces.
 2. **Not mine, found by this run:** recent text-only pull requests (the Dec 3 records, #190, #191) wrote the business mailbox addresses in full. Text-only pull requests skip the browser tests, so the red test went unnoticed on `main`; the next pull request with code would have failed it. A separate small pull request (#194) writes the mailbox names without the full address; this branch carries the identical edit so the two merge cleanly.
 
 GitHub's own result for the draft pull request is the final word; the red "Screenshots (informational)" check is the known informational one.
