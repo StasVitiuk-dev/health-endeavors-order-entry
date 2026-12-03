@@ -86,8 +86,8 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 | B-8 | Rollback not practised | go / no-go line 5 | 15-minute practice: `LAUNCH_DAY_ROLLBACK_PRACTICE.md`; **Sun Dec 6** | owner | open |
 | B-9 | The real chain (Shopify → hosted program → scheduler → database → dashboard) has never run | go / no-go lines 2 and 3 | the fake-card test order (Dec 9) and one real small order refunded (Dec 10) | owner | planned |
 | B-10 | Old "Shopify Order Sync" workflow in the backups repository must stay **Disabled** (one importer only) | the test order | owner confirms it shows Disabled | owner | to confirm |
-| B-11 | Shopify store content: shipping policy, legal pages, products, theme, **store contact email is personal** (change before opening) | launch (go / no-go line 8) | `SHOPIFY_STORE_SETUP_GUIDE.md`; **Sat Dec 5** | owner (lawyer for legal pages) | open |
-| B-12 | Rollo print test not yet done (the Brother passed Nov 26) | test order check 4 and 5 | `PRINTING_GUIDE.md` "Rollo print test" | owner | ready, any day Dec 2–7 |
+| B-11 | Shopify store content: shipping policy, legal pages, products, theme, **store contact email is personal** (change before opening; owner proposes orders@healthendeavors.net, Dec 3, to confirm) | launch (go / no-go line 8) | `SHOPIFY_STORE_SETUP_GUIDE.md`; **Sat Dec 5** | owner (lawyer for legal pages) | open |
+| B-12 | Rollo print test (the Brother passed Nov 26): printer works; Safari cannot print 4×6 from the page, so labels are a PDF (#187, Dec 3) | test order check 4 and 5 | `PRINTING_GUIDE.md` "Rollo labels from Safari" | owner | first PDF print from the Mac pending |
 | B-13 | Opening stock count method needs filled bottles (B-2) | the stock being right from the first order | item 20, "The Dec 8 opening count" | owner | waits on B-2 |
 
 **Known, not blockers:** (Dec 2: production **has** `system_mode` and `agent_controls`, and `feature_flags` has `updated_by` / `updated_at`; the earlier assumption that they were missing came from the test copy, see F9); `products` = 0 until the product
