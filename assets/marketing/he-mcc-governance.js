@@ -152,6 +152,17 @@
     if (Array.isArray(d.unknownFacts) && d.unknownFacts.length) out.push('UNKNOWN_FACTS');
     return out;
   }
+  // What still stands between an APPROVED draft and a person using it by hand. Consent is checked here, not at approval: the owner can
+  // approve wording before any audience exists, but nothing is ready to use until consent is verified for the audience.
+  function useBlockers(draft, approval, state) {
+    const d = (draft && typeof draft === 'object') ? draft : {};
+    const out = [];
+    const a = approvalStatus(approval, d, state);
+    if (!a.valid) out.push(a.code);
+    if (d.consentRequired === true && d.consent !== 'OPTED_IN') out.push('CONSENT_NOT_VERIFIED');
+    if (d.suppressed === true) out.push('SUPPRESSED');
+    return out;
+  }
   function approve(draft, actor, state, nowISO) {
     const auth = authorize(actor, 'approve', state, null);
     if (!auth.allowed) return { ok: false, code: auth.code, reason: auth.reason, approval: null };
@@ -189,6 +200,6 @@
 
   return { SAFE_ACTIONS, FORBIDDEN_ACTIONS, ROLES, ROLE_ACTIONS, AGENT_WORK, MATERIAL_FIELDS, defaults, normalize, authorize,
     engageGlobalKill, liftGlobalKill, killAgent, liftAgentKill, pauseAgent, resumeAgent,
-    fingerprint, hash53, stable, approvalBlockers, approve, approvalStatus, assertInvariants,
+    fingerprint, hash53, stable, approvalBlockers, approve, approvalStatus, useBlockers, assertInvariants,
     guard: 'Decides, never does. Forbidden actions are refused for every role. Approved is not sent, posted, spent or discounted.' };
 }));
