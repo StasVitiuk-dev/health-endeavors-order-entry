@@ -126,7 +126,7 @@ test('failure path: back-off 5 / 15 / 60 minutes, the third failure in a row sto
   r = reg.recordRun('mcc-seo-feed', { ok: false, error: 'boom' }, 'f');
   expect(r.run.status).toBe('NEEDS_PERSON'); expect(r.run.retryAfterMin).toBeNull();
   expect(reg.get('mcc-seo-feed').state).toBe('PAUSED'); expect(reg.get('mcc-seo-feed').pausedReason).toMatch(/AUTO/);
-  expect(reg.recordRun('mcc-seo-feed', { ok: true }, 'g').code).toBe('NOT_ENABLED');   // stopped: no more runs until the owner resumes
+  expect(reg.recordRun('mcc-seo-feed', { ok: true }, 'g').code).toBe('AGENT_PAUSED');   // stopped: no more runs until the owner resumes
   expect(reg.resume(o, 'mcc-seo-feed', 'h').ok).toBe(true);
   expect(reg.run('mcc-seo-feed').consecutiveFailures).toBe(0);
   // error text is bounded

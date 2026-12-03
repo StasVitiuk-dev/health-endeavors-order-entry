@@ -181,10 +181,14 @@
         }, 'enabled (draft / monitor only)');
       },
       pause(actor, id, now, reason) {
-        return change(actor, 'pause_agent', id, now, a => { if (a.state !== 'ENABLED_DRAFT_ONLY') return { code: 'NOT_ENABLED', reason: 'only an enabled agent can be paused' }; a.state = 'PAUSED'; a.pausedReason = reason || 'by a person'; }, reason || 'paused');
+        const r = change(actor, 'pause_agent', id, now, a => { if (a.state !== 'ENABLED_DRAFT_ONLY') return { code: 'NOT_ENABLED', reason: 'only an enabled agent can be paused' }; a.state = 'PAUSED'; a.pausedReason = reason || 'by a person'; }, reason || 'paused');
+        if (r.ok) gstate = gov.pauseAgent(gstate, actor, id, now).state;          // governance keeps its own copy, so authorize() refuses a paused agent too
+        return r;
       },
       resume(actor, id, now) {
-        return change(actor, 'resume_agent', id, now, a => { if (a.state !== 'PAUSED') return { code: 'NOT_PAUSED', reason: 'not paused' }; a.state = 'ENABLED_DRAFT_ONLY'; delete a.pausedReason; runs[id] = Object.assign(runs[id], { consecutiveFailures: 0, status: 'NEVER_RUN', retryAfterMin: null }); }, 'resumed');
+        const r = change(actor, 'resume_agent', id, now, a => { if (a.state !== 'PAUSED') return { code: 'NOT_PAUSED', reason: 'not paused' }; a.state = 'ENABLED_DRAFT_ONLY'; delete a.pausedReason; runs[id] = Object.assign(runs[id], { consecutiveFailures: 0, status: 'NEVER_RUN', retryAfterMin: null }); }, 'resumed');
+        if (r.ok) gstate = gov.resumeAgent(gstate, actor, id).state;
+        return r;
       },
       kill(actor, id, now) {
         const r = change(actor, 'kill_agent', id, now, a => { a.state = 'KILLED'; }, 'killed');
@@ -217,6 +221,7 @@
         runs[id] = applyRun(runs[id], result, now);
         if (runs[id].status === 'NEEDS_PERSON') {
           a.state = 'PAUSED'; a.pausedReason = 'AUTO: ' + MAX_FAILURES + ' failures in a row';
+          gstate = Object.assign({}, gstate, { agentPaused: Object.assign({}, gstate.agentPaused, { [id]: { by: 'system', at: now || null } }) });
           trail.record({ at: now, actor: { id: 'system', role: 'system' }, action: 'auto_pause', target: id, outcome: 'INFO', code: 'NEEDS_PERSON', detail: runs[id].lastError });
         }
         trail.record({ at: now, actor, action: 'run', target: id, outcome: result && result.ok === true ? 'ALLOWED' : 'FAILED', code: runs[id].status, detail: result && result.ok === true ? 'ok' : runs[id].lastError });

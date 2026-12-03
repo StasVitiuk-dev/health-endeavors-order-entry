@@ -22,7 +22,7 @@
   // Things an agent or a person may do inside MCC. None of them reaches outside MCC.
   const SAFE_ACTIONS = ['view', 'draft', 'monitor', 'classify', 'recommend', 'edit_content', 'request_changes', 'reject',
     'approve', 'pause_agent', 'resume_agent', 'enable_agent', 'kill_agent', 'lift_agent_kill', 'kill_global', 'lift_global_kill',
-    'retry_job', 'manage_settings'];
+    'retry_job', 'manage_settings', 'record_manual_use'];
   // Things MCC must never do. Refused for everyone; there is no allow path.
   const FORBIDDEN_ACTIONS = ['send', 'publish', 'spend', 'discount', 'purchase_order', 'provider_call', 'connect_provider',
     'production_write', 'delete_customer_data'];
@@ -33,11 +33,11 @@
   const ROLE_ACTIONS = {
     owner: ['view', 'draft', 'monitor', 'classify', 'recommend', 'edit_content', 'request_changes', 'reject', 'approve',
       'pause_agent', 'resume_agent', 'enable_agent', 'kill_agent', 'lift_agent_kill', 'kill_global', 'lift_global_kill',
-      'retry_job', 'manage_settings'],
+      'retry_job', 'manage_settings', 'record_manual_use'],
     administrator: ['view', 'draft', 'monitor', 'classify', 'recommend', 'edit_content', 'request_changes', 'reject',
-      'pause_agent', 'kill_agent', 'kill_global', 'retry_job'],
+      'pause_agent', 'kill_agent', 'kill_global', 'retry_job', 'record_manual_use'],
     manager: ['view', 'draft', 'monitor', 'classify', 'recommend', 'edit_content', 'request_changes', 'reject',
-      'pause_agent', 'kill_agent', 'kill_global'],
+      'pause_agent', 'kill_agent', 'kill_global', 'record_manual_use'],
     employee: ['view', 'draft', 'edit_content', 'request_changes'],
     // An agent may only draft, monitor, classify or recommend (and look). It can never approve, enable, resume or un-kill.
     ai_agent: ['view', 'draft', 'monitor', 'classify', 'recommend'],
