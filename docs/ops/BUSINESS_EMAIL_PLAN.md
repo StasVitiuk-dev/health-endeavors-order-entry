@@ -17,10 +17,10 @@ activated "soon" (the owner: about a month). Nothing here is sent or read by Cla
 
 | Address | What it is for | When |
 |---|---|---|
-| **orders@healthendeavors.net** | order confirmations and shipping notices to customers (Shopify "sender email"); the **store contact email** until support@ exists; marketplace and order notifications | **active now** (launch) |
-| **support@healthendeavors.net** | customer questions, returns, complaints, from every channel (the dashboard's Customer Service feed reads it, with the owner's approval); becomes the store contact email and the reply-to of order emails | soon |
-| **wholesale@healthendeavors.net** | stores and distributors that write back to outreach; wholesale orders and quotes | soon |
-| **purchasing@healthendeavors.net** | suppliers: the lab, bottles, packaging, ingredient vendors; supplier invoices and documents | soon |
+| **orders@ (on the business domain)** | order confirmations and shipping notices to customers (Shopify "sender email"); the **store contact email** until support@ exists; marketplace and order notifications | **active now** (launch) |
+| **support@ (on the business domain)** | customer questions, returns, complaints, from every channel (the dashboard's Customer Service feed reads it, with the owner's approval); becomes the store contact email and the reply-to of order emails | soon |
+| **wholesale@ (on the business domain)** | stores and distributors that write back to outreach; wholesale orders and quotes | soon |
+| **purchasing@ (on the business domain)** | suppliers: the lab, bottles, packaging, ingredient vendors; supplier invoices and documents | soon |
 
 **For the Dec 13 launch only orders@ is needed.** Use it as the Shopify store contact email (Settings → General) and the
 notifications sender email (Settings → Notifications, then **Authenticate** the domain, `EMAIL_SENDER_SETTINGS_GUIDE.md` step 4). Until support@ is active,
