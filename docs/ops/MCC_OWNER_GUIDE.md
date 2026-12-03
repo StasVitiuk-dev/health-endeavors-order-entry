@@ -70,3 +70,15 @@ Real sending of email or SMS · posting to social accounts · ad accounts or spe
 
 * **Hide it:** Feature Flags, switch the three off, reload. The pages disappear. (Or clear the browser's site data.)
 * **Remove it:** after merging, press **Revert** on the merged pull request in GitHub and merge the new pull request it creates. The previous dashboard returns within 1 to 5 minutes. Nothing in Supabase or Shopify was ever changed, so there is nothing to undo there.
+
+## 8. A 10-minute hand check for accessibility (gate G18)
+
+The automated checks pass; this is the part only a person can do. Turn the three switches on, then for **one page from each group** (for example *Marketing Agents*, *Account Support Lookup*, *Wholesale Landing Preview*):
+
+1. **Keyboard only.** Press Tab repeatedly. You should reach every button and box in a sensible order, always see where you are (a visible outline), and be able to press a button with Enter or Space. In the wholesale code box, Enter should open the preview.
+2. **After pressing a button**, the page redraws. Your place should return to the page title, and the result line under the buttons should say what happened in plain words.
+3. **Phone (iPhone):** nothing should need sideways scrolling except the wide tables, which scroll inside their own box; buttons should be easy to tap.
+4. **Screen reader (VoiceOver: Cmd+F5 on a Mac):** every button and box should be read with a clear name; tables should be read with their column headings.
+5. **Dark mode and the three looks:** text should stay readable.
+
+Write what you found (even "all fine") as the evidence note when you close gate G18 on the *Marketing Launch Gate* page. Anything that fails goes back to Claude as a small fix.
