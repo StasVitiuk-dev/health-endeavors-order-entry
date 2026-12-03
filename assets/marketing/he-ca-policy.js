@@ -26,14 +26,22 @@
   policy.assertInvariants();
 
   // ---- sensitive-data guard --------------------------------------------------------------------------
-  const BAD_KEY_PARTS = ['password', 'passwd', 'passcode', 'pwd', 'secret', 'token', 'apikey', 'cardnumber', 'creditcard', 'cvv', 'cvc', 'iban', 'accountnumber', 'routingnumber', 'ssn', 'socialsecurity',
-    'dob', 'birth', 'health', 'medical', 'medication', 'diagnos', 'allerg', 'symptom', 'pregnan', 'skintype', 'skinconcern', 'skinissue', 'questionnaire', 'quiz', 'condition', 'eczema', 'psoriasis', 'acne'];
+  // Key names are checked by word: long words anywhere in the name ("medicalHistory"), short ones only as whole words ("ssn", not "businessName").
+  const BAD_KEY_WORDS = ['password', 'passwd', 'passcode', 'secret', 'token', 'apikey', 'cardnumber', 'creditcard', 'accountnumber', 'routingnumber', 'socialsecurity',
+    'birth', 'health', 'medical', 'medication', 'diagnos', 'allerg', 'symptom', 'pregnan', 'skintype', 'skinconcern', 'skinissue', 'questionnaire', 'quiz', 'condition', 'eczema', 'psoriasis', 'acne'];
+  const BAD_KEY_TOKENS = ['ssn', 'dob', 'pwd', 'cvv', 'cvc', 'pan', 'iban', 'pin'];
+  function keyTokens(k) { return String(k).replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); }
+  // extra: { words: [...], tokens: [...] } lets another subsystem add its own list (the wholesale portal adds tax-ID and bank words).
+  function badKey(k, extra) {
+    const toks = keyTokens(k); const joined = toks.join(''); const x = extra || {};
+    return BAD_KEY_WORDS.concat(x.words || []).some(w => joined.includes(w)) || BAD_KEY_TOKENS.concat(x.tokens || []).some(t => toks.includes(t));
+  }
   const HEALTH_WORDS = /\b(health|medical|medication|medicine|prescription|diagnos\w*|allerg\w*|rash|eczema|psoriasis|acne|dermatitis|pregnan\w*|symptom\w*|disease|illness|condition|skin concern\w*|sensitive skin|doctor|hospital|therapy|infection)\b/i;
   const SECRET_VALUE = /\b(shpat_|shpss_|shpca_|sk_live_|pk_live_|AKIA[0-9A-Z]{8,}|eyJ[A-Za-z0-9_-]{10,}\.)|Bearer\s+\S{8,}|(password|passcode|pin)\s*[:=]/i;
   function luhn(d) { let sum = 0, alt = false; for (let i = d.length - 1; i >= 0; i--) { let n = +d[i]; if (alt) { n *= 2; if (n > 9) n -= 9; } sum += n; alt = !alt; } return sum % 10 === 0; }
   function looksLikeCard(s) { const m = String(s).replace(/[ -]/g, '').match(/\d{13,19}/g); return !!(m && m.some(luhn)); }
   // Returns every problem found, with its path. Empty list = clean.
-  function scanRecord(obj, path) {
+  function scanRecord(obj, path, extraKeys) {
     const out = []; const here = path || '';
     if (obj == null) return out;
     if (typeof obj === 'string') {
@@ -43,12 +51,11 @@
       return out;
     }
     if (typeof obj === 'number') { if (looksLikeCard(String(obj))) out.push({ path: here, reason: 'CARD_NUMBER' }); return out; }
-    if (Array.isArray(obj)) { obj.forEach((x, i) => out.push(...scanRecord(x, here + '[' + i + ']'))); return out; }
+    if (Array.isArray(obj)) { obj.forEach((x, i) => out.push(...scanRecord(x, here + '[' + i + ']', extraKeys))); return out; }
     if (typeof obj === 'object') {
       for (const k of Object.keys(obj)) {
-        const nk = k.toLowerCase().replace(/[^a-z0-9]/g, '');
-        if (BAD_KEY_PARTS.some(p => nk.includes(p))) out.push({ path: here + '.' + k, reason: 'FORBIDDEN_FIELD' });
-        out.push(...scanRecord(obj[k], here + '.' + k));
+        if (badKey(k, extraKeys)) out.push({ path: here + '.' + k, reason: 'FORBIDDEN_FIELD' });
+        out.push(...scanRecord(obj[k], here + '.' + k, extraKeys));
       }
     }
     return out;
@@ -62,6 +69,6 @@
   const ACCOUNT_STATES = ['GUEST_ONLY', 'ACCOUNT_ACTIVE', 'ACCOUNT_INVITED', 'UNKNOWN'];
   const REASONS = ['ORDER_QUESTION', 'RETURN_OR_REFUND', 'ACCOUNT_ACCESS_HELP', 'DUPLICATE_REVIEW', 'CONSENT_QUESTION', 'OTHER_SUPPORT'];
 
-  return { FORBIDDEN, policy, scanRecord, isClean, luhn, maskEmail, maskPhone, maskName, ACCOUNT_STATES, REASONS,
+  return { FORBIDDEN, policy, scanRecord, isClean, badKey, keyTokens, luhn, maskEmail, maskPhone, maskName, ACCOUNT_STATES, REASONS,
     guard: 'Internal support view only. No edit, merge, delete, export, message, consent change, login or health data. Masked by default.' };
 }));
