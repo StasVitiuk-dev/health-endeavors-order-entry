@@ -5,6 +5,8 @@ in two pages: `REVENUE_REPORTING_PROPOSAL_2026-11-29.md` §5 (revenue) and `TAX_
 (sales tax). Those two pages stay the authoritative record; when the answers come back, Claude writes them there with
 the date. Launch plan: tax answers by **Thu Dec 3** (`LAUNCH_PLAN_DEC13.md`, risks).
 
+**No accountant yet (Dec 3)?** Registering for Illinois sales tax does not need one: `ILLINOIS_SALES_TAX_REGISTRATION_GUIDE.md` (free, online, 1 to 2 business days; start by Fri Dec 4). The questions below then go to whoever you choose (a local accountant or enrolled agent), by Dec 11.
+
 **How to use it:** copy the message below into an email to your accountant. Add your business name and address
 yourself; they are deliberately not in this public repository. "I don't know yet" is a fine answer to any question.
 Don't send account numbers, passwords or bank details in either direction.

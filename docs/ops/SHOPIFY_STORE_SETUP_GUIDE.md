@@ -18,14 +18,15 @@ Order: do the sections in this order. Each is 10–20 minutes. Stop after any se
 | E. Shipping | day 8 | decisions P5–P7 in the store policy drafts (sent to you as a file on Nov 28, not kept in this public repository until you decide where store texts live); one packed box weighed |
 | F. Taxes | day 8 | your tax answers (Illinois registration and rate; plan item 3) |
 | G. Policies | day 8 | the store policy drafts approved |
-| H. Checkout and notifications | day 8 | the `support@` address (email provider decision) |
+| H. Checkout and notifications | day 8 | the `orders@` address (active; `support@` comes later, `BUSINESS_EMAIL_PLAN.md`) |
 | I. Before opening | day 11 | everything above; then the test order (`TEST_ORDER_CHECKLIST.md`) |
 
 ## A. Store details (5 minutes)
 
 1. Shopify admin → **Settings** (bottom left) → **General** (or "Store details").
 2. **Store name:** the brand name customers see.
-3. **Store contact email:** `support@` (until it exists, leave the current one and change it later).
+3. **Store contact email:** **`orders@healthendeavors.net`** (owner decision Dec 3; it is active). When `support@` is active, change it to that
+   (`BUSINESS_EMAIL_PLAN.md`).
    **Nov 30:** the current one is a personal address, and Shopify says this email "may be visible to customers through
    your policies". Change it to the business address before the store opens (section I, step 5).
 4. **Billing information / Business address:** the **official business address**, exactly as registered.
@@ -124,7 +125,7 @@ Decide P5–P7 in the store policy drafts first.
 
 1. **Settings → Checkout:** customer contact = **email**; "Show a sign-up option at checkout" **on**, box
    **unchecked** by default (marketing only with consent); require first and last name.
-2. **Settings → Notifications:** sender email = `support@`; open "Order confirmation" and "Shipping
+2. **Settings → Notifications:** sender email = `orders@healthendeavors.net` (then **Authenticate** the domain, `EMAIL_SENDER_SETTINGS_GUIDE.md` step 4); open "Order confirmation" and "Shipping
    confirmation" and check the logo and store name look right. Change no other templates for launch.
 3. **Settings → Users and permissions:** each person gets their own login; nobody shares the owner's.
 
@@ -144,7 +145,7 @@ Decide P5–P7 in the store policy drafts first.
 
 - ~~How Shopify orders reach the dashboard (R9)~~ **decided Nov 29: path B**, the read-only order program every 15
   minutes (`sql-review/ITEM_24_SHOPIFY_ORDERS_PATH_B.md`). The old import in the backups repository stays Disabled.
-- The email provider (for `support@`), the returns address, the tax answers (`ACCOUNTANT_QUESTIONS_2026-11-30.md`),
+- ~~The email provider~~ **decided Dec 3**: `orders@` is active for launch; `support@`, `wholesale@` and `purchasing@` follow (`BUSINESS_EMAIL_PLAN.md`). Still open: the returns address, the tax answers (`ACCOUNTANT_QUESTIONS_2026-11-30.md`),
   the SKU and the final ingredient list.
 
 ## Sources
