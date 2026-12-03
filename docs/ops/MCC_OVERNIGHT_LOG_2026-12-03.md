@@ -1,0 +1,22 @@
+# Marketing Command Center (MCC) foundation: overnight log (Dec 3, 2026)
+
+Status: **CURRENT** · durable log of the 12-hour workstream the owner started at about 1:40 AM Central on Thu Dec 3, 2026
+(about 07:40 UTC; target end about 19:40 UTC). One row per 15-minute self-check, plus the hourly backup check-ins.
+Plan and reconciliation: `MCC_FOUNDATION_PLAN.md`. Owner guide and launch gate: `MCC_OWNER_GUIDE.md` (written during the run).
+
+## Boundaries the owner set (apply to every row)
+
+No production database / Supabase / Shopify changes; no external provider connections; no browser, email or ad-account actions; no
+customer messages; no live campaigns; no spend; no automated discounts; no automatic purchase orders; no deployment or merge.
+Never invent current prices, claims, legal copy, product facts, reviews, consent, customer segments, credentials or marketing
+performance: placeholders and fixtures only, every provider integration labelled UNCONFIGURED. Agents may only draft, monitor,
+classify or recommend until a human explicitly approves. Everything is behind preview / disabled-by-default flags.
+
+## Checkpoints
+
+Columns: time (UTC) · active task · git (branch, status/diff) · tests (what ran, result) · accessibility / security impact · docs
+touched · blockers · next priority.
+
+| Time (UTC) | Active task | Git | Tests | A11y / security | Docs | Blockers | Next |
+|---|---|---|---|---|---|---|---|
+| 07:40 | Start. Scheduled the 15-minute self-check (send_later chain) and an hourly backup check-in (trigger). Created branch `claude/mcc-foundation` from `main` (`83853bc`). | clean | none yet | none yet | this log | none | reconcile existing work, write the plan |
