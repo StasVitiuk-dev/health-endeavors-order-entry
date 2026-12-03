@@ -26,6 +26,8 @@ activated "soon" (the owner: about a month). Nothing here is sent or read by Cla
 notifications sender email (Settings → Notifications, then **Authenticate** the domain, `EMAIL_SENDER_SETTINGS_GUIDE.md` step 4). Until support@ is active,
 customer replies to order emails reach orders@; the owner reads it daily. **When support@ is active:** change the store contact
 email to support@ (customers see it in policies), keep orders@ as the sender of order and shipping emails.
+**The two owners' own mailboxes (active, Dec 3).** Each owner also has a personal business mailbox on the same domain. These are **not** customer-facing and are deliberately not written out in this public repository. Use them for owner-only things: logins and recovery for the Shopify account, the domain, the email provider and the bank; the accountant; contracts. Customers, stores and suppliers never see them; they use the four role addresses above.
+
 Not decided yet (OWNER DECISION REQUIRED): billing@, admin@ and hello@ from the older table below.
 
 ## Principle: few paid mailboxes, many free addresses (older plan, Nov 24: aliases of three mailboxes)
