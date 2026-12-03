@@ -76,7 +76,7 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 
 | ID | Blocker | Blocks | Smallest action | Who | State |
 |---|---|---|---|---|---|
-| B-1 | Query C and the `feature_flags` look not yet run | L2 (Wed Dec 2) and every database step after it | the 15-minute read-only sitting in `OWNER_PREFLIGHT_L1_QUERY_C.md` | owner | open, **today** |
+| B-1 | Query C and the `feature_flags` look not yet run | L2 (Wed Dec 2) and every database step after it | the 15-minute read-only sitting in `OWNER_PREFLIGHT_L1_QUERY_C.md` | owner | **closed Dec 2** (answered CLEAR; `LAUNCH_CRITICAL_CHECKLIST.md` section 7) |
 | B-2 | No filling date for sellable, stickered bottles | opening count (L11), test order (L12), the launch itself | ask the lab for the date | owner → lab | open (latest unknown) |
 | B-3 | SKU (partner) and final ingredient list (lab) | product in Shopify and on the dashboard (same SKU), stickers | ask; **by Sat Dec 5** | owner → partner, lab | open |
 | B-4 | Shopify store and payments not started (review takes 1–3 days) | L10, L12, launch | start Settings → Payments **by Fri Dec 4** | owner | open |
@@ -90,8 +90,7 @@ Related pages: `LAUNCH_CRITICAL_CHECKLIST.md` (the action list), `LAUNCH_READINE
 | B-12 | Rollo print test not yet done (the Brother passed Nov 26) | test order check 4 and 5 | `PRINTING_GUIDE.md` "Rollo print test" | owner | ready, any day Dec 2–7 |
 | B-13 | Opening stock count method needs filled bottles (B-2) | the stock being right from the first order | item 20, "The Dec 8 opening count" | owner | waits on B-2 |
 
-**Known, not blockers:** `system_mode` / `agent_controls` tables missing (Query C prints "table not found"; Emergency still switches the
-sync off, see §5); `feature_flags` without `updated_by` / `updated_at` (finding X3-17, the page falls back); `products` = 0 until the product
+**Known, not blockers:** (Dec 2: production **has** `system_mode` and `agent_controls`, and `feature_flags` has `updated_by` / `updated_at`; the earlier assumption that they were missing came from the test copy, see F9); `products` = 0 until the product
 is entered; the red informational "Screenshots" check (cause measured, `SCREENSHOT_CHECK_2026-11-29.md`); invoices, payouts matching,
 stock-count approval, staff see purchase orders, partial receiving, nightly integrity check (all after launch).
 
@@ -158,6 +157,14 @@ a scheduled job calls it (before, a reviewed name skipped every rule: a small ho
 
 **Checked, nothing wrong (10:24Z).** 165 weekday-and-date pairs ("Wed Dec 9" …) across `docs/` match the 2026 calendar. The sitting dates agree between the checklist,
 the Dec 13 plan and the packets (L4 Thu Dec 3, L5 Fri Dec 4, L10 Mon Dec 7, L11 Tue Dec 8, L12 Wed Dec 9). Undo file 83 (the schedule) is harmless twice, with and without pg_cron.
+
+**F9 (Dec 2, 12:06 PM Central, from the owner's Query C, `feature_flags` and Query E results).** Production differs from the production-shape test copy in four ways, all harmless: (a) `system_mode` (NORMAL) and `agent_controls` exist, so decisions D10 and most of D9's Emergency wording only concern a database without them; (b) `feature_flags` has `updated_by` / `updated_at`; (c) a new switch defaults to **on**, so every switch-adding draft must say `false` (21, 27 and 29 do); (d) `anon` holds write grants on the three stock tables, blocked by row-security rules that need a signed-in owner or administrator. Summary: `LAUNCH_CRITICAL_CHECKLIST.md` section 7.
+
+**L2 done (Dec 2, 1:24 to 1:27 PM Central).** Drafts 10, 21 and 17 installed by the owner on production and every check matched (details: `LAUNCH_CRITICAL_CHECKLIST.md` section 7). Two things the packet did not say beforehand, both harmless: draft 10 and draft 17 each show a one-row `pg_advisory_xact_lock` result (the file's own install lock) instead of a plain "Success". The L2 packet now says so.
+
+**L4 done (Dec 2, 1:30 to 1:36 PM Central).** Drafts 76, 19 and 27 installed by the owner on production, every check matched (`LAUNCH_CRITICAL_CHECKLIST.md` section 7). Drafts 76 and 19 show the one-row `pg_advisory_xact_lock` result, like 10 and 17 (normal).
+
+**L5 done (Dec 2, 1:40 to 1:42 PM Central).** Drafts 78 and 80 installed by the owner on production, every check matched. With L2 and L4, all three database sittings are done in one afternoon (1:24 to 1:42 PM); every switch is still off (`LAUNCH_CRITICAL_CHECKLIST.md` section 7).
 
 ## 6. Local commits tonight (not pushed)
 

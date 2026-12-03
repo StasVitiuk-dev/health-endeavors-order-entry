@@ -36,11 +36,11 @@ owner's own, approved separately. Claude prepares, tests and guides; it never ru
 
 | # | Item | Owner does | Claude / system does | Date | Needs first | Rollback | State |
 |---|---|---|---|---|---|---|---|
-| **L1** | Query C + `feature_flags` look (read-only) | runs both in the SQL Editor, sends the CSV (15 min) | reads the CSV with `query-c-reader.js`: CLEAR / REVIEW / STOP / UNKNOWN | **Tue Dec 1** (latest before the Dec 2 sitting) | — | none needed (reads only) | **READY** · one page: `OWNER_PREFLIGHT_L1_QUERY_C.md` (detail: `QUERY_C_OWNER_RUN_GUIDE.md`); the whole read-only morning in order, with the safest way to stop orders: `OWNER_PREFLIGHT_MORNING_PACKET.md` |
-| **L2** | Stock session 1: Query E baseline, then drafts 10, 21, 17, each with its check | approves and runs each file (30 min) | guides; checks each answer against the runbook | **Wed Dec 2** | L1 = CLEAR (or REVIEW read together); last night's backup green | switches stay off; undo 18, then 22, then 11 (no record deleted) | **BLOCKED** by L1 · one page: `OWNER_PREFLIGHT_L2_STOCK_SESSION.md` (detail: `sql-review/ITEM_20_STOCK_STEPS_R1_R5.md`); section 3 below |
+| **L1** | Query C + `feature_flags` look (read-only) | runs both in the SQL Editor, sends the CSV (15 min) | reads the CSV with `query-c-reader.js`: CLEAR / REVIEW / STOP / UNKNOWN | **Tue Dec 1** (latest before the Dec 2 sitting) | — | none needed (reads only) | **DONE** Wed Dec 2, about 12:05 PM Central: answered CLEAR (section 7) · one page: `OWNER_PREFLIGHT_L1_QUERY_C.md` (detail: `QUERY_C_OWNER_RUN_GUIDE.md`); the whole read-only morning in order, with the safest way to stop orders: `OWNER_PREFLIGHT_MORNING_PACKET.md` |
+| **L2** | Stock session 1: Query E baseline, then drafts 10, 21, 17, each with its check | approves and runs each file (30 min) | guides; checks each answer against the runbook | **Wed Dec 2** | L1 = CLEAR (or REVIEW read together); last night's backup green | switches stay off; undo 18, then 22, then 11 (no record deleted) | **DONE** Wed Dec 2, 1:24 to 1:27 PM Central (section 7) · one page: `OWNER_PREFLIGHT_L2_STOCK_SESSION.md` (detail: `sql-review/ITEM_20_STOCK_STEPS_R1_R5.md`); section 3 below |
 | **L3** | Rollo print test (synthetic payload; no postage, no order) | prints 2 labels from the Mac and the iPhone (20 min) | expected pictures and pass/fail ready | any day **Dec 2–7** | — | preview switch off | **READY** · `PRINTING_GUIDE.md`, "Rollo print test" |
-| **L4** | Stock session 2: drafts 76 (stock per order), then 19 + 27 (request keys, switch off) | approves and runs (30 min) | guides | **Thu Dec 3** | L2 | undo 28, 20, 77 | **BLOCKED** by L2 · one page: `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md` (detail: items 23, 21) |
-| **L5** | Path B step 1: drafts 78 (orders saved once), then 80 (stock when paid) | approves and runs (20 min) | guides | **Fri Dec 4** | L4 | undo 81, then 79 (keep every order and stock record) | **BLOCKED** by L4 · one page: `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md` (detail: item 24, sitting 1) |
+| **L4** | Stock session 2: drafts 76 (stock per order), then 19 + 27 (request keys, switch off) | approves and runs (30 min) | guides | **Thu Dec 3** (done early, Wed Dec 2) | L2 | undo 28, 20, 77 | **DONE** Wed Dec 2, 1:30 to 1:36 PM Central (section 7) · one page: `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md` (detail: items 23, 21) |
+| **L5** | Path B step 1: drafts 78 (orders saved once), then 80 (stock when paid) | approves and runs (20 min) | guides | **Fri Dec 4** | L4 | undo 81, then 79 (keep every order and stock record) | **DONE** Wed Dec 2, 1:40 to 1:42 PM Central (section 7) · one page: `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md` (detail: item 24, sitting 1) |
 | **L6** | Money: send the accountant email; sales tax registration | sends the ready email; registers (or asks the accountant) | email ready (`ACCOUNTANT_QUESTIONS_2026-11-30.md`) | **Thu Dec 3** | — | — | **READY** (owner) |
 | **L7** | Product facts: SKU (partner), final ingredient list (lab), **filling date of sellable bottles** (lab) | asks; sends the answers | updates the store texts and the dashboard product | **by Sat Dec 5** at the latest | — | — | **BLOCKED** (outside: partner, lab) |
 | **L8** | Shopify store: payments first (review takes 1–3 days), then shipping, taxes, policies, legal pages, the product | sets up with the guide | guide ready (`SHOPIFY_STORE_SETUP_GUIDE.md`); never opens the store | payments **started by Fri Dec 4**; the rest **Sat Dec 5** | L7 for the product page; L6 for tax | Shopify settings changed back by hand | **READY** to start (not started) |
@@ -93,7 +93,7 @@ selling count (S3) and its two settings on Dec 8.
 
 | # | Blocker | Blocks | Smallest action | Who |
 |---|---|---|---|---|
-| B-1 | Query C not run yet | L2 and every database step after it | run L1 (15 min, read-only) **today** | owner |
+| B-1 | ~~Query C not run yet~~ **closed Dec 2**: Query C, the `feature_flags` look and Query E were run by the owner and answered CLEAR (section 7) | (L2 may proceed) | — | done |
 | B-2 | **No filling date for sellable, stickered bottles** | L11, L12, the launch itself | ask the lab for the date (and the final ingredient list) | owner → lab |
 | B-3 | SKU and final ingredient list | the product in Shopify and on the dashboard (the same SKU), the stickers | ask the partner and the lab; **by Sat Dec 5** | owner → partner, lab |
 | B-4 | Shopify store and payments not started | L10, L12 | start payments now (approval can take 1–3 days) | owner |
@@ -115,6 +115,8 @@ selling count (S3) and its two settings on Dec 8.
 
 ## 5b. Emergency when the `system_mode` table is missing (checked Dec 1)
 
+**Dec 2 update: this case does NOT apply to production.** The owner's Query C run showed that production **has** both tables (`system_mode` = NORMAL since 2026-09-24, one row; `agent_controls` with 10 agents), so Emergency works in full there: it records the mode, pauses Agent #7 and turns Shopify Order Sync off. The case below stays proven for a database without them (the production-shape test copy), and the Order Sync switch is still the simplest direct stop.
+
 Query C prints "table not found" for `system_mode` and `agent_controls` on the copy shaped like production; production
 has never been looked at. **Verified safe behaviour** (on the page with the database answering "table not found":
 `tests/specs/emergency-no-mode-table-ext30.spec.js`, 3/3, and a deliberate breakage of the page code fails it; on the
@@ -132,6 +134,23 @@ reload of the mode. A small page fix (keep the outcome visible, name the switch 
 request; it changes the live dashboard, so only with the owner's go-ahead. Creating the `system_mode` table is a
 database change and **not needed** for launch.
 
+## 7. Dec 2 morning results (owner's read-only looks, answered CLEAR)
+
+Run by the owner by hand in the SQL Editor on Wed Dec 2 (about 12:00 to 12:06 PM Central); read by Claude from the pasted results. Only summary facts are kept here (this repository is public).
+
+- **Backup:** Nightly Database Backup #91, green, Dec 1 at 23:07 CST. (A "Monthly Backup Restore Test #4" is also green, Dec 2 00:24; what it proves is not yet looked at, so B-7 stays open.)
+- **Query C (v4, 288 lines, 215 rows):** no stock writer function, no trigger that writes stock, no scheduled job that reaches stock (10 jobs, all succeeding), Shopify Order Sync `off`, 0 orders from Shopify, system mode NORMAL. Catalogue empty (products, inventory and orders all 0). All 10 agent switches are ON; agents #4, #5 and #6 run on schedule and succeed; #7 (Customer Service) has never run.
+- **The one REVIEW item, resolved:** `anon` holds insert/update/delete rights on `inventory`, `inventory_adjustments` and `inventory_lots` (row security ON). The five row-security rules on those tables each require a signed-in **owner** or **administrator** (`is_owner_or_admin()`: a SECURITY DEFINER function that checks `auth.uid()` against an active owner or administrator profile), so a visitor gets no access. The visitor grant itself is the Supabase default and is closed later by INV-20 (`AUTHORIZATION_CONTRACT_EXT18.md` expected none; production has them, protected by the rules).
+- **`feature_flags`:** one row (`shopify_order_sync=false`); columns include `updated_by` and `updated_at`; audit trigger present. A new row defaults to **enabled = true** in production (the test copy defaults to false), so every draft that adds a switch must set `false` explicitly: drafts 21, 27 and 29 do (checked).
+- **Query E (103 lines):** 19 rows, all `0` or `none`.
+- **Other:** `sync-apple-calendar-every-6h` calls an outside program (calendar only, no stock); `ai_decision_log` and `agent_controls` exist.
+
+**L2, the stock session, done Wed Dec 2, 1:24 to 1:27 PM Central.** The owner ran drafts 10, 21 and 17 in the SQL Editor one at a time, each checked before the next: draft 10 (the six stock functions; box A: 6 rows, each `false | true | false`; box B: fingerprint `f6d9c2c8be690710eeb721041f6779d9`), draft 21 (the five `stock_fn_*` switches, all `false`), draft 17 (the purchase-order guard; check `1 | false | false | false`). Every answer matched the packet; no warning, no error. All five stock switches are **off**, so the dashboard behaves exactly as before. Draft 10 and draft 17 each show one `pg_advisory_xact_lock` row when run (the one-installer-at-a-time lock; normal). Undo order if ever needed: 18, then 22, then 11. Next: L4 (Thu Dec 3: drafts 76, 19, 27).
+
+**L4, stock per order and request keys, done Wed Dec 2, 1:30 to 1:36 PM Central (a day early, at the owner's choice).** The owner ran drafts 76, 19 and 27 one at a time. Draft 76: check `3 | true | false | true | 0 | true` (three functions, the record table, visitors cannot run it, staff can, no moves, the returns safety rule). Draft 19: one `pg_advisory_xact_lock` row (normal). Draft 27: plain Success. Check after 19 and 27: `tables_with_key` = **22** (all 22 tables) and `request_keys=false`. No warning, no error. Every stock switch and the request-keys switch are **off**. Undo order: 28, 20, 77 (run each once; a second run of 77 answers "Nothing to undo"). Next: L5 (drafts 78, 80).
+
+**L5, Shopify orders saved once and stock when paid, done Wed Dec 2, 1:40 to 1:42 PM Central (two days early, at the owner's choice).** The owner ran drafts 78 and 80, each checked before the next. Draft 78: check `true | true | true | false | false | true` (the save function, the Shopify line-id column and the "last changed" column exist; visitors and signed-in users cannot run it; only the program's key can). Draft 80: check `true | false | false | true | true` (the paid-order stock function exists; visitors and signed-in users cannot run it; the program's key can run it and add stock moves). Both runs showed the one-row `pg_advisory_xact_lock` result; no warning, no error. Shopify Order Sync is still **off**; nothing imports or changes any order or stock number. Undo order: 81, then 79 (run each once). **All three database sittings (L2, L4, L5) are now done:** the database side of the stock and Shopify-order path is installed with every switch off. Still ahead (outside the database): L3 Rollo test, L6 accountant, L7 SKU and ingredient list, L8 Shopify store, L9 rollback practice and restore drill, then L10 (read-only Shopify app and the program, Mon Dec 7).
+
 ## 6. Launch status (one screen)
 
 | Area | Colour | Why |
@@ -141,7 +160,7 @@ database change and **not needed** for launch.
 | Store launch on Dec 12–13 | **RED** | no filling date for sellable bottles; SKU and ingredient list pending; Shopify store, payments and tax registration not started. Nothing in the dashboard can make up for these |
 
 **Next 3 actions:**
-1. **Owner, today (15 min):** L1, Query C and the `feature_flags` look, with the chat open (read-only).
+1. **Owner, today (about 30 min):** L2, the stock sitting (drafts 10, 21, 17), with the chat open. L1 is done (section 7).
 2. **Owner, today:** ask the lab for the **filling date** and the final ingredient list, and the partner for the
    **SKU** (B-2, B-3). This decides whether Dec 12–13 holds.
 3. **Owner, by Fri Dec 4:** start **Shopify Payments** (B-4). The Rollo test (L3) fits any evening before Dec 7.
