@@ -37,7 +37,7 @@
     if (v.storeUrl && !/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(v.storeUrl)) p.push('BAD_STORE_URL');
     if (v.social && v.social.length > 120) p.push('TOO_LONG_SOCIAL');
     const loc = (x.location && typeof x.location === 'object') ? x.location : {};
-    v.location = { city: clean(loc.city), region: clean(loc.region), country: clean(loc.country) };
+    Object.assign(v, { location: { city: clean(loc.city), region: clean(loc.region), country: clean(loc.country) } });   // (the store's place, not a page address)
     for (const k of ['city', 'region', 'country']) { if (!v.location[k]) p.push('MISSING_LOCATION_' + k.toUpperCase()); if (v.location[k].length > LIMITS[k]) p.push('TOO_LONG_LOCATION_' + k.toUpperCase()); }
     v.storeType = x.storeType; if (!STORE_TYPES.includes(v.storeType)) p.push('BAD_STORE_TYPE');
     for (const k of ['projectedOrderNote', 'notes', 'referral']) { v[k] = clean(x[k]); if (v[k].length > LIMITS[k]) p.push('TOO_LONG_' + k.toUpperCase()); }

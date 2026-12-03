@@ -21,7 +21,7 @@
   const CONSENT = ['EMAIL_MARKETING', 'SMS_MARKETING', 'TRANSACTIONAL_ONLY', 'NOT_APPLICABLE'];
   const SUPPRESSION = ['UNSUBSCRIBED', 'BOUNCED', 'COMPLAINED', 'DO_NOT_CONTACT', 'ORDER_ISSUE_OPEN'];
   const REQUIRED_SUPPRESSION = ['UNSUBSCRIBED', 'BOUNCED', 'COMPLAINED', 'DO_NOT_CONTACT'];
-  const EMAILISH = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i; const PHONEISH = /(\+?\d[\d\s().-]{8,}\d)/;
+  const EMAILISH = /[A-Z0-9._%+-]{1,64}@[A-Z0-9.-]{1,255}\.[A-Z]{2,}/i; const PHONEISH = /(\+?\d[\d\s().-]{8,}\d)/;
   const SENSITIVE = /\b(health|medical|condition|diagnos\w*|allerg\w*|eczema|psoriasis|acne|pregnan\w*|disease|illness|prescription|skin concern\w*)\b/i;   // never segment on health
 
   // Starting points. Parameters that need a number are null: the owner decides.
