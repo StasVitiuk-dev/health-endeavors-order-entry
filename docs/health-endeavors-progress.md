@@ -44,6 +44,7 @@ The weights are a judgement call: the platform is the largest body of work, and 
 
 ## Change log for this tracker
 
+- Dec 2 (about 1 PM, Central): no percentage moved. Merged by the owner: #182 (records), #183 (owner packets for the L2, L4, L5 sittings) and #184 (the overnight work: morning packet, safest-stop procedure, packet and reader corrections; docs, tests and one read-only tool). Nothing installed. Next: the morning read-only looks (Query C, `feature_flags`, Query E), then the Dec 2 stock sitting.
 - Dec 1 (6:45 PM, Central): no percentage moved. Merged by the owner: #181 (launch-critical checklist, runbooks, tests; it carried #180). Next: L1 (Query C + `feature_flags` look, read-only), then the stock sitting.
 - Dec 1 (afternoon, Central): no percentage moved (guides, runbooks and a test; nothing installed). New: the launch-critical checklist (`docs/ops/LAUNCH_CRITICAL_CHECKLIST.md`), the Query C sitting card, the Rollo print test, the test-order evidence queries (tested 31/31), Query E added to the Dec 2 stock sitting. Next: L1 (Query C), then the stock sitting Wed Dec 2.
 - Dec 1 (about 12:10 PM, Central): no percentage moved. Merged by the owner: #179 (records; Dec 13 plan status; docs only). Next: Query C + `feature_flags` look; the stock sitting Wed Dec 2.
