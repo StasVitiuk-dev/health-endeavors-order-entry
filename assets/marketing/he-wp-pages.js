@@ -55,6 +55,7 @@
       const code = D.input({ inputmode: 'numeric', maxlength: '4', pattern: '[0-9]*' });
       const out = h('div', { class: 'mccGateOut' });
       const tryIt = () => { lastGate = w.gate.attempt('preview-visitor', code.value, now()); invitationForForm = lastGate.ok ? lastGate.invitationId : null; if (!lastGate.ok) formApp = null; ctx.announce(lastGate.ok ? 'Preview opened.' : lastGate.public); ctx.redraw(P); };
+      code.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); tryIt(); } });   // Enter in the field does the same as the button
       const zoneRows = ZONES.map(z => ({ zone: z.n + '. ' + z.name, what: z.text }));
       const kids = [
         D.banner('PREVIEW with made-up data. This page is a model of what the website host would do. It connects to nothing, shows no real price, creates no login and takes no order.', 'preview'),

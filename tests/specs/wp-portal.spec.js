@@ -259,6 +259,27 @@ test('with the preview off or killed, every staff action is refused', () => {
   const k = world({ flagOn: true, killed: true }); expect(k.queue.list(owner, T0).code).toBe('KILLED'); expect(k.ledger.create(owner, { code: '4827', label: 'Store A' }, T0).code).toBe('KILLED');
 });
 
+test('the decision board and the owner-decisions document list the same twenty-three decisions in the same words', () => {
+  const D = require('../../assets/marketing/he-wp-decisions.js');
+  const doc = fs.readFileSync(path.join(__dirname, '../../docs/ops/WP_OWNER_DECISIONS.md'), 'utf8');
+  const rows = [...doc.matchAll(/^\| (D\d\d) \| (.*?) \| (.*?) \| (.*?) \|\s*$/gm)].map(m => ({ id: m[1], text: m[2].replace(/\*\*|`/g, ''), who: m[3] }));
+  expect(rows.map(r => r.id)).toEqual(D.ITEMS.map(i => i.id)); expect(rows.length).toBe(23);
+  for (const r of rows) { const i = D.ITEMS.find(x => x.id === r.id); expect(i.text, r.id).toBe(r.text); expect(i.who, r.id).toBe(r.who); }
+});
+
+test('decision board: only the owner closes a decision, with a note; sensitive text refused; print order waits for its four dependencies; all start open', () => {
+  const D = require('../../assets/marketing/he-wp-decisions.js'); const b = D.createBoard({ gstate: ON });
+  expect(b.summary().counts).toEqual({ OPEN: 23, DECIDED: 0, DEFERRED: 0 }); expect(b.summary().allDecided).toBe(false);
+  for (const r of [adm, mgr, emp, bot]) expect(b.setStatus(r, 'D01', 'DECIDED', 'decided after checking the plan', T0).ok, r.role).toBe(false);
+  expect(b.setStatus(owner, 'D99', 'DECIDED', 'a long enough note', T0).code).toBe('UNKNOWN_DECISION'); expect(b.setStatus(owner, 'D01', 'MAYBE', 'a long enough note', T0).code).toBe('BAD_STATUS');
+  expect(b.setStatus(owner, 'D01', 'DECIDED', 'short', T0).code).toBe('NOTE_REQUIRED'); expect(b.setStatus(owner, 'D01', 'DECIDED', 'card number 4111 1111 1111 1111 noted', T0).code).toBe('SENSITIVE_TEXT');
+  expect(b.setStatus(owner, 'D20', 'DECIDED', 'print order decided today', T0)).toMatchObject({ ok: false, code: 'DEPENDS_ON', needs: ['D04', 'D05', 'D14', 'D15'] });
+  for (const id of ['D04', 'D05', 'D14', 'D15']) expect(b.setStatus(owner, id, 'DECIDED', 'decided and written down in the notebook', T0).ok).toBe(true);
+  expect(b.setStatus(owner, 'D20', 'DECIDED', 'print order decided today', T0).ok).toBe(true); expect(b.setStatus(owner, 'D20', 'OPEN', '', T0).ok).toBe(true); expect(b.summary().counts.OPEN).toBe(19);
+  expect(b.trail.verify().ok).toBe(true); expect(b.setStatus(owner, 'D01', 'DECIDED', 'decided after checking the plan', T0).ok).toBe(true);
+  expect(D.createBoard({ gstate: { flagOn: false } }).setStatus(owner, 'D01', 'DECIDED', 'decided after checking the plan', T0).code).toBe('FLAG_OFF');
+});
+
 test('the Wholesale Partner Portal engines hold no network, storage, clock, randomness, markup-injection or Shopify/Supabase code (static scan)', () => {
   const dirp = path.join(__dirname, '../../assets/marketing');
   const files = fs.readdirSync(dirp).filter(f => /^he-wp-.*\.js$/.test(f) && f !== 'he-wp-ui.js');

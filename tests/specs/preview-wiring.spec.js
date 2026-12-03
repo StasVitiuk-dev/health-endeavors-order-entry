@@ -110,6 +110,17 @@ test('wholesale landing in the browser: a right code opens the labelled preview,
   expect(errors.join('\n')).not.toMatch(/Trusted Type|require-trusted-types|Refused to|TypeError|ReferenceError/i);
 });
 
+test('keyboard: the code opens with Enter, every control is reachable with Tab, and focus returns to the page heading after a change', async ({ page, backend }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'run once');
+  await enable(page, [SETS.wp.flag]); await login(page); await gotoPage(page, 'wpLandingPanel');
+  const host = page.locator('#wpLandingPanel'); const field = host.getByLabel('Four-digit code'); await field.fill('4827'); await field.press('Enter');
+  await expect(host).toContainText('PREVIEW: indicative, not an offer');
+  expect(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('mccTitle'))).toBe(true);        // focus is not lost when the page redraws
+  const reachable = await page.evaluate(() => { const sec = document.getElementById('wpLandingPanel'); return [...sec.querySelectorAll('button, input, select, textarea, [tabindex="0"]')].filter(e => e.getClientRects().length && e.tabIndex < 0).length; });
+  expect(reachable).toBe(0);                                                                                                             // nothing interactive is taken out of the Tab order
+  await host.getByRole('button', { name: 'Pull the kill switch' }).focus(); await page.keyboard.press('Enter'); await expect(host).toContainText('KILL SWITCH ENGAGED');
+});
+
 test('marketing in the browser: an agent starts OFF, the owner approves by hand, nothing says sent; the global kill switch refuses everything', async ({ page, backend }, ti) => {
   test.skip(ti.project.name !== 'desktop', 'run once'); const errors = watch(page);
   await enable(page, [SETS.mcc.flag]); await login(page); await gotoPage(page, 'mccAgentsPanel');

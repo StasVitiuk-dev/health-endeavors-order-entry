@@ -82,6 +82,19 @@ test('pressing every button as the owner never produces a send, publish, order, 
   expect(FD.textOf(wp.render('wpReviewPanel'))).not.toMatch(/ACTIVE_PARTNER|account created|order placed/i);
 });
 
+test('agents page: a helper that fails three times in a row is paused and asks a person; only owner and administrator can show this', () => {
+  const { pages } = boot('mcc', 'owner');
+  const findBtn = (root, re) => FD.all(root, n => n.tag === 'button' && re.test(FD.textOf(n) + ' ' + (n.attrs['aria-label'] || '')));
+  let root = pages.render('mccAgentsPanel'); const lifecycle = /Lifecycle Email Drafter/;
+  expect(findBtn(root, /simulated failure for Lifecycle Email Drafter/).length).toBe(1);
+  for (let i = 0; i < 3; i++) { root = pages.render('mccAgentsPanel'); findBtn(root, /simulated failure for Lifecycle Email Drafter/)[0].listeners.click[0](); }
+  const t = FD.textOf(pages.render('mccAgentsPanel')); expect(t).toMatch(/NEEDS_PERSON/); expect(t).toMatch(/simulated failure \(fixture\)/);
+  expect(findBtn(pages.render('mccAgentsPanel'), /simulated failure for Lifecycle Email Drafter/).length).toBe(0);       // paused now: no more runs can be shown
+  expect(findBtn(pages.render('mccAgentsPanel'), /Resume Lifecycle Email Drafter/).length).toBe(1);
+  for (const role of ['manager', 'employee', 'ai_agent', 'visitor']) expect(findBtn(boot('mcc', role).pages.render('mccAgentsPanel'), /simulated failure/).length, role).toBe(0);
+  expect(lifecycle.test(t)).toBe(true);
+});
+
 test('the page modules and helpers hold no network, storage, clock, randomness or markup-injection code (static scan)', () => {
   const dirp = path.join(__dirname, '../../assets/marketing');
   const files = ['he-mcc-dom.js', 'he-mcc-pages.js', 'he-ca-pages.js', 'he-wp-pages.js', 'he-mcc-demo.js', 'he-wp-decisions.js'];

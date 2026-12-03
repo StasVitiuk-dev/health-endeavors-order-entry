@@ -186,6 +186,12 @@ test('owner checklist: sixteen items, none done, guest checkout and no-health ru
   expect(CL.createBoard({ gstate: { flagOn: false } }).setStatus(owner, 'C01', 'DONE', 'evidence text here', 't').code).toBe('FLAG_OFF'); expect(trail.verify().ok).toBe(true);
 });
 
+test('the owner checklist and its document list the same sixteen items', () => {
+  const doc = fs.readFileSync(path.join(__dirname, '../../docs/ops/CA_SHOPIFY_OWNER_CHECKLIST.md'), 'utf8');
+  const ids = [...new Set([...doc.matchAll(/\bC(\d\d)\b/g)].map(m => 'C' + m[1]))].sort();
+  expect(ids).toEqual(CL.ITEMS.map(i => i.id).sort()); expect(ids.length).toBe(16);
+});
+
 test('the Customer Accounts engines hold no network, storage, clock or markup-injection code (static scan)', () => {
   const dirp = path.join(__dirname, '../../assets/marketing');
   const files = fs.readdirSync(dirp).filter(f => /^he-(ca|preview)-.*\.js$/.test(f) && f !== 'he-ca-ui.js');
