@@ -43,7 +43,7 @@
     factsRef.value = M['he-mcc-jobs'].SYNTHETIC_FACTS;
     const ex = queue.enqueue(EMP, 'post_purchase_email', { audienceId: 'seg-first-order' }, now); if (ex.ok) queue.submit(EMP, ex.id, now);
     queue.enqueue(EMP, 'support_draft_triage', { question: 'Where is my order?', articles: kb.approved() }, now);
-    queue.enqueue(SETUP, 'launch_readiness', {}, now);
+    queue.enqueue(SETUP, 'launch_readiness', { gates: board.gates() }, now);
     queue.enqueue(SETUP, 'seo_feed_check', {}, now);
     factsRef.value = {};
     ws.addItem(EMP, { type: 'post', channel: 'organic_social', title: 'A calm post (fixture)', subject: '', body: 'A short, friendly note about caring for your skin routine.' }, now);

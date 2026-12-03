@@ -22,8 +22,9 @@
   const txt = (x) => (x == null || x === '') ? '—' : String(x);
 
   // Returns the helper set bound to one h() builder.
-  function make(h) {
+  function make(h, isNode) {
     if (typeof h !== 'function') throw new Error('he-mcc-dom: inject the h() DOM builder');
+    const nodeLike = typeof isNode === 'function' ? isNode : (x) => typeof Node !== 'undefined' && x instanceof Node;
     let uid = 0;
     const D = {
       txt, codeText,
@@ -52,7 +53,7 @@
         return h('div', { class: 'mccTableWrap', role: 'region', 'aria-label': caption, tabindex: '0' },
           h('table', { class: 'mccTable' }, h('caption', null, caption),
             h('thead', null, h('tr', null, cols.map(c => h('th', { scope: 'col' }, c.label)))),
-            h('tbody', null, body.map(r => h('tr', null, cols.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, txt(r[c.key])) : h('td', null, r[c.key] && r[c.key] instanceof Node ? r[c.key] : txt(r[c.key]))))))))
+            h('tbody', null, body.map(r => h('tr', null, cols.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, txt(r[c.key])) : h('td', null, r[c.key] && nodeLike(r[c.key]) ? r[c.key] : txt(r[c.key]))))))))
         );
       },
       // Buttons never submit a form and never use inline handlers.
