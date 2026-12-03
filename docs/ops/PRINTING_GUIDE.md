@@ -147,6 +147,8 @@ Domains, or the part after `/store/` in the admin web address), not the public w
 
 ## Rollo labels from Safari: use the PDF buttons (added Dec 2, after the first real print test)
 
+**Confirmed Dec 3, 1:23 AM Central (owner photo):** the PDF test page printed from Preview on the Rollo X1040 (paper 4×6, "Scale to Fit", which equals 100% on a 4×6 page): one label, the frame on all four sides, sharp black text, no blank second label. Still to check: the owner's ruler on the 1-inch square, and an order slip PDF (needs an order; the test order, Dec 9).
+
 **What happened:** on the owner's Mac, printing the 4 × 6 test page from Safari came out wrong every time: Safari ignores a web page's
 "print on 4 × 6" request, so the print window showed US Letter again after every print, the left side of the frame was cut off, a
 blank second label was used, and fixing one side (scale 97 %) cut the top instead. The same page printed from Chrome's engine is one
