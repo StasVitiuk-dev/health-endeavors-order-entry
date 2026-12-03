@@ -35,3 +35,18 @@ touched · blockers · next priority.
 | 11:05 | A/B/C: local full desktop run finished: 3,533 passed, 128 skipped, 2 failed (safety test for real emails/secrets). Fixed my test literals; found and fixed (separate PR #194) full business mailbox addresses that text-only PRs had put in the docs (main was silently red for that test). Merged main into this branch (clean). | `claude/mcc-foundation` | safety, ca, mcc, wp, preview specs pass again (175) | no new surface; a real finding about hidden red on main | handoff checklist section 11 | #194 must merge before #192 (Stas) | wait for CI; keep #193 and #192 in step with #194 |
 | 11:32 | A/B/C: self-check. #192 newest head (`63207eb`): static green; browser groups running (the earlier failure was only the safety test, now fixed). #193 and #194 open, no comments, no conflicts reported. Waiting on Stas to merge #194 first. | `claude/mcc-foundation` clean, pushed | no code change since the 175-test pass | no change | this log | #194 merge (Stas) | wait for the four browser groups |
 | 11:53 | A/B/C: self-check. #192 newest head `0951dd3`: static green; four browser groups still running (each log-row push had been restarting them, so log rows are now kept uncommitted until they finish). #193, #194 open, no comments. | `claude/mcc-foundation`, log rows 11:53 onward uncommitted on purpose | no code change | no change | this log | #194 merge (Stas) | wait for the four browser groups |
+| 12:13 | A/B/C: 2-hour check-in. open PRs 192 (draft), 193, 194; main CI green; #192 browser groups still running; nothing to fix. |
+| 12:20 | A/B/C: self-check. #192 shards: only the safety test (e-mail addresses in main's docs) is red, comment posted; waiting on #194 (Stas). No new work needed. |
+| 12:48 | A/B/C: self-check + hourly. #192 final browser result on head e8cf1cb: shards 1, 2, 3 passed; shard 4 only the safety test (main docs e-mails; clears when #194 merges). Branch clean and pushed. Holding the doc update (CI result into handoff section 11) until #194 merges so one push serves both. |
+| 13:19 | A/B/C: self-check. #194 not merged yet (waiting on Stas); no reviews or comments from others; branch clean and pushed. Nothing to do. |
+| 13:48 | A/B/C: hourly check. Branch clean and pushed; #194 still open. Nothing to do. |
+| 14:06 | A/B/C: self-check. #194 still open (Stas); nothing new from others; branch clean and pushed. |
+| 14:48 | A/B/C: hourly check. Branch clean and pushed; #194 still open. |
+| 14:52 | A/B/C: self-check. #194 still open; nothing else changed. |
+| 15:48 | A/B/C: hourly check. Branch clean and pushed; #194 still open. |
+| 15:53 | A/B/C: self-check. #194 still open; nothing else changed. |
+| 16:47 | A/B/C: hourly check. Branch clean and pushed; #194 still open. |
+| 16:55 | A/B/C: self-check. #194 still open; nothing else changed. |
+| 17:47 | A/B/C: hourly check. Branch clean and pushed; #194 still open. |
+| 17:56 | A/B/C: self-check. #194 still open; nothing else changed. |
+| 18:40 | A/B/C: FINAL WRAP-UP. Interim rows copied in. State: #194 (mailbox-address fix), #193 (records) and #192 (draft, the three previews) all open and waiting on Stas; merge order #194, #193, #192. CI on #192: browser shards 1 to 3 green; shard 4 red only for the e-mail safety test caused by main's docs, fixed by #194. Handoff message sent. | `claude/mcc-foundation` | full computer-size local run 3,533 passed / 2 failed (both fixed) | no change | handoff checklist section 11 and 12 | G/C/D lists | merge #194 first |

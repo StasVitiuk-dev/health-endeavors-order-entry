@@ -146,3 +146,14 @@ The full computer-size suite was run locally on this branch: **3,533 passed, 128
 2. **Not mine, found by this run:** recent text-only pull requests (the Dec 3 records, #190, #191) wrote the business mailbox addresses in full. Text-only pull requests skip the browser tests, so the red test went unnoticed on `main`; the next pull request with code would have failed it. A separate small pull request (#194) writes the mailbox names without the full address; this branch carries the identical edit so the two merge cleanly.
 
 GitHub's own result for the draft pull request is the final word; the red "Screenshots (informational)" check is the known informational one.
+
+## 12. Where everything stands at the end of the night (Dec 3, 18:40 UTC)
+
+| Pull request | What it is | State | What it needs |
+|---|---|---|---|
+| #194 | Writes the business mailbox names without the full address (fixes a hidden red safety test on `main`) | Open, text only | **Stas merges this first** |
+| #193 | Records the #190 email decision and the #191 tax guide | Open, text only | Stas merges second (it may need `main` merged in after #194; Claude does that) |
+| #192 | Draft: the three preview-only workstreams, all switches OFF | Open, draft | After #194 merges, Claude merges `main` into it and re-runs; GitHub result so far: browser groups 1 to 3 green, group 4 red only for the e-mail safety test that #194 fixes; static checks green; the "Screenshots (informational)" check is the known red one. Stas merges third (or marks it ready for review first) |
+
+Nothing was merged, deployed, connected, sent or switched on. Every switch is OFF. The owner lists (G01 to G20, C01 to C16, D01 to D23) are all still open.
+
