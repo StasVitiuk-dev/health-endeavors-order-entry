@@ -16,7 +16,7 @@ All three use **invented example data only**. Nothing is sent, published, schedu
 ## 2. How to look at it (about 10 minutes)
 
 1. Open the dashboard in a **Private Window** after the pull request is merged (until then it does not exist on the live site).
-2. Open **Feature Flags** and switch on the one you want to see, then reload: *Marketing Command Center*, *Customer Accounts support views*, *Wholesale Partner Portal preview*. (Each switch is stored in this browser only. Switching it off and reloading makes the pages disappear again.)
+2. Open **Feature Flags** and switch on the one you want to see, then reload: *Marketing Command Center*, *Customer Accounts support views*, *Wholesale Partner Portal preview*. (Each switch is stored in this browser only. Switching it off and reloading makes the pages disappear again.) The example world contains four made-up invitation codes: `4827` (active), `7315` (already used), `5903` (revoked) and `6248` (expired); the owner sees them on the *Wholesale Invitations* page.
 3. A new group appears in the sidebar. Open its pages one at a time. Every page says it is a preview.
 
 Suggested tour:
