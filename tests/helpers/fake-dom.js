@@ -19,7 +19,7 @@ function h(tag, attrs, ...children) {
     if (/^on/i.test(k) || /^srcdoc$/i.test(k)) throw new Error('h(): refused attribute ' + k);
     el.attrs[k] = v === true ? '' : String(v);
   }
-  for (const c of children.flat(Infinity)) { if (c === false || c === null || c === undefined) continue; el.children.push(c instanceof FakeNode ? c : { text: String(c) }); }
+  for (const c of children.flat())  /* one level, exactly like the dashboard's h() */ { if (c === false || c === null || c === undefined) continue; el.children.push(c instanceof FakeNode ? c : { text: String(c) }); }
   return el;
 }
 function walk(n, fn) { if (!n) return; if (n instanceof FakeNode) { fn(n); n.children.forEach(c => walk(c, fn)); } }

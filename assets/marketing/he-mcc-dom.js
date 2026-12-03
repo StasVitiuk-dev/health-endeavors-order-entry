@@ -22,10 +22,10 @@
   const txt = (x) => (x == null || x === '') ? '—' : String(x);
 
   // Returns the helper set bound to one h() builder.
+  let uid = 0;   // shared by every page set, so generated ids are unique across the whole document
   function make(h, isNode) {
     if (typeof h !== 'function') throw new Error('he-mcc-dom: inject the h() DOM builder');
     const nodeLike = typeof isNode === 'function' ? isNode : (x) => typeof Node !== 'undefined' && x instanceof Node;
-    let uid = 0;
     const D = {
       txt, codeText,
       // A page shell: one <section> with a heading and a one-line plain-English purpose.
@@ -43,7 +43,8 @@
       badge(text, tone) { return h('span', { class: 'mccBadge mccBadge-' + (tone || 'plain') }, txt(text)); },
       // Key/value list. Rows: { k, v, label? } where label tells the reader what kind of value it is (fixture, unknown, owner decision…).
       kv(rows) {
-        return h('dl', { class: 'mccKv' }, (rows || []).map(r => [h('dt', null, r.k), h('dd', { 'data-label': r.label || null }, txt(r.v), r.label && LABEL_TEXT[r.label] ? h('span', { class: 'mccTag' }, ' · ' + LABEL_TEXT[r.label]) : null)]));
+        const cells = []; for (const r of (rows || [])) cells.push(h('dt', null, r.k), h('dd', { 'data-label': r.label || null }, txt(r.v), r.label && LABEL_TEXT[r.label] ? h('span', { class: 'mccTag' }, ' · ' + LABEL_TEXT[r.label]) : null));
+        return h('dl', { class: 'mccKv' }, cells);
       },
       list(items) { return h('ul', { class: 'mccList' }, (items || []).map(i => h('li', null, i))); },
       // A real table with a caption and header cells. cols: [{key, label}], rows: objects (primitive values only).
@@ -59,7 +60,7 @@
       // Buttons never submit a form and never use inline handlers.
       btn(label, onClick, opts) {
         const o = opts || {};
-        const b = h('button', { type: 'button', class: 'mccBtn' + (o.danger ? ' mccBtn-danger' : '') + (o.quiet ? ' mccBtn-quiet' : ''), disabled: o.disabled === true, title: o.title || null, 'aria-label': o.aria || null }, label);
+        const b = h('button', { type: 'button', class: 'mccBtn' + (o.danger ? ' mccBtn-danger deny' : '') + (o.quiet ? ' mccBtn-quiet secondary' : ''), disabled: o.disabled === true, title: o.title || null, 'aria-label': o.aria || null }, label);
         if (typeof onClick === 'function' && !o.disabled) b.addEventListener('click', onClick);
         return b;
       },

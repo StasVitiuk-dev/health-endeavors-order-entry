@@ -100,7 +100,7 @@
 
     function checklist() {
       const w = W(); const P = 'caChecklistPanel'; const a = actor(); const s = w.checklist.summary(); const note = D.input({ maxlength: '300', 'aria-label': 'Evidence note' });
-      const kids = [D.banner('These are YOUR decisions and Shopify settings. Nothing here changes Shopify.', 'info'), D.kv([{ k: 'Items', v: s.total }, { k: 'Done', v: s.counts.DONE }, { k: 'Ready to go live', v: s.ready ? 'Yes' : 'No' }]), D.note(s.note || ''),
+      const kids = [D.banner('PREVIEW. These are YOUR decisions and Shopify settings. Nothing here changes Shopify, and no real customer data is used.', 'preview'), D.kv([{ k: 'Items', v: s.total }, { k: 'Done', v: s.counts.DONE }, { k: 'Ready to go live', v: s.ready ? 'Yes' : 'No' }]), D.note(s.note || ''),
         D.field('Evidence note (what you decided or checked, and where it is written; at least 10 characters)', note), statusLine(P),
         D.table('Owner checklist', [{ key: 'id', label: 'ID' }, { key: 'label', label: 'Item' }, { key: 'status', label: 'Status' }, { key: 'act', label: 'Action' }],
           w.checklist.items().map(i => ({ id: i.id, label: i.label, status: i.status + (i.evidence ? ': ' + i.evidence : ''), act: D.btn('Mark done', () => say(P, w.checklist.setStatus(a, i.id, 'DONE', note.value, now()), i.id + ' recorded as done.'), { quiet: true, aria: 'Mark ' + i.id + ' done' }) }))),

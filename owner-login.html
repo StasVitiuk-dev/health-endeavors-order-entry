@@ -34,6 +34,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
 <link rel="stylesheet" href="assets/owner-login.css?v=2c3089d1ad">
 <link rel="stylesheet" href="assets/looks/he-looks.css?v=b66b70e60c">
+<link rel="stylesheet" href="assets/marketing/he-mcc.css?v=1a6dcdeed4">
 <script src="assets/looks/he-look-boot.js?v=6cc916837d"></script>
 <link rel="stylesheet" href="assets/print/he-print-fonts.css?v=274ef3d170">
 <link rel="stylesheet" href="assets/print/he-print.css?v=1f4a33335e" media="print">
@@ -43,7 +44,7 @@
 <script src="assets/owner-login-helpers.js?v=4318b004c1"></script>
 <script src="assets/owner-login-modules.js?v=0d97adc58c"></script>
 <!-- @@ EXT15 module files (assets/app/*.js), added by tests/tools/extract-module.js @@ -->
-<script src="assets/app/he-config.js?v=54a87f8b36"></script>
+<script src="assets/app/he-config.js?v=eb442dfcc7"></script>
 <script src="assets/app/he-ui.js?v=ebd527f1c4"></script>
 <script src="assets/app/he-data.js?v=c83d91bc56"></script>
 <script src="assets/app/he-audit.js?v=583f427717"></script>
@@ -71,6 +72,36 @@
 <script src="assets/sales/he-sales-pipeline.js?v=f72b566eff"></script>
 <script src="assets/sales/he-sales-agents.js?v=c8b1056536"></script>
 <script src="assets/sales/he-sales-claims.js?v=922d8c4398"></script>
+<!-- @@ Marketing Command Center, Customer Accounts and Wholesale Portal previews (assets/marketing/*.js). Pure, dual-mode, self-registering on HE.mcc.
+     Inert unless a preview flag (he_marketing_cc, he_customer_accounts, he_wholesale_portal) is ON: with the flags OFF these only define factories — no nav link, no page. @@ -->
+<script src="assets/marketing/he-mcc-governance.js?v=bd2b745e31"></script>
+<script src="assets/marketing/he-mcc-audit.js?v=bcc8d80661"></script>
+<script src="assets/marketing/he-preview-policy.js?v=86fdc72bc5"></script>
+<script src="assets/marketing/he-ca-policy.js?v=9503b902c0"></script>
+<script src="assets/marketing/he-mcc-attribution.js?v=4891eb8d95"></script>
+<script src="assets/marketing/he-mcc-readiness.js?v=fe83fd813e"></script>
+<script src="assets/marketing/he-mcc-audience.js?v=129eaa5426"></script>
+<script src="assets/marketing/he-mcc-content.js?v=8d881274da"></script>
+<script src="assets/marketing/he-mcc-jobs.js?v=b61447dbe7"></script>
+<script src="assets/marketing/he-mcc-registry.js?v=02db30ed46"></script>
+<script src="assets/marketing/he-mcc-support.js?v=3bef221190"></script>
+<script src="assets/marketing/he-mcc-ugc.js?v=8ed9dd497b"></script>
+<script src="assets/marketing/he-mcc-queue.js?v=fef76d4bb6"></script>
+<script src="assets/marketing/he-ca-checklist.js?v=72a86be94d"></script>
+<script src="assets/marketing/he-ca-directory.js?v=a9b5bae676"></script>
+<script src="assets/marketing/he-ca-consent.js?v=25e74f7977"></script>
+<script src="assets/marketing/he-ca-duplicates.js?v=b260115c77"></script>
+<script src="assets/marketing/he-wp-policy.js?v=37b142ceb2"></script>
+<script src="assets/marketing/he-wp-invitations.js?v=4448aa6c39"></script>
+<script src="assets/marketing/he-wp-gate.js?v=e7884e73d1"></script>
+<script src="assets/marketing/he-wp-applications.js?v=b0c544c0bf"></script>
+<script src="assets/marketing/he-wp-queue.js?v=11d310965f"></script>
+<script src="assets/marketing/he-wp-decisions.js?v=9da3c668c3"></script>
+<script src="assets/marketing/he-mcc-dom.js?v=3a088434e9"></script>
+<script src="assets/marketing/he-mcc-demo.js?v=d94fefd191"></script>
+<script src="assets/marketing/he-mcc-pages.js?v=c2e1174f25"></script>
+<script src="assets/marketing/he-ca-pages.js?v=7385170c02"></script>
+<script src="assets/marketing/he-wp-pages.js?v=82d5c61a88"></script>
 <script src="assets/sales/he-sales-cost.js?v=3334bd05a1"></script>
 <script src="assets/sales/he-sales-leaddetail.js?v=72bca63afc"></script>
 <script src="assets/sales/he-sales-retention.js?v=fc18644c47"></script>
@@ -1123,6 +1154,25 @@
       <section class="panel" id="salesMeetingPanel"></section>
       <section class="panel" id="salesSampleOsPanel"></section>
       <section class="panel" id="salesAgentLabPanel"></section>
+      <section class="panel" id="mccCommandPanel"></section>
+      <section class="panel" id="mccCalendarPanel"></section>
+      <section class="panel" id="mccLibraryPanel"></section>
+      <section class="panel" id="mccQueuePanel"></section>
+      <section class="panel" id="mccAudiencesPanel"></section>
+      <section class="panel" id="mccAttributionPanel"></section>
+      <section class="panel" id="mccUgcPanel"></section>
+      <section class="panel" id="mccSupportPanel"></section>
+      <section class="panel" id="mccAgentsPanel"></section>
+      <section class="panel" id="mccLaunchPanel"></section>
+      <section class="panel" id="caLookupPanel"></section>
+      <section class="panel" id="caConsentPanel"></section>
+      <section class="panel" id="caDuplicatesPanel"></section>
+      <section class="panel" id="caChecklistPanel"></section>
+      <section class="panel" id="wpLandingPanel"></section>
+      <section class="panel" id="wpInvitationsPanel"></section>
+      <section class="panel" id="wpReviewPanel"></section>
+      <section class="panel" id="wpRolesAuditPanel"></section>
+      <section class="panel" id="wpDecisionsPanel"></section>
       <section class="panel" id="salesAuditPanel"></section>
       <section class="panel" id="salesBriefsPanel"></section>
       <section class="panel" id="salesPriorityPanel"></section>
@@ -1176,6 +1226,6 @@
 <!-- One permanent place for screen readers to hear the result of a button in a
      section that redraws itself (Nov 15). Invisible on screen. -->
 <div id="srAnnounce" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
-<script src="assets/owner-login-app.js?v=7c27d865cf"></script>
+<script src="assets/owner-login-app.js?v=84eb1b4cdc"></script>
 </body>
 </html>
