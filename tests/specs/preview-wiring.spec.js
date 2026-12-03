@@ -146,3 +146,18 @@ test('customer accounts in the browser: lookup needs the whole value and a reaso
   await gotoPage(page, 'caDuplicatesPanel'); await expect(page.locator('#caDuplicatesPanel')).toContainText('It never merges'); await expect(page.locator('#caDuplicatesPanel').getByRole('button', { name: /^merge/i })).toHaveCount(0);
   expect(errors.join('\n')).not.toMatch(/Trusted Type|require-trusted-types|Refused to|TypeError|ReferenceError/i);
 });
+
+test('the signed-in role really decides in the browser: an employee is refused approval, reveal, invitations and the audit trail', async ({ page, backend }, ti) => {
+  test.skip(ti.project.name !== 'desktop', 'run once'); const errors = watch(page);
+  backend.tables.profiles[0].role = 'employee';
+  await enable(page, Object.values(SETS).map(s => s.flag)); await login(page);
+  await gotoPage(page, 'mccQueuePanel'); const q = page.locator('#mccQueuePanel');
+  await q.getByRole('button', { name: 'Approve (owner)' }).first().click(); await expect(q.locator('.mccStatus')).toContainText('Your role is not allowed to do this.');
+  await expect(q).not.toContainText('Approved for a person to do by hand');
+  await gotoPage(page, 'mccCommandPanel'); await expect(page.locator('#mccCommandPanel')).toContainText('shown to the owner and administrators only');
+  await gotoPage(page, 'caLookupPanel'); const c = page.locator('#caLookupPanel'); await c.getByLabel('Exact value').fill('avery.stone@example.com'); await c.getByRole('button', { name: 'Look up' }).click();
+  await expect(c).toContainText('a***@example.com'); await c.getByRole('button', { name: /Reveal/ }).first().click(); await expect(c.locator('.mccStatus')).toContainText('Your role is not allowed to do this.'); await expect(c).not.toContainText('Revealed email');
+  await gotoPage(page, 'wpInvitationsPanel'); await expect(page.locator('#wpInvitationsPanel')).toContainText('Not shown'); await expect(page.locator('#wpInvitationsPanel').getByRole('button', { name: 'Create invitation' })).toHaveCount(0);
+  await gotoPage(page, 'wpRolesAuditPanel'); await expect(page.locator('#wpRolesAuditPanel')).toContainText('Not shown');
+  expect(errors.join('\n')).not.toMatch(/Trusted Type|require-trusted-types|Refused to|TypeError|ReferenceError/i);
+});
