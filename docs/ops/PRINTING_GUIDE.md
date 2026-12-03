@@ -145,6 +145,26 @@ only. Before approving any app in Shopify, send Claude a screenshot of the permi
 If it is connected: the address it asks for is the store's address ending in `.myshopify.com` (Shopify → Settings →
 Domains, or the part after `/store/` in the admin web address), not the public website address.
 
+## Rollo labels from Safari: use the PDF buttons (added Dec 2, after the first real print test)
+
+**What happened:** on the owner's Mac, printing the 4 × 6 test page from Safari came out wrong every time: Safari ignores a web page's
+"print on 4 × 6" request, so the print window showed US Letter again after every print, the left side of the frame was cut off, a
+blank second label was used, and fixing one side (scale 97 %) cut the top instead. The same page printed from Chrome's engine is one
+page, exactly 4 × 6, with the whole frame (checked: `tests/specs/order-slips-ext22.spec.js`). The page is right; Safari's print
+handling is the problem.
+
+**The fix, in the dashboard:** on Orders & Revenue (Packing slips switch on) there are now PDF buttons:
+**Test page: Rollo 4×6 as PDF**, and a **4×6 PDF** button on every order. A PDF carries its own exact size (288 × 432 points), so
+nothing has to be set in Safari's print window.
+
+**How to print (about 1 minute):**
+1. Click the PDF button. The file is saved in **Downloads** (`Rollo-test-page-4x6.pdf`, or `Packing-slip-<order>-4x6.pdf`).
+2. Open it (Preview). **File → Print**, printer **Rollo X1040**, paper **4 × 6**, scale **100 %**, **Print**.
+3. Check the label as in the runbook below (frame on all four sides, 1-inch square = 1 inch, text sharp).
+
+The older web buttons ("Test page: Rollo 4×6", "4×6 slip") stay; they work from Chrome or Opera, which follow the page's size.
+The PDF is black text and lines only (built-in Helvetica font, no logo image). Nothing is uploaded: the file is made in the browser.
+
 ## Rollo print test: the runbook (added Dec 1; launch checklist line L3; about 20 minutes, any day before Dec 9)
 
 **What it proves:** the Rollo prints the dashboard's 4 × 6 printouts at the right size, sharp and complete, from the

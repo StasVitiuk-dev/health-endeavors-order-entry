@@ -7814,7 +7814,8 @@
         h('p', { class: 'hint u-m-0' }, 'Each order below has a 4×6 slip for the Rollo label printer and a Letter slip for the Brother. In the print window choose the printer and the paper size (4 × 6 for the Rollo), margins None, scale 100%. Lot is left blank to write by hand.'),
         h('div', { class: 'u-mt-8 u-d-flex u-gap-8 u-fwr-wrap' },
           h('button', { type: 'button', class: 'small secondary', 'data-printtest': '4x6' }, 'Test page: Rollo 4×6'),
-          h('button', { type: 'button', class: 'small secondary', 'data-printtest': 'letter' }, 'Test page: Brother Letter')),
+          h('button', { type: 'button', class: 'small secondary', 'data-printtest': 'letter' }, 'Test page: Brother Letter'),
+          h('button', { type: 'button', class: 'small secondary', 'data-pdftest': '4x6', title: 'A PDF with the exact 4 x 6 size: open it in Preview and print it (Safari ignores the 4 x 6 request of a web page)' }, 'Test page: Rollo 4×6 as PDF')),
         h('p', { class: 'u-fs-12 u-mt-4', role: 'status', 'data-slipmessage': '1' })));
     }
     function slipMessage(text) {
@@ -7864,6 +7865,38 @@
       setLabelSheet(size === '4x6');
       renderPrinterTest(size);
       try { window.print(); } catch (err) {}
+    });
+    // 4 x 6 as a PDF (Dec 2): Safari ignores the page's 4 x 6 request, a PDF carries its own exact size. The file is
+    // downloaded (a PDF shown inside this page would be blocked by the page's security rules), opened in Preview, printed.
+    function downloadLabelPdf(text, name) {
+      const blob = new Blob([window.HEPdf.toBytes(text)], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+    document.addEventListener('click', function (e) {
+      const t = e.target.closest('[data-pdftest]'); if (!t) return;
+      if (!window.HEPdf) { slipMessage('The PDF maker did not load. Refresh the page and try again.'); return; }
+      downloadLabelPdf(window.HEPdf.testPage(), 'Rollo-test-page-4x6.pdf');
+      slipMessage('Downloaded Rollo-test-page-4x6.pdf. Open it (Downloads folder), then File → Print: the paper is 4 × 6, scale 100%.');
+    });
+    document.addEventListener('click', function (e) {
+      const t = e.target.closest('#ordersTableWrap [data-slippdf]'); if (!t) return;
+      if (!window.HEPdf) { slipMessage('The PDF maker did not load. Refresh the page and try again.'); return; }
+      const order = slipOrders.find(o => o.id === t.getAttribute('data-order'));
+      if (!order) { slipMessage('That order is no longer on the list. Refresh the page.'); return; }
+      if (slipItemsLoading) { slipMessage('The order lines are still loading. Try again in a moment.'); return; }
+      if (slipItemsError) { slipMessage(slipItemsError); return; }
+      const items = (slipItems[order.id] || []).filter(it => Number(it.quantity) > 0);
+      if (!items.length) { slipMessage('Order ' + (order.order_number || order.id) + ' has no items on file, so there is nothing to put on a slip.'); return; }
+      const inv = opsInvoiceMod(); if (!inv || typeof inv.packingSlipPrint !== 'function' || !inv.LABEL_4X6) { slipMessage('The slip could not be prepared. Refresh the page.'); return; }
+      const num = order.order_number || order.id;
+      const slip = inv.packingSlip({ orderId: num, allocations: items.map(it => ({ sku: it.sku || '', description: it.product_name || '', quantity: Number(it.quantity) || 0, lotNumber: null })) });
+      const doc = inv.packingSlipPrint(slip, { page: inv.LABEL_4X6.page });
+      downloadLabelPdf(window.HEPdf.packingSlip({ number: num, customer: order.customer_name || '', date: order.placed_at ? String(order.placed_at).slice(0, 10) : '' }, doc), 'Packing-slip-' + String(num).replace(/[^A-Za-z0-9_-]/g, '_') + '-4x6.pdf');
+      slipMessage('Downloaded the 4×6 packing slip for order ' + num + '. Open it, then File → Print.');
+      logCustomerAccess([order], 'Downloaded a 4×6 packing slip PDF in Owner Dashboard – Orders panel');
     });
     document.addEventListener('click', function (e) {
       const t = e.target.closest('#ordersTableWrap [data-slip]'); if (!t) return;
@@ -11144,6 +11177,7 @@
                   h('td', null, fmtDate(o.placed_at)),
                   h('td', null, orderSlipsOn() ? [
                     h('button', { type: 'button', class: 'small secondary', 'data-slip': '4x6', 'data-order': o.id, 'aria-label': 'Print a 4×6 packing slip for order ' + (o.order_number || o.id) }, '4×6 slip'), ' ',
+                    h('button', { type: 'button', class: 'small secondary', 'data-slippdf': '4x6', 'data-order': o.id, 'aria-label': 'Download a 4×6 packing slip PDF for order ' + (o.order_number || o.id) }, '4×6 PDF'), ' ',
                     h('button', { type: 'button', class: 'small secondary', 'data-slip': 'letter', 'data-order': o.id, 'aria-label': 'Print a Letter packing slip for order ' + (o.order_number || o.id) }, 'Letter slip'), ' '] : null,
                     h('button', { class: 'small deny deleteOrderBtn' }, 'Delete'))))))
           ].filter(Boolean));
