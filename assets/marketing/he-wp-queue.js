@@ -92,11 +92,11 @@
       },
       setStep(actor, id, stepId, done, text, now) {
         const a = gate(actor, 'wp_set_onboarding', id, now); if (!a.allowed) return refuse(a);
-        const x = find(id); if (!x || !['APPROVED_IN_PRINCIPLE', 'ONBOARDING'].includes(x.status)) return { ok: false, code: 'BAD_STATE' };
+        const x = find(id); if (!x || !['APPROVED_IN_PRINCIPLE', 'ONBOARDING', 'READY_FOR_SHOPIFY_ASSIGNMENT'].includes(x.status)) return { ok: false, code: 'BAD_STATE' };   // a ticked step may be un-ticked if it was a mistake
         const s = x.onboarding.find(y => y.id === stepId); if (!s) return { ok: false, code: 'UNKNOWN_STEP' };
         const t = note(text); if (done === true && t.length < 5) return { ok: false, code: 'NOTE_REQUIRED' }; if (ca.scanRecord(t).length) return { ok: false, code: 'SENSITIVE_TEXT' };
         s.done = done === true; s.note = done === true ? t : null; s.doneBy = done === true ? (actor.id || actor.role) : null; x.status = 'ONBOARDING';
-        if (x.onboarding.every(y => y.done)) x.status = 'READY_FOR_SHOPIFY_ASSIGNMENT'; else if (x.status === 'READY_FOR_SHOPIFY_ASSIGNMENT') x.status = 'ONBOARDING';
+        if (x.onboarding.every(y => y.done)) x.status = 'READY_FOR_SHOPIFY_ASSIGNMENT';
         x.updatedAt = now || null; return { ok: true, status: x.status, note: s.inShopify ? 'A person\'s word. The dashboard cannot do or check this step in Shopify.' : undefined };
       },
       counts() { const c = {}; for (const s of apps.STATUSES) c[s] = 0; for (const x of portal.all()) c[x.status] += 1; return c; },
