@@ -176,7 +176,7 @@ test('the form is validated as untrusted data: required fields, formats, lengths
     expect(APP.validate(Object.assign(GOOD(), { [k]: 'x' })).ok, k).toBe(false);
   expect(APP.validate(Object.assign(GOOD(), { notes: 'call me, card 4111 1111 1111 1111' })).ok).toBe(false);
   const v = APP.validate(Object.assign(GOOD(), { storeName: '<img src=x onerror=alert(1)> Shop', marketingConsent: 'yes' })).values; expect(v.storeName).not.toMatch(/[<>]/); expect(v.marketingConsent).toBe(false);
-  expect(APP.validate(null).ok).toBe(false); expect(APP.validate('x').ok).toBe(false); expect(APP.validate(Object.assign(GOOD(), { buyerEmail: 'pat@gmail.com' })).values.freeMailAddress).toBe(true);
+  expect(APP.validate(null).ok).toBe(false); expect(APP.validate('x').ok).toBe(false); expect(APP.validate(Object.assign(GOOD(), { buyerEmail: 'pat@gmail.example.com' })).values.freeMailAddress).toBe(true);
   expect(APP.validate(Object.assign(GOOD(), { businessName: 'Example Boutique LLC' })).ok).toBe(true);        // "businessName" must not trip the "ssn" guard
   const w = world(); const inv = w.ledger.create(owner, { code: '4827', label: 'Store A (fixture)' }, T0).id; const id = w.portal.begin(inv, T0).id;
   const r = w.portal.submit(id, Object.assign(GOOD(), { taxId: '12-3456789' }), T0); expect(r.code).toBe('INVALID'); expect(w.ledger.get(inv, T0).status).toBe('ACTIVE');   // a refused form does not use up the code

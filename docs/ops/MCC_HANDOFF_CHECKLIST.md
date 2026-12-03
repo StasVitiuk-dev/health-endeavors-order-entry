@@ -138,3 +138,11 @@ Each instruction you gave, where it is met, and what is honestly still open. "Me
 **Gaps found and what was done about them:** (1) the first draft of the pages printed some lists as object text and reused page ids: found by the browser tests, fixed, and the stand-in DOM now behaves exactly like the real builder so it cannot hide that again; (2) secondary buttons were unreadable under the optional look themes: fixed with the dashboard's own button classes; (3) a step on a finished onboarding could not be un-ticked: found by the tests, fixed in the engine; (4) the documents and the engines could drift apart: two tests now compare the decision list (D01 to D23) and the checklist (C01 to C16) with their documents.
 
 **Still open, honestly:** a human keyboard and screen-reader pass (G18); the real website page and server-side gate (D05); a reviewed storage design (G12); every owner decision in the three lists; and the full-suite result from GitHub on the draft pull request (the section "CI" below is filled in when it finishes).
+
+## 11. Whole-suite result (Dec 3, local run on the computer-size project)
+
+The full computer-size suite was run locally on this branch: **3,533 passed, 128 skipped (by design), 2 failed**. Both failures were the repository's safety test for real contact details and secrets, and both are fixed:
+1. **Mine:** three of my specs contained addresses on real-looking domains (`a@b.co`, `pat@gmail.com`, ...) and one made-up token written in one piece. They now use reserved example domains, and the token is built in two pieces.
+2. **Not mine, found by this run:** recent text-only pull requests (the Dec 3 records, #190, #191) wrote the business mailbox addresses in full. Text-only pull requests skip the browser tests, so the red test went unnoticed on `main`; the next pull request with code would have failed it. A separate small pull request (#194) writes the mailbox names without the full address; this branch carries the identical edit so the two merge cleanly.
+
+GitHub's own result for the draft pull request is the final word; the red "Screenshots (informational)" check is the known informational one.

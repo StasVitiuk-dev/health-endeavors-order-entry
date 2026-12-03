@@ -113,13 +113,13 @@ test('audience store: approval bound to the definition; eligibility lists everyt
   const trail = A.createTrail(); const st = AU.createStore({ gstate: ON, trail });
   const id = st.add(emp, AU.fromTemplate('first-order'), 't1').id;
   expect(st.add(emp, AU.fromTemplate('first-order'), 't2').code).toBe('DUPLICATE_ID');
-  expect(st.add(emp, Object.assign(AU.fromTemplate('lapsed'), { id: 'x', description: 'a@b.co' }), 't').code).toBe('INVALID');
+  expect(st.add(emp, Object.assign(AU.fromTemplate('lapsed'), { id: 'x', description: 'a@example.com' }), 't').code).toBe('INVALID');
   expect(st.approve(mgr, id, 't').ok).toBe(false); expect(st.isApproved(id)).toBe(false);
   expect(st.eligibilityGate(id, {}).sort()).toEqual(['DEFINITION_NOT_APPROVED', 'MINIMUM_SIZE_NOT_DECIDED', 'NO_CONSENT_SOURCE', 'NO_SUPPRESSION_LIST_SOURCE', 'SIZE_UNKNOWN_NO_DATA_SOURCE']);
   expect(st.approve(owner, id, 't').ok).toBe(true); expect(st.isApproved(id)).toBe(true);
   expect(st.eligibilityGate(id, { consentSource: 'shopify marketing consent', suppressionSource: 'unsubscribe list' }).sort()).toEqual(['MINIMUM_SIZE_NOT_DECIDED', 'SIZE_UNKNOWN_NO_DATA_SOURCE']);   // the gate never reaches empty without a real data source
   expect(st.edit(emp, id, { minSize: 50 }, 't').ok).toBe(true); expect(st.isApproved(id)).toBe(false);   // an edit voids approval
-  expect(st.edit(emp, id, { description: 'text mom@x.com' }, 't').code).toBe('INVALID');
+  expect(st.edit(emp, id, { description: 'text mom@x.example.com' }, 't').code).toBe('INVALID');
   expect(st.edit(bot, id, { minSize: 5 }, 't').ok).toBe(false);
   expect(st.describe(id)).toMatch(/Size: unknown/);
   expect(trail.verify().ok).toBe(true); expect(AU.createStore({ gstate: { flagOn: false } }).add(owner, AU.fromTemplate('repeat'), 't').code).toBe('FLAG_OFF');

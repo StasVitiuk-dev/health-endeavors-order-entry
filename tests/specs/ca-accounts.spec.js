@@ -19,7 +19,7 @@ test('disabled by default: with the preview off nothing works for any role', () 
   for (const r of [owner, adm, mgr, emp, bot]) expect(d.lookup(r, q('email', 'avery.stone@example.com'), 't').code).toBe('FLAG_OFF');
   expect(d.reveal(owner, 'SYN-gid-1001', 'email', 'OTHER_SUPPORT', 't').code).toBe('FLAG_OFF');
   expect(d.accessLog(owner, 't').code).toBe('FLAG_OFF');
-  expect(D.createDirectory().lookup(owner, q('email', 'a@b.co'), 't').code).toBe('FLAG_OFF');                         // no state given: still off
+  expect(D.createDirectory().lookup(owner, q('email', 'a@example.com'), 't').code).toBe('FLAG_OFF');                         // no state given: still off
 });
 
 test('actions that must never exist are refused for every role, even the owner, and the code has no such function', () => {
@@ -51,7 +51,7 @@ test('lookup is precise: a reason and an exact query are required; no wildcards,
   expect(d.lookup(e, q('shopifyId', 'SYN-gid-1004'), 't').count).toBe(1);
   expect(d.lookup(e, q('shopifyId', 'SYN-gid-10*'), 't').code).toBe('NO_WILDCARDS');
   expect(d.lookup(e, q('phone', '555'), 't').code).toBe('BAD_FIELD'); expect(d.lookup(e, null, 't').code).toBe('REASON_REQUIRED');
-  expect(d.lookup(e, { by: 'email', value: 'x@y.zz', reason: 'OTHER_SUPPORT' }, 't').count).toBe(0);                  // a miss is a normal answer
+  expect(d.lookup(e, { by: 'email', value: 'x@y.example.net', reason: 'OTHER_SUPPORT' }, 't').count).toBe(0);                  // a miss is a normal answer
   const many = D.createDirectory({ gstate: ON, records: Array.from({ length: 7 }, (_, i) => Object.assign(JSON.parse(JSON.stringify(D.FIXTURES[0])), { shopifyCustomerId: 'SYN-gid-9' + i })) });
   const r = many.lookup(e, q('email', 'avery.stone@example.com'), 't'); expect(r.count).toBe(7); expect(r.results).toEqual([]); expect(r.note).toMatch(/narrow/i);
   expect(D.MAX_RESULTS).toBe(5);
@@ -97,7 +97,7 @@ test('sensitive data guard: passwords, tokens, card numbers, ID numbers, date of
   bad({ password: 'x' }, 'FORBIDDEN_FIELD'); bad({ accessToken: 'abc' }, 'FORBIDDEN_FIELD'); bad({ cardNumber: '4111111111111111' }, 'FORBIDDEN_FIELD'); bad({ dob: '1990-01-01' }, 'FORBIDDEN_FIELD');
   bad({ skinType: 'dry' }, 'FORBIDDEN_FIELD'); bad({ allergies: [] }, 'FORBIDDEN_FIELD'); bad({ healthQuestionnaire: {} }, 'FORBIDDEN_FIELD'); bad({ medicalHistory: 'x' }, 'FORBIDDEN_FIELD'); bad({ pregnant: true }, 'FORBIDDEN_FIELD');
   bad({ note: 'customer has eczema and sensitive skin' }, 'HEALTH_INFORMATION'); bad({ note: 'allergic reaction last week' }, 'HEALTH_INFORMATION'); bad({ note: 'called the doctor' }, 'HEALTH_INFORMATION');
-  bad({ note: 'paid with 4111 1111 1111 1111' }, 'CARD_NUMBER'); bad({ n: 4111111111111111 }, 'CARD_NUMBER'); bad({ note: 'her token shpat_abcdef123456' }, 'SECRET_OR_PASSWORD'); bad({ note: 'password: hunter2' }, 'SECRET_OR_PASSWORD'); bad({ h: 'Bearer abcdefgh12345' }, 'SECRET_OR_PASSWORD');
+  bad({ note: 'paid with 4111 1111 1111 1111' }, 'CARD_NUMBER'); bad({ n: 4111111111111111 }, 'CARD_NUMBER'); bad({ note: 'her token ' + ['shp', 'at_abcdef123456'].join('') }, 'SECRET_OR_PASSWORD'); bad({ note: 'password: hunter2' }, 'SECRET_OR_PASSWORD'); bad({ h: 'Bearer abcdefgh12345' }, 'SECRET_OR_PASSWORD');
   bad({ deep: { list: [{ medication: 'x' }] } }, 'FORBIDDEN_FIELD');
   expect(P.scanRecord({ note: 'asked about her order SYN-#1017; refund approved', phone: '+1 555 010 1001' })).toEqual([]);
   expect(P.luhn('4111111111111111')).toBe(true); expect(P.luhn('4111111111111112')).toBe(false);
@@ -152,7 +152,7 @@ test('duplicates are detected with reasons and confidence; nothing is merged and
   expect(g.map(x => x.profileIds.join(','))).toEqual(['SYN-gid-1005,SYN-gid-1006', 'SYN-gid-1007,SYN-gid-1008']);
   expect(g[0].reasons).toContain('SAME_EMAIL'); expect(g[0].confidence).toBe('HIGH'); expect(g[1].reasons).toEqual(expect.arrayContaining(['EMAIL_PLUS_VARIANT', 'SAME_PHONE']));
   expect(DU.detect([])).toEqual([]); expect(DU.detect(null)).toEqual([]);
-  expect(DU.detect([{ shopifyCustomerId: 'a', email: 'x@y.co', first: 'A', last: 'B', phone: '12' }, { shopifyCustomerId: 'b', email: 'z@y.co', first: 'C', last: 'D', phone: '34' }])).toEqual([]);
+  expect(DU.detect([{ shopifyCustomerId: 'a', email: 'x@y.example.com', first: 'A', last: 'B', phone: '12' }, { shopifyCustomerId: 'b', email: 'z@y.example.com', first: 'C', last: 'D', phone: '34' }])).toEqual([]);
   expect(JSON.stringify(D.FIXTURES)).toBe(before);
   expect(DU.advisedConsent(profiles.filter(p => ['SYN-gid-1005', 'SYN-gid-1006'].includes(p.shopifyCustomerId)))).toEqual({ email: 'UNKNOWN', sms: 'UNKNOWN' });
   expect(DU.advisedConsent(profiles.filter(p => ['SYN-gid-1004'].includes(p.shopifyCustomerId))).email).toBe('SUBSCRIBED');
