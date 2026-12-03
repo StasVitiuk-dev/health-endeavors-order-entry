@@ -20,3 +20,4 @@ touched · blockers · next priority.
 | Time (UTC) | Active task | Git | Tests | A11y / security | Docs | Blockers | Next |
 |---|---|---|---|---|---|---|---|
 | 07:40 | Start. Scheduled the 15-minute self-check (send_later chain) and an hourly backup check-in (trigger). Created branch `claude/mcc-foundation` from `main` (`83853bc`). | clean | none yet | none yet | this log | none | reconcile existing work, write the plan |
+| 07:50–07:49 | WP0 plan + reconciliation (committed); WP1 governance + audit modules and 14-test spec | `claude/mcc-foundation`; 2 modules + spec added, 2 commits local | `mcc-governance.spec.js` 14 passed, 0 failed (desktop) | no UI yet; no network/storage/sink tokens (a static scan test enforces it); forbidden actions refused for every role | plan, log | none | WP2 agent registry |
