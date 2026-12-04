@@ -70,6 +70,19 @@ Words on the pages: no medical claims ("treats", "cures", "heals"), same rule as
 
 ## D. Payments (10 minutes plus Shopify's checks)
 
+**Have these ready before you start (added Dec 4, 2026; from Shopify's own help pages for the United States, which Claude could not open directly,
+so the wording is from a search summary of them: if Shopify's screen asks for something different, Shopify's screen wins and you send Claude a screenshot).**
+- [ ] A **U.S. checking account in U.S. dollars that can receive ACH transfers**, in the **business's name** (an account set up for wire transfers only does not work).
+- [ ] The business's **official physical address in the United States** (a virtual or mail-box address is not accepted).
+- [ ] The business's **legal name** exactly as registered, and its **EIN** (from the IRS letter).
+- [ ] **The person who owns or runs the business** (the "representative"): full legal name, date of birth, **home address in the U.S. that matches official records**,
+      and their **share of the business** (equity percentage).
+- [ ] **A photo ID for that person** (passport, driver license, state ID card, or similar): keep it nearby in case Shopify asks to verify.
+- [ ] **The last digits of that person's Social Security number** (Shopify may ask for the last 4, or all 9: community posts disagree and I found no official page that settles it; type it only into Shopify's own form).
+- [ ] A **customer-service email and phone number** for the store (the `orders@` address is active; `BUSINESS_EMAIL_PLAN.md`).
+Never put any of these in the chat. Sources (search summary, Dec 4): Shopify help, "Bank account and personal information requirements for using Shopify Payments in the United States"
+and "Setting up your Shopify Payments account" (both on help.shopify.com).
+
 1. **Settings → Payments.**
 2. **Shopify Payments → Activate** (or "Complete account setup").
 3. Choose **business type: company/LLC** (the business, not you personally), then enter the business's
