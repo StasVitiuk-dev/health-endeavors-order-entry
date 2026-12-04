@@ -564,3 +564,46 @@ test('a sign-out in another tab clears this tab too: no customer details left in
   await expect(page.locator('#loginView')).toBeVisible({ timeout: 15000 });
   await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('input')].some(i => i.value === 'SYNTHETIC Walk-in' || i.value === 'walk-in.private@example.test')).catch(() => true)).toBe(false);
 });
+
+// Dec 4: money is saved in whole cents. Adding lines in floating point gives 0.1 + 0.2 = 0.30000000000000004,
+// and the orders table keeps whatever number it is sent (the column has no 2-decimal limit), so the order's
+// subtotal, shipping, tax and total must all be rounded to the cent before they are written.
+test('the saved subtotal, shipping, tax and total are whole cents (no 0.30000000000000004)', async ({ page, backend }) => {
+  setup(backend);
+  await signIn(page);
+  await page.selectOption('#channel', { index: 1 });
+  await page.fill('#customerName', 'SYNTHETIC Walk-in');
+  await page.fill('.item-row .item-name', 'SYNTHETIC Lotion A');
+  await page.fill('.item-row .item-qty', '1');
+  await page.fill('.item-row .item-price', '0.10');
+  await page.click('#addItemBtn');
+  const second = page.locator('.item-row').nth(1);
+  await second.locator('.item-name').fill('SYNTHETIC Lotion B');
+  await second.locator('.item-qty').fill('1');
+  await second.locator('.item-price').fill('0.20');
+  await page.fill('#shippingTotal', '0.10');
+  await page.fill('#taxTotal', '0.20');
+  await save(page);
+  await expect(page.locator('#successMsg')).toContainText('Saved — order M-');
+  const o = backend.tables.orders[0];
+  for (const k of ['subtotal', 'shipping_total', 'tax_total', 'total']) expect(Math.round(o[k] * 100) / 100, k).toBe(o[k]);
+  expect(o.subtotal).toBe(0.3);
+  expect(o.total).toBe(0.6);
+});
+
+// Dec 4: a customer name of only spaces passes the browser's "required" check; it must not save an order with a blank customer.
+test('a customer name of only spaces is refused, and nothing is saved', async ({ page, backend }) => {
+  setup(backend);
+  await signIn(page);
+  await fillOrder(page);
+  await page.fill('#customerName', '    ');
+  await save(page);
+  await expect(page.locator('#formMsg')).toBeVisible();
+  await expect(page.locator('#formMsg')).toContainText(/customer|store name/i);
+  expect(inserts(backend, 'orders')).toHaveLength(0);
+  expect(backend.tables.orders).toHaveLength(0);
+  // the button is usable again and a real name saves
+  await page.fill('#customerName', 'SYNTHETIC Walk-in');
+  await save(page);
+  await expect(page.locator('#successMsg')).toContainText('Saved — order M-');
+});
