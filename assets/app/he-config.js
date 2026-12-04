@@ -123,6 +123,24 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
       try { return typeof localStorage !== 'undefined' && localStorage.getItem('he_sales_growth') === 'on'; }
       catch (e) { return false; }
     }
+    // Marketing Command Center, Customer Accounts support views and the Wholesale Partner Portal preview: three more default-OFF, preview-only subsystems
+    // (docs/ops/MCC_OWNER_GUIDE.md). With a flag off there is NO sidebar link and NO reachable page. Each only ever shows made-up example data: nothing is sent,
+    // published, scheduled, spent, priced, ordered or connected, and no login or account is created. Read once at page load; flip it and reload.
+    //   localStorage.setItem('he_marketing_cc','on')       localStorage.removeItem('he_marketing_cc')
+    //   localStorage.setItem('he_customer_accounts','on')  localStorage.removeItem('he_customer_accounts')
+    //   localStorage.setItem('he_wholesale_portal','on')   localStorage.removeItem('he_wholesale_portal')
+    function marketingCcOn() {
+      try { return typeof localStorage !== 'undefined' && localStorage.getItem('he_marketing_cc') === 'on'; }
+      catch (e) { return false; }
+    }
+    function customerAccountsOn() {
+      try { return typeof localStorage !== 'undefined' && localStorage.getItem('he_customer_accounts') === 'on'; }
+      catch (e) { return false; }
+    }
+    function wholesalePortalOn() {
+      try { return typeof localStorage !== 'undefined' && localStorage.getItem('he_wholesale_portal') === 'on'; }
+      catch (e) { return false; }
+    }
     // Scan Shipment (Phase 1) is a prototype behind its own default-OFF flag, the
     // same safety pattern as Sales & Growth. With the flag off there is NO scan
     // action on Home or Orders and nothing runs. Turning it on reveals a local,
@@ -542,6 +560,9 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
       { key: 'he_invoice_preview', name: 'Invoice preview', where: 'Report History', what: 'A draft invoice and packing slip built with your tax and payment-terms rules. Nothing is issued.' },
       { key: 'he_recovery_drill', name: 'Export recovery drill', where: 'Report History', what: 'Shows a good export opening and a damaged one being refused. Backups are not touched.' },
       { key: 'he_sales_growth', name: 'Sales & Growth pages', where: 'Sidebar (after a reload)', what: 'The draft-only sales, outreach and wholesale pages. Nothing is sent, spent or posted.' },
+      { key: 'he_marketing_cc', name: 'Marketing Command Center', where: 'Sidebar (after a reload)', what: 'Draft-only marketing pages with made-up data: calendar, content, approvals, audiences, helpers and a launch checklist. Nothing is sent, published, scheduled or spent.' },
+      { key: 'he_customer_accounts', name: 'Customer Accounts support views', where: 'Sidebar (after a reload)', what: 'Internal support lookup, consent and duplicate views over made-up customers, for the day optional Shopify accounts exist. Nothing is connected or changed.' },
+      { key: 'he_wholesale_portal', name: 'Wholesale Partner Portal preview', where: 'Sidebar (after a reload)', what: 'The wholesale landing, handwritten invitation codes, applications and review queue, with made-up data. No login, price, account or order is created.' },
     ]);
     const SALES_GROWTH_GROUP = { label: 'Sales & Growth', color: '#6a7f3f', collapsible: true, pages: [
       { id: 'salesCommandPanel',   label: 'Growth Command Center' },
@@ -599,7 +620,36 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
       { id: 'salesNextActionPanel',     label: 'Next-Best-Action' },
       { id: 'salesReplyLabPanel',       label: 'Reply Triage Lab' },
     ]};
+    // (the page lists below are kept in step with the page modules by tests/specs/preview-wiring.spec.js)
+    const MARKETING_CC_GROUP = { label: 'Marketing', color: '#8a5a8f', collapsible: true, pages: [
+      { id: 'mccCommandPanel',    label: 'Marketing Command Center' },
+      { id: 'mccCalendarPanel',   label: 'Campaign Calendar' },
+      { id: 'mccLibraryPanel',    label: 'Content Library' },
+      { id: 'mccQueuePanel',      label: 'Drafts & Approvals' },
+      { id: 'mccAudiencesPanel',  label: 'Audiences' },
+      { id: 'mccAttributionPanel',label: 'Attribution' },
+      { id: 'mccUgcPanel',        label: 'Reviews & UGC Permission' },
+      { id: 'mccSupportPanel',    label: 'Support Workspace' },
+      { id: 'mccAgentsPanel',     label: 'Marketing Agents' },
+      { id: 'mccLaunchPanel',     label: 'Marketing Launch Gate' },
+    ]};
+    const CUSTOMER_ACCOUNTS_GROUP = { label: 'Customer Accounts', color: '#3f7f8f', collapsible: true, pages: [
+      { id: 'caLookupPanel',      label: 'Account Support Lookup' },
+      { id: 'caConsentPanel',     label: 'Consent & Access Log' },
+      { id: 'caDuplicatesPanel',  label: 'Duplicates & Merge Escalation' },
+      { id: 'caChecklistPanel',   label: 'Accounts Setup Checklist' },
+    ]};
+    const WHOLESALE_PORTAL_GROUP = { label: 'Wholesale Portal', color: '#8f6a3f', collapsible: true, pages: [
+      { id: 'wpLandingPanel',     label: 'Wholesale Landing Preview' },
+      { id: 'wpInvitationsPanel', label: 'Wholesale Invitations' },
+      { id: 'wpReviewPanel',      label: 'Wholesale Applications' },
+      { id: 'wpRolesAuditPanel',  label: 'Partner Roles & Audit' },
+      { id: 'wpDecisionsPanel',   label: 'Wholesale Owner Decisions' },
+    ]};
     if (salesGrowthOn()) SIDEBAR_GROUPS.push(SALES_GROWTH_GROUP);
+    if (marketingCcOn()) SIDEBAR_GROUPS.push(MARKETING_CC_GROUP);
+    if (customerAccountsOn()) SIDEBAR_GROUPS.push(CUSTOMER_ACCOUNTS_GROUP);
+    if (wholesalePortalOn()) SIDEBAR_GROUPS.push(WHOLESALE_PORTAL_GROUP);
     if (backupsPageOn()) { const ops = SIDEBAR_GROUPS.find(g => g.label === 'Operations'); if (ops) ops.pages.push({ id: 'backupsPanel', label: 'Backups & Printouts' }); }
     if (storeCampaignsOn()) { const sales = SIDEBAR_GROUPS.find(g => g.label === 'Sales'); if (sales) sales.pages.push({ id: 'storeCampaignsPanel', label: 'Store Campaigns' }); }
     if (customerEmailsOn()) { const sales = SIDEBAR_GROUPS.find(g => g.label === 'Sales'); if (sales) sales.pages.push({ id: 'customerEmailsPanel', label: 'Customer Emails' }); }
@@ -1116,5 +1166,5 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
   // (a status, a category, a table name). Without a prototype, a value such as
   // "constructor" or "__proto__" finds nothing instead of a built-in function.
   [STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_FACE, THEME_NAME, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, GO_TO, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, ITEM_TYPE_LABELS, NIGHTLY_PAGES, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, INQ_STATUS_LABELS, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_CATEGORY_LABELS].forEach(o => Object.setPrototypeOf(o, null));
-  return { RET_ORDER_CAP, ROW_CAP, STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_ORDER, THEME_FACE, THEME_NAME, EMPTY_ICONS, SIDEBAR_GROUPS, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, HELP, GO_TO, ACTIVITY_PAGE_SIZE, RECORD_TITLE_KEYS, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, ITEM_TYPE_LABELS, NIGHTLY_PAGES, DB_STEPS, APPLE_CAL_HINT, CAL_COLORS, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, PO_EDITABLE, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, AGENT_REGISTRY, AGENT_STALE_AFTER_HOURS, INQ_STATUS_LABELS, INQ_ANSWERED_CAP, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_LINK_TYPES, DOCUMENT_CATEGORY_LABELS, salesGrowthOn, scanShipmentOn, reorderPlanningOn, reportExportOn, invoicePreviewOn, recoveryDrillOn, savedViewsOn, cycleCountOn, partialReceivingOn, supplierScorecardOn, supplierDocsOn, supplierDocsStoreOn, invoicePaymentsOn, moneyMatchOn, productImportOn, attentionFeedOn, dropoffOn, agentDiaryOn, realProfitOn, channelMoneyOn, SWITCH_EVERYONE, sharedSettingsOn, orderCostsOn, incidentCloseOn, batchLabelsOn, orderBatchesOn, orderStockOn, orderChannelsOn, moneyIssuesOn, taxRatesOn, receivingStoreOn, orderSlipsOn, backupsPageOn, newLookOn, LOOK_CHOICES, reconcileOn, opsWatchOn, PREVIEW_SWITCHES, reportVersionsOn, storeCampaignsOn, receiptReaderOn, contentHelperOn, customerEmailsOn, emailSendingOn, mySettingsOn, handoffHandledOn, reviewInboxOn, reviewStoreOn, customersFirstOn, launchPageOn, askBoxOn, peoplePageOn, adminChangesOn, backupStatusOn, revenueNoteOn };
+  return { RET_ORDER_CAP, ROW_CAP, STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_ORDER, THEME_FACE, THEME_NAME, EMPTY_ICONS, SIDEBAR_GROUPS, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, HELP, GO_TO, ACTIVITY_PAGE_SIZE, RECORD_TITLE_KEYS, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, ITEM_TYPE_LABELS, NIGHTLY_PAGES, DB_STEPS, APPLE_CAL_HINT, CAL_COLORS, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, PO_EDITABLE, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, AGENT_REGISTRY, AGENT_STALE_AFTER_HOURS, INQ_STATUS_LABELS, INQ_ANSWERED_CAP, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_LINK_TYPES, DOCUMENT_CATEGORY_LABELS, salesGrowthOn, marketingCcOn, customerAccountsOn, wholesalePortalOn, scanShipmentOn, reorderPlanningOn, reportExportOn, invoicePreviewOn, recoveryDrillOn, savedViewsOn, cycleCountOn, partialReceivingOn, supplierScorecardOn, supplierDocsOn, supplierDocsStoreOn, invoicePaymentsOn, moneyMatchOn, productImportOn, attentionFeedOn, dropoffOn, agentDiaryOn, realProfitOn, channelMoneyOn, SWITCH_EVERYONE, sharedSettingsOn, orderCostsOn, incidentCloseOn, batchLabelsOn, orderBatchesOn, orderStockOn, orderChannelsOn, moneyIssuesOn, taxRatesOn, receivingStoreOn, orderSlipsOn, backupsPageOn, newLookOn, LOOK_CHOICES, reconcileOn, opsWatchOn, PREVIEW_SWITCHES, reportVersionsOn, storeCampaignsOn, receiptReaderOn, contentHelperOn, customerEmailsOn, emailSendingOn, mySettingsOn, handoffHandledOn, reviewInboxOn, reviewStoreOn, customersFirstOn, launchPageOn, askBoxOn, peoplePageOn, adminChangesOn, backupStatusOn, revenueNoteOn };
 });

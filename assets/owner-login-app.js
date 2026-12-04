@@ -84,7 +84,7 @@
       nightlyOverall,
     } = window.HE.helpers;
     // @@ EXT15 modules: created in dependency order (assets/app/*.js; see docs/ops/APPLICATION_MODULE_MAP_EXT15.md)
-    const { RET_ORDER_CAP, ROW_CAP, STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_ORDER, THEME_FACE, THEME_NAME, EMPTY_ICONS, SIDEBAR_GROUPS, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, HELP, GO_TO, ACTIVITY_PAGE_SIZE, RECORD_TITLE_KEYS, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, ITEM_TYPE_LABELS, NIGHTLY_PAGES, DB_STEPS, APPLE_CAL_HINT, CAL_COLORS, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, PO_EDITABLE, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, AGENT_REGISTRY, AGENT_STALE_AFTER_HOURS, INQ_STATUS_LABELS, INQ_ANSWERED_CAP, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_LINK_TYPES, DOCUMENT_CATEGORY_LABELS, salesGrowthOn, scanShipmentOn, reorderPlanningOn, reportExportOn, invoicePreviewOn, recoveryDrillOn, savedViewsOn, cycleCountOn, partialReceivingOn, supplierScorecardOn, supplierDocsOn, supplierDocsStoreOn, invoicePaymentsOn, moneyMatchOn, productImportOn, attentionFeedOn, dropoffOn, agentDiaryOn, realProfitOn, channelMoneyOn, SWITCH_EVERYONE, sharedSettingsOn, orderCostsOn, incidentCloseOn, batchLabelsOn, orderBatchesOn, orderStockOn, orderChannelsOn, moneyIssuesOn, taxRatesOn, receivingStoreOn, orderSlipsOn, backupsPageOn, LOOK_CHOICES, reconcileOn, opsWatchOn, PREVIEW_SWITCHES, reportVersionsOn, storeCampaignsOn, receiptReaderOn, contentHelperOn, customerEmailsOn, emailSendingOn, mySettingsOn, handoffHandledOn, reviewInboxOn, reviewStoreOn, customersFirstOn, launchPageOn, askBoxOn, peoplePageOn, adminChangesOn, backupStatusOn, revenueNoteOn } = HE.modules.create('he-config', {  });
+    const { RET_ORDER_CAP, ROW_CAP, STOCK_FN_FLAGS, FLAG_DEPENDS, THEME_ORDER, THEME_FACE, THEME_NAME, EMPTY_ICONS, SIDEBAR_GROUPS, ICON_PATHS, SEARCH_INDEX, BUSINESS_RULE_CONFIG_KEY, BUSINESS_RULE_UNIT_LABELS, INVENTORY_BUCKET_LABELS, RETURN_STATUS_LABELS, RETURN_REASON_LABELS, RETURN_CONDITION_LABELS, RETURN_DISPOSITION_LABELS, EXPENSE_CATEGORY_LABELS, HELP, GO_TO, ACTIVITY_PAGE_SIZE, RECORD_TITLE_KEYS, ROLE_LABELS, ACTIVITY_AREA_LABELS, PANEL_RECORD_TABLE, RECORD_ID_ATTRS, ITEM_TYPE_LABELS, NIGHTLY_PAGES, DB_STEPS, APPLE_CAL_HINT, CAL_COLORS, SUPPLIER_TYPE_LABELS, PO_STATUS_LABELS, PAYMENT_LABELS, PO_ALLOWED_FROM, PO_EDITABLE, QC_TYPE_LABELS, QC_RESULT_LABELS, QC_SEVERITY_LABELS, RECALL_STATUS_LABELS, TASK_STATUS_LABELS, TASK_NEXT_ACTIONS, TASK_ALLOWED_FROM, AGENT_REGISTRY, AGENT_STALE_AFTER_HOURS, INQ_STATUS_LABELS, INQ_ANSWERED_CAP, LAUNCH_BLOCKED_FLAGS, SYSTEM_MODE_LABELS, FR_STATUS_LABELS, FR_NEXT_STATUS, FR_NEXT_LABEL, DOCUMENT_LINK_TYPES, DOCUMENT_CATEGORY_LABELS, salesGrowthOn, marketingCcOn, customerAccountsOn, wholesalePortalOn, scanShipmentOn, reorderPlanningOn, reportExportOn, invoicePreviewOn, recoveryDrillOn, savedViewsOn, cycleCountOn, partialReceivingOn, supplierScorecardOn, supplierDocsOn, supplierDocsStoreOn, invoicePaymentsOn, moneyMatchOn, productImportOn, attentionFeedOn, dropoffOn, agentDiaryOn, realProfitOn, channelMoneyOn, SWITCH_EVERYONE, sharedSettingsOn, orderCostsOn, incidentCloseOn, batchLabelsOn, orderBatchesOn, orderStockOn, orderChannelsOn, moneyIssuesOn, taxRatesOn, receivingStoreOn, orderSlipsOn, backupsPageOn, LOOK_CHOICES, reconcileOn, opsWatchOn, PREVIEW_SWITCHES, reportVersionsOn, storeCampaignsOn, receiptReaderOn, contentHelperOn, customerEmailsOn, emailSendingOn, mySettingsOn, handoffHandledOn, reviewInboxOn, reviewStoreOn, customersFirstOn, launchPageOn, askBoxOn, peoplePageOn, adminChangesOn, backupStatusOn, revenueNoteOn } = HE.modules.create('he-config', {  });
     // Nov 30 (behind revenueNoteOn, off): today's revenue rule said next to each revenue figure. Text only;
     // no figure changes (launch plan must-have 5; docs/ops/REVENUE_REPORTING_PROPOSAL_2026-11-29.md).
     const REVENUE_RULE_NOTE = "today's rule: includes sales tax and unpaid orders; partly refunded orders may count in full";
@@ -1806,6 +1806,43 @@
         host.replaceChildren(h('section', { class: 'salesPage', 'data-state': 'ERROR' },
           h('h2', { class: 'salesTitle' }, title), h('p', { class: 'salesState', 'data-state': 'ERROR' }, 'This page could not load.')));
       }
+    }
+
+    // ---------- Marketing Command Center / Customer Accounts / Wholesale Portal previews (three more default-OFF flags) ----------
+    // Each preview is a set of pages built by a small module (assets/marketing/he-*-pages.js) over pure, in-memory engines with made-up data. With its flag off the
+    // page shows a plain "switched off" note and builds NOTHING. With it on, the page is still preview-only: nothing is sent, published, scheduled, spent, priced or
+    // connected, no login or account is created, and nothing is stored (a reload starts clean). The signed-in person's real role decides what each button may do.
+    // Built with the safe builder h() only (no innerHTML).
+    const PREVIEW_SETS = {
+      mcc: { flag: () => marketingCcOn(), mod: 'he-mcc-pages', title: 'Marketing', off: 'The Marketing Command Center preview is switched off. Turn it on from Feature Flags, then reload.' },
+      ca:  { flag: () => customerAccountsOn(), mod: 'he-ca-pages', title: 'Customer Accounts', off: 'The Customer Accounts support preview is switched off. Turn it on from Feature Flags, then reload.' },
+      wp:  { flag: () => wholesalePortalOn(), mod: 'he-wp-pages', title: 'Wholesale Portal', off: 'The Wholesale Partner Portal preview is switched off. Turn it on from Feature Flags, then reload.' },
+    };
+    const previewPages = {};
+    function previewSetup(key) {
+      const def = PREVIEW_SETS[key]; if (previewPages[key]) return previewPages[key];
+      const reg = (window.HE && window.HE.mcc) || {}; const mod = reg[def.mod]; if (!mod) throw new Error('preview module not loaded: ' + def.mod);
+      const ctx = {
+        h, isNode: x => x instanceof Node, role: () => currentRole(), now: () => new Date().toISOString(),
+        entropy: () => { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return a[0]; } catch (e) { return Date.now() % 10000; } },
+        announce: msg => announce(msg),
+        redraw: pageId => {
+          const host = document.getElementById(pageId); if (!host) return;
+          const had = host.contains(document.activeElement);
+          host.replaceChildren(previewPages[key].render(pageId));
+          if (had) { const t = host.querySelector('.mccTitle'); if (t) t.focus({ preventScroll: true }); }
+        },
+      };
+      previewPages[key] = mod.create(ctx); return previewPages[key];
+    }
+    function loadPreview(key, pageId) {
+      const host = document.getElementById(pageId); if (!host) return;
+      const def = PREVIEW_SETS[key]; const reg = (window.HE && window.HE.mcc) || {};
+      const dom = reg['he-mcc-dom'] ? reg['he-mcc-dom'].make(h) : null;
+      const shell = (state, note) => { host.replaceChildren(dom ? dom.shell(pageId, def.title, state, note) : h('section', { class: 'mccPage', 'data-state': state }, h('h2', null, def.title), h('p', null, note))); };
+      if (!def.flag()) { shell('DISABLED', def.off); return; }
+      try { host.replaceChildren(previewSetup(key).render(pageId)); }
+      catch (err) { shell('ERROR', 'This page could not load.'); }
     }
 
     // ---------- Sales outreach workbench (on Sales Approvals; behind salesGrowthOn)
@@ -8067,6 +8104,25 @@
       salesMeetingPanel:        [() => loadSales('salesMeetingPanel')],
       salesSampleOsPanel:       [() => loadSales('salesSampleOsPanel')],
       salesAgentLabPanel:       [() => loadSales('salesAgentLabPanel')],
+      mccCommandPanel: [() => loadPreview('mcc', 'mccCommandPanel')],
+      mccCalendarPanel: [() => loadPreview('mcc', 'mccCalendarPanel')],
+      mccLibraryPanel: [() => loadPreview('mcc', 'mccLibraryPanel')],
+      mccQueuePanel: [() => loadPreview('mcc', 'mccQueuePanel')],
+      mccAudiencesPanel: [() => loadPreview('mcc', 'mccAudiencesPanel')],
+      mccAttributionPanel: [() => loadPreview('mcc', 'mccAttributionPanel')],
+      mccUgcPanel: [() => loadPreview('mcc', 'mccUgcPanel')],
+      mccSupportPanel: [() => loadPreview('mcc', 'mccSupportPanel')],
+      mccAgentsPanel: [() => loadPreview('mcc', 'mccAgentsPanel')],
+      mccLaunchPanel: [() => loadPreview('mcc', 'mccLaunchPanel')],
+      caLookupPanel: [() => loadPreview('ca', 'caLookupPanel')],
+      caConsentPanel: [() => loadPreview('ca', 'caConsentPanel')],
+      caDuplicatesPanel: [() => loadPreview('ca', 'caDuplicatesPanel')],
+      caChecklistPanel: [() => loadPreview('ca', 'caChecklistPanel')],
+      wpLandingPanel: [() => loadPreview('wp', 'wpLandingPanel')],
+      wpInvitationsPanel: [() => loadPreview('wp', 'wpInvitationsPanel')],
+      wpReviewPanel: [() => loadPreview('wp', 'wpReviewPanel')],
+      wpRolesAuditPanel: [() => loadPreview('wp', 'wpRolesAuditPanel')],
+      wpDecisionsPanel: [() => loadPreview('wp', 'wpDecisionsPanel')],
       salesAuditPanel:          [() => loadSales('salesAuditPanel')],
       salesBriefsPanel:         [() => loadSales('salesBriefsPanel')],
       salesPriorityPanel:       [() => loadSales('salesPriorityPanel')],
