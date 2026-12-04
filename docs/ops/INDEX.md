@@ -24,11 +24,14 @@ This page lists the ones to read **first**, by topic, and (generated, below) the
 | `TEST_ORDER_CHECKLIST.md` | The fake-card test order and the one real small order |
 | `LAUNCH_DAY_ROLLBACK_PRACTICE.md` | Going back to the previous version in minutes |
 | `LAUNCH_DAY_CHECKLIST.md` | The launch day itself |
+| `OPEN_ITEMS_2026-12-04.md` | What got done the night of Dec 3–4 and exactly what is left, counted, with who does it |
+| `PROJECT_AUDIT_2026-12-04.md` | The whole-project audit: ratings, unfinished and forgotten items, opinion, ideas |
 
 ## 2. Owner sittings (one page each, in the order done)
 
 `OWNER_PREFLIGHT_MORNING_PACKET.md` (the read-only morning and the safest way to stop orders) ·
 `OWNER_PREFLIGHT_L1_QUERY_C.md` · `OWNER_PREFLIGHT_L2_STOCK_SESSION.md` · `OWNER_PREFLIGHT_L4_L5_DATABASE_SITTINGS.md`.
+To do next: `OWNER_PREFLIGHT_L9_DRILLS.md` (rollback practice and backup restore drill) and `OWNER_LIVE_CHECKS_SHEET.md` (the old half-done live checks).
 Decisions already made by the owner: `OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md` and `OWNER_DECISION_2026-11-29_STOCK_WHEN_PAID.md`.
 
 ## 3. What is installed in production, and how to go back
@@ -54,6 +57,8 @@ The machine-checked status of each step is `STATUS_MANIFEST_EXT14.json`.
 | `AUTH_SESSION_SECURITY_EXT18.md` | Sign-in and sessions |
 | `DATABASE_SECURITY_EXT18.md` | Who can read and write what in the database |
 | `PERFORMANCE_AND_RESOURCES.md` | Size and speed notes |
+| `PERFORMANCE_MEASUREMENT_2026-12-04.md` | First load-time measurement, the size budget, and the 5-minute phone test |
+| `MONITORING_SETUP_GUIDE.md` | A free uptime alert and the providers' status pages, step by step |
 
 The tests are described in `tests/README.md` (top of the repository).
 
