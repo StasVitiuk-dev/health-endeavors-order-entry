@@ -156,11 +156,11 @@ Run by the owner by hand in the SQL Editor on Wed Dec 2 (about 12:00 to 12:06 PM
 | Area | Colour | Why |
 |---|---|---|
 | Dashboard, built and tested (non-production) | **GREEN** | every launch step written, tested on the production-shape copy and merged; runbooks for L1, L3 and L12 ready (the test order runbook tested 31/31) |
-| Production install chain (L1 → L11) | **YELLOW** | nothing installed yet; 8 short owner sittings Dec 1–8 with one spare day (Sat Dec 5); L1 is today |
+| Production install chain (L1 → L11) | **YELLOW** | *(updated Dec 4)* the database side is installed with every switch off (L1, L2, L4, L5 done Dec 2); left: L9 drills, then L10–L11 once the Shopify store exists (L8); one spare day (Sat Dec 5) |
 | Store launch on Dec 12–13 | **RED** | no filling date for sellable bottles; SKU and ingredient list pending; Shopify store, payments and tax registration not started. Nothing in the dashboard can make up for these |
 
-**Next 3 actions:**
-1. **Owner, today (about 30 min):** L2, the stock sitting (drafts 10, 21, 17), with the chat open. L1 is done (section 7).
-2. **Owner, today:** ask the lab for the **filling date** and the final ingredient list, and the partner for the
+**Next 3 actions** *(as written Dec 1; L1, L2, L4, L5 have since been done; current open owner items on Dec 4: L6 accountant and tax registration, L7 product facts, L8 Shopify payments)*:
+1. ~~Owner, today (about 30 min): L2, the stock sitting~~ **done Dec 2** (section 7).
+2. **Owner:** ask the lab for the **filling date** and the final ingredient list, and the partner for the
    **SKU** (B-2, B-3). This decides whether Dec 12–13 holds.
 3. **Owner, by Fri Dec 4:** start **Shopify Payments** (B-4). The Rollo test (L3) fits any evening before Dec 7.
