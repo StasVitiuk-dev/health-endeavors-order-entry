@@ -110,6 +110,8 @@ if (window.__sbLoadFailed || !window.supabase) {
   }
   function hideError(el){ el.hidden = true; }
   function money(n){ return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+  // Whole cents (Dec 4): 0.1 + 0.2 is 0.30000000000000004 in floating point and the orders table keeps the number it is sent.
+  function cents(n){ return Math.round((Number(n) || 0) * 100) / 100; }
 
   let itemNoteSeq = 0;
   function makeItemRow(){
@@ -145,9 +147,9 @@ if (window.__sbLoadFailed || !window.supabase) {
 
   function recalcTotals(){
     const items = getItems();
-    const subtotal = items.reduce((sum, i) => sum + i.line_total, 0);
-    const ship = parseFloat(shippingTotal.value) || 0;
-    const tax = parseFloat(taxTotal.value) || 0;
+    const subtotal = cents(items.reduce((sum, i) => sum + i.line_total, 0));
+    const ship = cents(parseFloat(shippingTotal.value) || 0);
+    const tax = cents(parseFloat(taxTotal.value) || 0);
     subtotalOut.textContent = money(subtotal);
     totalOut.textContent = money(subtotal + ship + tax);
   }
@@ -354,10 +356,10 @@ if (window.__sbLoadFailed || !window.supabase) {
       const items = getItems().filter(i => i.product_name && i.quantity > 0);
       if (items.length === 0) throw new Error('Add at least one item with a name and quantity.');
 
-      const subtotal = items.reduce((sum, i) => sum + i.line_total, 0);
-      const ship = parseFloat(shippingTotal.value) || 0;
-      const tax = parseFloat(taxTotal.value) || 0;
-      const total = Math.round((subtotal + ship + tax) * 100) / 100;
+      const subtotal = cents(items.reduce((sum, i) => sum + i.line_total, 0));
+      const ship = cents(parseFloat(shippingTotal.value) || 0);
+      const tax = cents(parseFloat(taxTotal.value) || 0);
+      const total = cents(subtotal + ship + tax);
 
       const orderPayload = {
         source: 'manual',
