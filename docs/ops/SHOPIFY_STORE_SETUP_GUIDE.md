@@ -25,7 +25,7 @@ Order: do the sections in this order. Each is 10–20 minutes. Stop after any se
 
 1. Shopify admin → **Settings** (bottom left) → **General** (or "Store details").
 2. **Store name:** the brand name customers see.
-3. **Store contact email:** **`orders@healthendeavors.net`** (owner decision Dec 3; it is active). When `support@` is active, change it to that
+3. **Store contact email:** **`orders@ (on the business domain)`** (owner decision Dec 3; it is active). When `support@` is active, change it to that
    (`BUSINESS_EMAIL_PLAN.md`).
    **Nov 30:** the current one is a personal address, and Shopify says this email "may be visible to customers through
    your policies". Change it to the business address before the store opens (section I, step 5).
@@ -125,7 +125,7 @@ Decide P5–P7 in the store policy drafts first.
 
 1. **Settings → Checkout:** customer contact = **email**; "Show a sign-up option at checkout" **on**, box
    **unchecked** by default (marketing only with consent); require first and last name.
-2. **Settings → Notifications:** sender email = `orders@healthendeavors.net` (then **Authenticate** the domain, `EMAIL_SENDER_SETTINGS_GUIDE.md` step 4); open "Order confirmation" and "Shipping
+2. **Settings → Notifications:** sender email = `orders@ (on the business domain)` (then **Authenticate** the domain, `EMAIL_SENDER_SETTINGS_GUIDE.md` step 4); open "Order confirmation" and "Shipping
    confirmation" and check the logo and store name look right. Change no other templates for launch.
 3. **Settings → Users and permissions:** each person gets their own login; nobody shares the owner's.
 
