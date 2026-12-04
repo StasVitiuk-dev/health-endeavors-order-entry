@@ -10,7 +10,7 @@ How to read the columns: **Done** = built as a local, preview-only engine or pag
 | ID | Item | Files | Done | Tested | Blocked / deferred | Owner approval needed | Next action |
 |---|---|---|---|---|---|---|---|
 | A01 | Governance: role matrix, forbidden actions, kill switches, fingerprinted approvals, "approved = by hand" | `assets/marketing/he-mcc-governance.js` | Yes | `mcc-governance.spec.js` | none | G13 who approves (owner only today) | none |
-| A02 | Tamper-evident audit trail (every action and refusal) | `assets/marketing/he-mcc-audit.js` | Yes | `mcc-governance.spec.js` | Saved only in memory (G12) | G12 where the trail is stored | Draft a reviewed storage design when asked |
+| A02 | Tamper-evident audit trail (every action and refusal) | `assets/marketing/he-mcc-audit.js` | Yes | `mcc-governance.spec.js` | Saved only in memory (G12) | G12 where the trail is stored | Design written (`MCC_STORAGE_DESIGN.md`, PROPOSED); SQL follows your answer to G12 |
 | A03 | Agent registry: 14 helpers, purpose, inputs, outputs, owner, schedule (inactive), approval gate, state, history, kill, retry | `assets/marketing/he-mcc-registry.js` | Yes | `mcc-registry.spec.js` | Scheduled runs not built (G11); providers `UNCONFIGURED` | Enable each helper by hand; G11, G15 | none |
 | A04 | Draft-only job catalogue: 17 job types (calendar, campaign plan, welcome / abandoned-cart / post-purchase / win-back emails, SEO and product feed, review triage, attribution, support triage, launch readiness, order sync, inventory, customer notices, backup and recovery, claims, supervision) | `assets/marketing/he-mcc-jobs.js` | Yes | `mcc-jobs.spec.js` | Needs approved facts (G01), claims (G02), real data sources | G01, G02, G03 | Owner supplies facts; re-run drafts |
 | A05 | Draft queue: idempotency, retries 5 / 15 / 60 min, dead letter, review, approve, request changes, "done by hand" | `assets/marketing/he-mcc-queue.js` | Yes | `mcc-queue.spec.js` | Consent for use is never assumed (G06) | G06 | none |
@@ -108,7 +108,7 @@ Run all of them with `npm test` (the Marketing, Customer Accounts and Wholesale 
 
 1. **You: decide D01 (Shopify plan and B2B eligibility) and D04 (how the invitation codes work), then G01 to G03 (product facts, claims list, prices and offers).** Almost everything else is waiting on these.
 2. **Website project: build the real `/wholesale` page and the server-side gate with rate limits and the invitation list, using `WP_WEBSITE_INTERFACE_CONTRACT.md`** (D05, D14, D15, D18, D19). This is the first real piece, and it needs its own approved task.
-3. **A reviewed storage design** for drafts, approvals, invitations and the audit trail (G12), as a draft SQL file with tests and rollback that you review before anything is run.
+3. **A reviewed storage design** for drafts, approvals and the audit trail (G12): the design page is written (`MCC_STORAGE_DESIGN.md`, PROPOSED). The draft SQL file, test and rollback come after you answer its five questions; wholesale invitations wait for D01, D04 and D05.
 
 ## 10. Self-review against your instructions (Dec 3, morning)
 
@@ -137,7 +137,7 @@ Each instruction you gave, where it is met, and what is honestly still open. "Me
 
 **Gaps found and what was done about them:** (1) the first draft of the pages printed some lists as object text and reused page ids: found by the browser tests, fixed, and the stand-in DOM now behaves exactly like the real builder so it cannot hide that again; (2) secondary buttons were unreadable under the optional look themes: fixed with the dashboard's own button classes; (3) a step on a finished onboarding could not be un-ticked: found by the tests, fixed in the engine; (4) the documents and the engines could drift apart: two tests now compare the decision list (D01 to D23) and the checklist (C01 to C16) with their documents.
 
-**Still open, honestly:** a human keyboard and screen-reader pass (G18); the real website page and server-side gate (D05); a reviewed storage design (G12); every owner decision in the three lists; and the full-suite result from GitHub on the draft pull request (the section "CI" below is filled in when it finishes).
+**Still open, honestly:** a human keyboard and screen-reader pass (G18); the real website page and server-side gate (D05); a reviewed storage design (G12; design page written, SQL waits for your answers); every owner decision in the three lists; and the full-suite result from GitHub on the draft pull request (the section "CI" below is filled in when it finishes).
 
 ## 11. Whole-suite result (Dec 3, local run on the computer-size project)
 
