@@ -86,3 +86,24 @@ Send-ready email with these and the open sales tax questions (Nov 30): `ACCOUNTA
 
 **Importing a refund status is not issuing a refund.** The dashboard never refunds, charges or moves money; refunds
 are done in Shopify by the owner. The importer only reads what Shopify already did.
+
+## 6. Recommendation and what is needed (Dec 4, 2026; from the project audit, item B4)
+
+Claude's suggestion, for the owner to accept or change. Nothing below has been started.
+
+**For launch (Dec 13):**
+1. **Turn on the label** (Feature Flags → **Revenue: show what it includes**, `he_revenue_note`) **before the first real order.** It
+   changes no figure (proven by `revenue-note-ext30.spec.js`); it only makes every revenue figure say what it includes. This is the
+   option the launch plan already allows (must-have 5), and it is a switch you can turn off again.
+2. **Send the accountant questions** (`ACCOUNTANT_QUESTIONS_2026-11-30.md`, launch item **L6**, due Dec 3): questions 6 and 7 there are the
+   revenue ones (refund month; what gross sales includes). Section 5 above has the other three (pending and authorized orders; partly
+   paid; Shopify as the source of truth for refunds). One short answer each is enough.
+3. **Until the answers arrive, call the revenue figures "orders placed", not accounting figures.** Do not give them to a tax preparer as revenue.
+
+**After launch (needs your explicit approval; money logic is on the "ask first" list in `CLAUDE.md`):**
+4. When the accountant has answered, approve section 4, steps 1 to 3 (save the refunded amount; the four figures behind a switch that is off;
+   tests written first from the worked examples above). I build them behind the off switch and show you both rules side by side before you choose.
+   Reversible: switch off = today's rule.
+
+**Where this stands (Dec 4):** the label is built and off; the accountant questions are written and not yet sent; no rule has changed.
+**What I need from you:** (a) your yes to turn on the label before the first real order, (b) the accountant's answers, (c) later, your approval of step 4.
