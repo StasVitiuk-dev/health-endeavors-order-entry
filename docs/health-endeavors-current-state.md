@@ -240,6 +240,8 @@ Labels: **CURRENT** (verified in a repository or workspace) · **REPORTED** (fro
 
 **CURRENT (Dec 3, 2026):** branch `claude/mcc-foundation` (no pull request yet) holds three preview-only workstreams, each behind its own switch that is OFF and each using made-up data only: the Marketing Command Center, the Customer Accounts support views and the Wholesale Partner Portal preview. Nothing is connected, sent, saved or deployed. Guide: `docs/ops/MCC_OWNER_GUIDE.md`; traceable list: `docs/ops/MCC_HANDOFF_CHECKLIST.md`.
 
+**CURRENT (Dec 3, 2026, morning):** #190 (four business email addresses) and #191 (Illinois sales tax registration guide) are merged, docs only. Next for the owner: start the Illinois registration (Fri Dec 4 or sooner), then Shopify Payments, with Claude.
+
 **CURRENT (Nov 26, 2026, late evening):** open for the owner: #130 (Returns, Recalls, Quality Checks and
 Inventory keep what is being typed) and #131 (tests only: fresh per-file times so GitHub's three test
 groups are even), plus this notes PR. Purchase Orders (same helper) follow #130.
