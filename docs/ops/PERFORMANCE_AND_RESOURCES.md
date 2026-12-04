@@ -1,5 +1,7 @@
 # Performance and browser resources
 
+> **Load time (Dec 4, 2026):** first measurement and a size budget: `PERFORMANCE_MEASUREMENT_2026-12-04.md` (lab numbers; a real-phone check is still open).
+
 **Status:** CURRENT (2026-10-06, extension 4, workstreams AG and AH). Measured on the mocked backend (no network delay) on the session's container. These are the page's own costs, not Supabase timings.
 
 | Check | Result | Test |
