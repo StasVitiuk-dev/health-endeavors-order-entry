@@ -353,6 +353,7 @@ if (window.__sbLoadFailed || !window.supabase) {
       const { data: { user } } = await sb.auth.getUser();
       if (!user) throw new Error('You have been signed out — please sign in again.');
 
+      if (!document.getElementById('customerName').value.trim()) throw new Error('Type the customer or store name (spaces alone do not count).');
       const items = getItems().filter(i => i.product_name && i.quantity > 0);
       if (items.length === 0) throw new Error('Add at least one item with a name and quantity.');
 

@@ -590,3 +590,20 @@ test('the saved subtotal, shipping, tax and total are whole cents (no 0.30000000
   expect(o.subtotal).toBe(0.3);
   expect(o.total).toBe(0.6);
 });
+
+// Dec 4: a customer name of only spaces passes the browser's "required" check; it must not save an order with a blank customer.
+test('a customer name of only spaces is refused, and nothing is saved', async ({ page, backend }) => {
+  setup(backend);
+  await signIn(page);
+  await fillOrder(page);
+  await page.fill('#customerName', '    ');
+  await save(page);
+  await expect(page.locator('#formMsg')).toBeVisible();
+  await expect(page.locator('#formMsg')).toContainText(/customer|store name/i);
+  expect(inserts(backend, 'orders')).toHaveLength(0);
+  expect(backend.tables.orders).toHaveLength(0);
+  // the button is usable again and a real name saves
+  await page.fill('#customerName', 'SYNTHETIC Walk-in');
+  await save(page);
+  await expect(page.locator('#successMsg')).toContainText('Saved — order M-');
+});
