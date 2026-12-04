@@ -56,18 +56,20 @@ Columns: 1 built · 2 verified locally (tests on throwaway copies) · 3 verified
 
 | R | What | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 blocked by |
 |---|---|---|---|---|---|---|---|---|---|
-| R1 | Receive a purchase order all at once (`receive_purchase_order`) | yes | yes | yes (database suite) | page side and the draft file yes; function no | **no** | no (switch row not yet there) | no | Query C, then drafts 10 and 21 (item 20) |
-| R2 | Recall quarantine all at once | yes | yes | yes | as R1 | **no** | no | no | as R1 |
-| R3 | Restock a return all at once | yes | yes | yes | as R1 | **no** | no | no | as R1; the partial-returns rules (drafts 40) |
-| R4 | Stock adjustment all at once | yes | yes | yes | as R1 | **no** | no | no | as R1 |
-| R5 | Delete an unused product all at once | yes | yes | yes | as R1 | **no** | no | no | as R1 |
+| R1 | Receive a purchase order all at once (`receive_purchase_order`) | yes | yes | yes (database suite) | page side and the draft file yes; function no | **yes (Dec 2, owner's checks matched)** | no (the switch is installed, off) | no | installed Dec 2; waits for the switch to be turned on and the test order (L12) |
+| R2 | Recall quarantine all at once | yes | yes | yes | as R1 | **yes (Dec 2, owner's checks matched)** | no (switches off) | no | as R1 |
+| R3 | Restock a return all at once | yes | yes | yes | as R1 | **yes (Dec 2, owner's checks matched)** | no (switches off) | no | as R1; the partial-returns rules (drafts 40) |
+| R4 | Stock adjustment all at once | yes | yes | yes | as R1 | **yes (Dec 2, owner's checks matched)** | no (switches off) | no | as R1 |
+| R5 | Delete an unused product all at once | yes | yes | yes | as R1 | **yes (Dec 2, owner's checks matched)** | no (switches off) | no | as R1 |
 | R6 | Database text shown as plain text everywhere | yes | yes | yes (`dom-sinks` gate) | yes (#36) | n/a | live | REPORTED (live check after #36, Nov 23) | — |
 | R7 | Supabase library pinned with an integrity hash | yes | yes | yes | yes (#36) | n/a | live | REPORTED (as R6) | — |
 | R8 | Real products entered (exact codes) | import tool yes | yes | yes | tool yes | n/a | tool off | no | **the product list from the lab** |
-| R9 | Shopify order sync | today's import exists (backups repository, REPORTED Sept 2026; on or off unknown); path B as drafts (78 and a read-only order program; Nov 28). Draft 42 is payouts only, never orders | drafts yes | yes | drafts yes | **no** | off (on purpose) | no | the owner's A-or-B answer; R8; R1–R4 |
+| R9 | Shopify order sync | today's import exists (backups repository, REPORTED Sept 2026; on or off unknown); path B as drafts (78 and a read-only order program; Nov 28). Draft 42 is payouts only, never orders | drafts yes | yes | drafts yes | **partly:** drafts 78 and 80 installed Dec 2; the order program, Shopify app and schedule not | off (on purpose) | no | the owner's A-or-B answer; R8; R1–R4 |
 | R10 | Customer email | no send path; tripwires | yes | yes | yes | n/a | nothing sends | — | counted complete for launch **only** while no customer email is sent at launch (**OWNER DECISION**: if real email is wanted at launch, R10 is 0: R1–R10 = 20%, weighted 3.0, and A = 40.25 → ≈ 40%) |
 
 Count under rule 3: **3 of 10** (R6, R7, R10 as above) = 30%.
+
+> **Update, Dec 4, 2026 (no percentage moves):** column 5 for R1–R5 now reads "yes": the owner installed drafts 10, 21 and 17 on Dec 2 (`LAUNCH_CRITICAL_CHECKLIST.md` section 7). Under rule 3 an R item is complete only when exercised end to end in production (column 7); every switch is still off, so the count stays 3 of 10 and the totals do not change.
 
 ## What moved tonight, and what did not
 

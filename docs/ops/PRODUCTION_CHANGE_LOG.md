@@ -6,6 +6,45 @@ Only changes that are already applied are recorded here. Fixes that are still wa
 
 Fingerprints are the first 16 characters of the file's SHA-256 (`sha256sum <file> | cut -c1-16`), as in `sql-review/START_HERE_GUIDED_RUNS.md`. The five entries of Nov 26–27 were added on Nov 27 (evening) from the evidence already in `PROJECT_RECORD.md` and the review items; until then this log held only the Oct 18 round.
 
+## 2026-12-02 · Stock, request-key and Shopify-order database steps (drafts/10) (drafts/21) (drafts/17) (drafts/76) (drafts/19) (drafts/27) (drafts/78) (drafts/80), all switches off
+
+*Added Dec 4, 2026 from the owner's dated evidence in `LAUNCH_CRITICAL_CHECKLIST.md` section 7 (L2, L4, L5); this entry was missing from the log until now. Nothing below is new work: it records what the owner already did.*
+
+**Approved and run by:** the owner, by hand in the Supabase SQL Editor, one file at a time, checking each answer against the runbook before the next (Wed Dec 2, 2026, Central: L2 1:24–1:27 PM, L4 1:30–1:36 PM, L5 1:40–1:42 PM). Claude prepared and tested the files and read the owner's pasted answers; Claude ran nothing against production.
+
+**Found by / what the fix does:** the launch fixes R1–R5 and the Shopify-order path (the launch plan and the owner's Nov 29 decisions) need these database pieces. They add the six stock functions and their five off-switches (drafts 10, 21), the purchase-order guard (17), stock per order (76), request keys on 22 tables with their switch off (19, 27), the save-a-Shopify-order-once function (78) and the stock-when-paid function (80). No order, stock number or customer record is read, changed or imported by any of them while the switches and Shopify Order Sync are off.
+
+**Tested before:** each file on the throwaway production-shape database (drafts 10/21/17: `production_shape_install_test.sh` 36/36; draft 76: `order_stock_moves_test.sh`; drafts 78/80: program 59/59, rehearsal 55/55, `paid_order_stock_test.mjs` 44/44) and in CI; precondition on the day: Query C version 4 answered CLEAR, the nightly backup was green (checklist section 7).
+
+**Exact SQL:** the files as they stood on `main` on Dec 2, run unchanged (nothing was typed by hand). Draft 10's own fingerprint check matched.
+
+```sql
+-- docs/ops/sql/drafts/10_DRAFT_stock_functions.sql        (fingerprint f6d9c2c8be690710eeb721041f6779d9)
+-- docs/ops/sql/drafts/21_DRAFT_stock_function_switches.sql (the five stock_fn_* switches, all false)
+-- docs/ops/sql/drafts/17_DRAFT_po_line_delete_guard.sql    (purchase-order guard)
+-- docs/ops/sql/drafts/76_DRAFT_order_stock_moves.sql       (stock per order)
+-- docs/ops/sql/drafts/19_DRAFT_request_keys.sql            (request keys)
+-- docs/ops/sql/drafts/27_DRAFT_request_keys_switch.sql     (request-keys switch, off)
+-- docs/ops/sql/drafts/78_DRAFT_shopify_orders.sql          (Shopify orders saved once)
+-- docs/ops/sql/drafts/80_DRAFT_paid_order_stock.sql        (stock when paid)
+```
+
+| Sitting | Drafts | Answer (as the owner pasted it) |
+|---|---|---|
+| L2 stock session | 10, 21, 17 | draft 10: 6 rows, each `false \| true \| false`; draft 21: all five switches `false`; draft 17: `1 \| false \| false \| false` |
+| L4 | 76, 19, 27 | draft 76: `3 \| true \| false \| true \| 0 \| true`; after 19 and 27: `tables_with_key` = 22 and `request_keys=false` |
+| L5 | 78, 80 | draft 78: `true \| true \| true \| false \| false \| true`; draft 80: `true \| false \| false \| true \| true` |
+
+| | |
+|---|---|
+| Result: **checked** | every answer above matched the runbook's expected answer; no warning, no error in any run; the one-row `pg_advisory_xact_lock` answer after drafts 10, 17 and 19 is normal (one installer at a time). Read by Claude from the owner's pasted answers (section 7 of the launch checklist). |
+
+**Rollback (each keeps all records):** L2: drafts 18, then 22, then 11. L4: 28, 20, 77 (a second run of 77 answers "Nothing to undo"). L5: 81, then 79; run each once.
+
+**Downtime:** none. **Dashboard impact (dashboard change):** none visible: every stock switch and the request-keys switch are off and Shopify Order Sync is off, so the dashboard behaves exactly as before.
+
+**State:** installed and verified by the owner's own checks; **not enabled and not exercised end to end** (that needs the Shopify app, the order program and the schedule, L10–L11, and the test order, L12).
+
 ## 2026-11-27 · FIX 3: visitors who are not signed in can no longer run ten owner-rights functions
 
 | | |
