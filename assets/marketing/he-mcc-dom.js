@@ -20,6 +20,14 @@
     GLOBAL_COOLDOWN: 'A pause is in effect after too many wrong tries.', WRITTEN_REFERENCE_REQUIRED: 'A written reference of at least 20 characters is required.', NOT_READY: 'It is not ready; see what is blocking it.' };
   const codeText = (c) => CODE_TEXT[c] || String(c || 'Not done').toLowerCase().replace(/_/g, ' ');
   const txt = (x) => (x == null || x === '') ? '—' : String(x);
+  const WORDS = {
+    OFF: 'Off', ENABLED_DRAFT_ONLY: 'On (drafts only)', PAUSED: 'Paused (a person must restart it)', KILLED: 'Stopped (kill switch)', DISABLED: 'Disabled (the page switch is off)',
+    UNKNOWN: 'Unknown (nothing is connected)', OK: 'OK', NEEDS_PERSON: 'Needs a person', RETRYING: 'Waiting to retry', RETRY_WAITING: 'Waiting to retry', NEVER_RUN: 'Never run',
+    MANUAL_ONLY: 'Manual only', TEMPLATE_ONLY: 'Templates only (no outside service)', UNCONFIGURED: 'Not set up',
+    DRAFT: 'Draft', BLOCKED: 'Blocked (something is missing)', IN_REVIEW: 'In review', CHANGES_REQUESTED: 'Changes requested', APPROVED_FOR_MANUAL_USE: 'Approved for a person to do by hand',
+    MARKED_DONE_BY_PERSON: 'Marked done by a person', REJECTED: 'Rejected', DISMISSED: 'Dismissed', FINDING_OPEN: 'Finding to read', FAILED: 'Failed', DEAD_LETTER: 'Gave up (needs a person)',
+    OWNER_INPUT_REQUIRED: 'Waiting for the owner', OWNER_DECISION: 'Owner decision needed', PLANNED: 'Planned', DONE: 'Done'
+  };
 
   // Returns the helper set bound to one h() builder.
   let uid = 0;   // shared by every page set, so generated ids are unique across the whole document
@@ -46,15 +54,25 @@
         const cells = []; for (const r of (rows || [])) cells.push(h('dt', null, r.k), h('dd', { 'data-label': r.label || null }, txt(r.v), r.label && LABEL_TEXT[r.label] ? h('span', { class: 'mccTag' }, ' · ' + LABEL_TEXT[r.label]) : null));
         return h('dl', { class: 'mccKv' }, cells);
       },
+      // A status code in plain words for a person who does not read code. Unknown codes still read sensibly (capital letter, spaces).
+      say(code) {
+        if (code == null || code === '') return '—';
+        const c = String(code); if (WORDS[c]) return WORDS[c];
+        return /^[A-Z][A-Z0-9_]*$/.test(c) ? c.charAt(0) + c.slice(1).toLowerCase().replace(/_/g, ' ') : c;
+      },
       list(items) { return h('ul', { class: 'mccList' }, (items || []).map(i => h('li', null, i))); },
       // A real table with a caption and header cells. cols: [{key, label}], rows: objects (primitive values only).
       table(caption, cols, rows, emptyText) {
         const body = (rows || []);
         if (!body.length) return h('p', { class: 'mccEmpty' }, emptyText || 'Nothing here yet.');
-        return h('div', { class: 'mccTableWrap', role: 'region', 'aria-label': caption, tabindex: '0' },
-          h('table', { class: 'mccTable' }, h('caption', null, caption),
-            h('thead', null, h('tr', null, cols.map(c => h('th', { scope: 'col' }, c.label)))),
-            h('tbody', null, body.map(r => h('tr', null, cols.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, txt(r[c.key])) : h('td', null, r[c.key] && nodeLike(r[c.key]) ? r[c.key] : txt(r[c.key]))))))))
+        // The hint is shown only on a phone (CSS), where a wide table scrolls sideways inside its box.
+        return h('div', { class: 'mccTableBox' },
+          h('p', { class: 'mccScrollHint' }, 'Swipe sideways to see every column.'),
+          h('div', { class: 'mccTableWrap', role: 'region', 'aria-label': caption, tabindex: '0' },
+            h('table', { class: 'mccTable' }, h('caption', null, caption),
+              h('thead', null, h('tr', null, cols.map(c => h('th', { scope: 'col' }, c.label)))),
+              h('tbody', null, body.map(r => h('tr', null, cols.map((c, i) => (i === 0 ? h('th', { scope: 'row' }, txt(r[c.key])) : h('td', null, r[c.key] && nodeLike(r[c.key]) ? r[c.key] : txt(r[c.key]))))))))
+          )
         );
       },
       // Buttons never submit a form and never use inline handlers.

@@ -45,6 +45,7 @@ for (const set of Object.keys(SETS)) {
       for (const c of FD.all(root, n => ['input', 'select', 'textarea'].includes(n.tag) && n.attrs.type !== 'checkbox')) expect(labelled.has(c.attrs.id) || !!c.attrs['aria-label'], label + 'control "' + (c.attrs.id || c.tag) + '" has a label').toBe(true);
       const text = FD.textOf(root); expect(text, label).not.toMatch(/undefined|\[object|NaN|null\b/);
       for (const t of FD.all(root, n => n.tag === 'table')) { expect(FD.all(t, n => n.tag === 'caption').length, label + 'caption').toBe(1); expect(FD.all(t, n => n.tag === 'th' && n.attrs.scope === 'col').length, label + 'column headers').toBeGreaterThan(0); }
+      const tables = FD.all(root, n => n.tag === 'table').length; expect(FD.all(root, n => n.attrs.class === 'mccScrollHint').length, label + 'every table has its phone scroll hint').toBe(tables);
       const ids = FD.all(root, n => n.attrs.id).map(n => n.attrs.id); expect(new Set(ids).size, label + 'unique ids').toBe(ids.length);
     }
   });
@@ -88,7 +89,7 @@ test('agents page: a helper that fails three times in a row is paused and asks a
   let root = pages.render('mccAgentsPanel'); const lifecycle = /Lifecycle Email Drafter/;
   expect(findBtn(root, /simulated failure for Lifecycle Email Drafter/).length).toBe(1);
   for (let i = 0; i < 3; i++) { root = pages.render('mccAgentsPanel'); findBtn(root, /simulated failure for Lifecycle Email Drafter/)[0].listeners.click[0](); }
-  const t = FD.textOf(pages.render('mccAgentsPanel')); expect(t).toMatch(/NEEDS_PERSON/); expect(t).toMatch(/simulated failure \(fixture\)/);
+  const t = FD.textOf(pages.render('mccAgentsPanel')); expect(t).toMatch(/Needs a person/); expect(t).toMatch(/simulated failure \(fixture\)/);
   expect(findBtn(pages.render('mccAgentsPanel'), /simulated failure for Lifecycle Email Drafter/).length).toBe(0);       // paused now: no more runs can be shown
   expect(findBtn(pages.render('mccAgentsPanel'), /Resume Lifecycle Email Drafter/).length).toBe(1);
   for (const role of ['manager', 'employee', 'ai_agent', 'visitor']) expect(findBtn(boot('mcc', role).pages.render('mccAgentsPanel'), /simulated failure/).length, role).toBe(0);
