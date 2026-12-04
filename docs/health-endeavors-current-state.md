@@ -238,7 +238,7 @@ Labels: **CURRENT** (verified in a repository or workspace) · **REPORTED** (fro
 
 ## 5. Active development (open PRs)
 
-**CURRENT (Dec 3, 2026):** branch `claude/mcc-foundation` (no pull request yet) holds three preview-only workstreams, each behind its own switch that is OFF and each using made-up data only: the Marketing Command Center, the Customer Accounts support views and the Wholesale Partner Portal preview. Nothing is connected, sent, saved or deployed. Guide: `docs/ops/MCC_OWNER_GUIDE.md`; traceable list: `docs/ops/MCC_HANDOFF_CHECKLIST.md`.
+**CURRENT (Dec 3, 2026):** #192 (merged by the owner on Dec 4, `main` = `f2ef2fe`) added three preview-only workstreams, each behind its own switch that is OFF and each using made-up data only: the Marketing Command Center, the Customer Accounts support views and the Wholesale Partner Portal preview. Nothing is connected, sent or saved, and the switches stay OFF. Guide: `docs/ops/MCC_OWNER_GUIDE.md`; traceable list: `docs/ops/MCC_HANDOFF_CHECKLIST.md`.
 
 **CURRENT (Dec 3, 2026, morning):** #190 (four business email addresses) and #191 (Illinois sales tax registration guide) are merged, docs only. Next for the owner: start the Illinois registration (Fri Dec 4 or sooner), then Shopify Payments, with Claude.
 
