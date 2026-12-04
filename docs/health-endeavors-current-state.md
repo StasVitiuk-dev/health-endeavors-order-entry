@@ -238,6 +238,8 @@ Labels: **CURRENT** (verified in a repository or workspace) · **REPORTED** (fro
 
 ## 5. Active development (open PRs)
 
+**CURRENT (Dec 3, 2026, morning):** #190 (four business email addresses) and #191 (Illinois sales tax registration guide) are merged, docs only. Next for the owner: start the Illinois registration (Fri Dec 4 or sooner), then Shopify Payments, with Claude.
+
 **CURRENT (Nov 26, 2026, late evening):** open for the owner: #130 (Returns, Recalls, Quality Checks and
 Inventory keep what is being typed) and #131 (tests only: fresh per-file times so GitHub's three test
 groups are even), plus this notes PR. Purchase Orders (same helper) follow #130.
