@@ -27,7 +27,7 @@ before the test orders (Dec 9). If it is late, the launch checklist's fallback a
    Save a PDF in the business folder. Selling goods requires you to have it.
 7. Tell Claude "registered". Claude then updates the records and the Shopify tax steps (`SHOPIFY_STORE_SETUP_GUIDE.md`, section F).
 
-If you get stuck, IDOR's Central Registration Division: phone 217-785-3707, email REV.CentReg@Illinois.gov (as published on the IDOR registration pages).
+If you get stuck, IDOR's Central Registration Division: phone 217-785-3707, email the registration help address on the state's page (as published on the IDOR registration pages).
 
 ## What this does not answer (still needs an accountant or the state)
 
