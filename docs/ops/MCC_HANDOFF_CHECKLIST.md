@@ -1,7 +1,7 @@
 # Handoff checklist: Marketing Command Center, Customer Accounts, Wholesale Partner Portal (Dec 3, 2026)
 
 Status: **CURRENT** · one traceable list for all three workstreams: what is **done**, what is **tested**, what is **deferred or blocked**, the **exact owner approval** needed, and the **next action**.
-Branch: `claude/mcc-foundation`. Nothing here is merged, deployed or connected. Plain-English guide: `MCC_OWNER_GUIDE.md`. Night log: `MCC_OVERNIGHT_LOG_2026-12-03.md`.
+Branch: `claude/mcc-foundation`, **merged as #192 by the owner on Dec 4 (`main` = `f2ef2fe`)**; every switch is OFF and nothing is connected. Final CI on the merged head: browser shards 1–4 green; only the informational Screenshots check was red. Plain-English guide: `MCC_OWNER_GUIDE.md`. Night log: `MCC_OVERNIGHT_LOG_2026-12-03.md`.
 
 How to read the columns: **Done** = built as a local, preview-only engine or page with made-up data. **Tested** = the automated test that covers it (counts are in section 6). **Blocked / deferred** = what cannot be done without a person or a provider. **Owner approval** = the exact thing only Stas can say yes to. **Next** = the next safe action.
 
