@@ -25,7 +25,7 @@ When someone opens a pull request, or pushes to a `claude/...` branch, GitHub ru
 | Job | When | Time limit | What |
 |---|---|---|---|
 | `static` | always | 15 min | secret scan · SQL lint (`npm run sql:lint`) · status manifest (`npm run status:check`) · docs check (`npm run docs:check`) · Node-only specs |
-| `browser` | unless the change is documentation only | 40 min × 4 shards | the full Playwright suite in 4 parts (3 until Nov 26, 2026, when one part reached 39 of its 40 minutes). Screenshot comparisons are excluded (they depend on fonts) |
+| `browser` | unless the change is documentation only | 40 min × 6 shards | the full Playwright suite in 6 parts (4 from Nov 26 to Dec 4, 2026, when each part took 19 to 23 minutes on a measured run; 3 before Nov 26, when one part reached 39 of its 40 minutes). Screenshot comparisons are excluded (they depend on fonts) |
 | `database` | when SQL, its runners, the workflow or `package.json` changed | 30 min | `tests/tools/run-db-suite.sh` with `QUICK=1` on a `postgres:16` service |
 | `visual` | as `browser` | 20 min | screenshot comparisons, **informational** (a red result here does not block) |
 
@@ -44,7 +44,7 @@ CI_SKIP_BROWSER=1 npm run ci:local                       # static (+ database) o
 Once the workflow has run green on `main` at least once, Stas may add these to the `protect-main` ruleset as required status checks. This is a settings change, so Claude does not make it:
 
 - `Static, SQL safety, docs, tools`
-- `Browser suite (shard 1/4)`, `(shard 2/4)`, `(shard 3/4)`, `(shard 4/4)` (named `…/3` until Nov 26, 2026)
+- `Browser suite (shard 1/6)` to `(shard 6/6)` (named `…/4` from Nov 26 to Dec 4, 2026, and `…/3` before that)
 - `Local database suite (throwaway PostgreSQL)`
 
 Do **not** require `Screenshots (informational)`.
