@@ -52,7 +52,8 @@
     font-size: 28px;
     margin: 0;
   }
-  .header-right { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); }
+  .header-right { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--muted); flex-wrap: wrap; min-width: 0; }
+  .header-right #user-email { overflow-wrap: anywhere; min-width: 0; }
   .btn {
     font-family: inherit;
     font-size: 14px;
@@ -72,6 +73,7 @@
     border-radius: 12px;
     padding: 20px;
   }
+  .card + .card { margin-top: 16px; } /* Dec 4: stacked cards touched each other */
   .stat-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -134,6 +136,12 @@
     font-size: 12px;
     color: var(--muted);
     white-space: nowrap;
+  }
+  /* Dec 4: on a narrow phone the status and time drop under the text instead of pushing the page sideways */
+  @media (max-width: 480px) {
+    .activity-row { grid-template-columns: 80px minmax(0, 1fr); }
+    .activity-row > :nth-child(n+3) { grid-column: 2; }
+    .activity-row > * { overflow-wrap: anywhere; }
   }
   .empty, .loading, .error {
     color: var(--muted);
