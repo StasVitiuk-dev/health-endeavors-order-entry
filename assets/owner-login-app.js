@@ -860,6 +860,8 @@
         sec.classList.toggle('activePage', sec.id === pageId);
       });
       currentPageId = pageId;
+      // Dec 4: the browser tab, history list and screen readers name the page ("Orders — Health Endeavors"); it was one fixed title on every page.
+      document.title = PAGE_LABEL_BY_ID[pageId] ? PAGE_LABEL_BY_ID[pageId] + ' — Health Endeavors' : 'Health Endeavors — Owner Dashboard';
       if (PAGE_WARNINGS[pageId]) showDashError(PAGE_WARNINGS[pageId]); // X8-19: that page's own warning
       if (pageId === 'continuityPanel' && typeof loadSystemStatus === 'function') safeRun(loadSystemStatus); // EXT11: installation probes only when looked at
       saveLastPage(pageId);
@@ -6129,7 +6131,7 @@
           h('label', { for: 'reconcileNote' }, 'Review note ', h('span', { class: 'heOpt' }, '(required to close a difference)')),
           h('input', { type: 'text', id: 'reconcileNote', maxlength: '500', placeholder: 'e.g. Customer confirmed the balance arrives Friday' })),
         reconcileMessage ? h('p', { class: 'hint u-mt-6', 'data-reconcile-msg': '1' }, reconcileMessage) : null,
-        h('table', { class: 'phoneCards u-mt-8' },
+        h('table', { class: 'phoneCards u-mt-8', 'aria-label': 'Invoices: expected, recorded and difference' },
           h('thead', null, h('tr', null, h('th', null, 'Invoice'), h('th', null, 'Result'), h('th', { class: 'num-cell' }, 'Expected'), h('th', { class: 'num-cell' }, 'Recorded'), h('th', { class: 'num-cell' }, 'Difference'), h('th', null, 'Review'))),
           h('tbody', null, rows)),
         h('div', { class: 'scanToggleRow u-mt-8' }, h('button', { type: 'button', class: 'small secondary', 'data-reconcile': 'reset' }, 'Reset example')),
@@ -6210,7 +6212,7 @@
         h('p', { class: 'hint u-mt-6', 'data-preview-count': String(onCount) }, onCount + ' of ' + PREVIEW_SWITCHES.length + ' on in this browser.'),
         previewSwitchMessage ? h('p', { class: 'hint u-mt-6', 'data-preview-msg': '1' }, previewSwitchMessage,
           ' ', h('button', { type: 'button', class: 'small secondary', 'data-previewswitch': 'reload' }, 'Reload now')) : null,
-        h('table', { class: 'phoneCards u-mt-8' },
+        h('table', { class: 'phoneCards u-mt-8', 'aria-label': 'Preview switches' },
           h('thead', null, h('tr', null, h('th', null, 'Preview'), h('th', null, 'Where it appears'), h('th', null, 'Who gets it when shared'), h('th', null, 'Now'), h('th', null, 'Change'))),
           h('tbody', null, rows)),
         h('div', { class: 'scanToggleRow u-mt-8' }, h('button', { type: 'button', class: 'small secondary', 'data-previewswitch': 'alloff', disabled: shared && !ownerHere }, 'Turn all off')),
@@ -6267,7 +6269,7 @@
         h('h3', { class: 'u-m-18-0-6 u-fs-15' }, 'Features that save real records (owner and administrators)'),
         h('p', { class: 'hint u-mt-0' }, 'Unlike the previews above, these read and write your real records once their database step is installed. Each can be turned on only when its step is installed (checked live here), and asks you to confirm. Turning off always works. A switch applies to this browser on this device only.'),
         rsMessage ? h('p', { class: 'hint u-mt-6', role: 'status', 'data-record-msg': '1' }, rsMessage, ' ', h('button', { type: 'button', class: 'small secondary', 'data-previewswitch': 'reload' }, 'Reload now')) : null,
-        h('table', { class: 'phoneCards u-mt-8' },
+        h('table', { class: 'phoneCards u-mt-8', 'aria-label': 'Switches that save real records' },
           h('thead', null, h('tr', null, h('th', null, 'Feature'), h('th', null, 'Where it appears'), h('th', null, 'Database step'), h('th', null, 'Now'), h('th', null, 'Change'))),
           h('tbody', null, rows))));
       labelPhoneCards(host);
