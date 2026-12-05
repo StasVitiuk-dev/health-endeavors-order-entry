@@ -55,7 +55,7 @@ window.HE.modules.define('he-tasks', { api: 1, needs: ['CLOSED_IN','SEARCH_INDEX
           if (!rows.length) {
             wrap.replaceChildren(h('p', { class: 'empty' }, 'No finished tasks yet.'));
           } else {
-            wrap.replaceChildren(h('table', { class: 'phoneCards' },
+            wrap.replaceChildren(h('table', { class: 'phoneCards', 'aria-label': 'Recently finished tasks' },
               h('thead', null, h('tr', null, h('th', null, 'Title'), h('th', null, 'Status'), h('th', null, 'Last changed'))),
               h('tbody', null, rows.map(t =>
                 h('tr', { 'data-id': t.id },
@@ -99,7 +99,7 @@ window.HE.modules.define('he-tasks', { api: 1, needs: ['CLOSED_IN','SEARCH_INDEX
           document.getElementById('tasksTableWrap').replaceChildren(...[cutoffNoteNode, h('p', { class: 'empty' }, 'No open tasks.')].filter(Boolean));
         } else {
           document.getElementById('tasksTableWrap').replaceChildren(...[cutoffNoteNode,
-            h('table', { class: 'phoneCards' },
+            h('table', { class: 'phoneCards', 'aria-label': 'Open tasks' },
               h('thead', null, h('tr', null, h('th', null, 'Title'), h('th', null, 'Priority'), h('th', null, 'Status'), h('th', null, 'Due'))),
               h('tbody', null, open.map(t =>
                 h('tr', { class: isOverdue(t.due_at, t.status) ? 'overdue' : '', 'data-id': t.id },
