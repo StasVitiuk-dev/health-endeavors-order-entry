@@ -19,6 +19,7 @@ or against a result I ran; where something needs a person or a provider, it says
 ## 2. How much is done in general (counted, not guessed)
 
 * **Launch checklist (L1–L15):** 5 done (L1–L5), 3 ready for you (L6 accountant and tax registration, L8 Shopify payments, L9 drills), 7 blocked behind those or behind other people (L7 product facts, L10–L15).
+* **Second night (Dec 4 to 5, #213–#217, five small fixes):** all merged by you; no pull request open. Whole-cent money on the manual order form, a customer name of only spaces refused, per-page tab titles with named tables, error and saved messages announced to screen readers, and no sideways scroll on narrow phones. Details in `PROJECT_RECORD.md` (Dec 5 row). Nothing here changes the list of what is left for you: L8 Shopify payments, then L6 (accountant, Illinois sales tax), then L7 (product facts).
 * **This night's list (#200–#211, 12 pull requests):** all merged by you, and **no pull request was open at the end of the night**. Every one passed its checks; the only red check is "Screenshots (informational)", which is always red here. The last four: #208 (refreshed test times, so the six browser groups finish together), #209 (this page), #210 (a guard test: every database step must add its switches OFF explicitly, because production defaults a new switch to ON), #211 (a have-ready checklist for Shopify payments).
 * **Percentages:** unchanged on purpose. Under the frozen counting rules nothing is switched on or exercised end to end yet, so tonight's work counts as preparation and records.
 
