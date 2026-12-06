@@ -88,4 +88,3 @@ After the practice, mark **"You practised going back to the previous version onc
 | Date | Part | Start | Done | Minutes | Notes |
 |---|---|---|---|---|---|
 | (not yet practised) | | | | | |
-| Dec 6, 2026 | Practice change, Part 1 (to be undone by the revert pull request) | | | | One practice line. Notes only. |
