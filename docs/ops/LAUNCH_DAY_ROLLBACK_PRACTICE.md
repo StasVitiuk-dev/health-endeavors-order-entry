@@ -87,4 +87,5 @@ After the practice, mark **"You practised going back to the previous version onc
 
 | Date | Part | Start | Done | Minutes | Notes |
 |---|---|---|---|---|---|
-| (not yet practised) | | | | | |
+| Dec 6, 2026 | Part 1: undo a merged pull request (#219 merged, #220 reverts it) | 5:03:13 PM CT (#219 merged) | 5:06:51 PM CT (#220 merged) | 3 min 38 s | Goal about 5 minutes: met. Files on `main` after the revert are identical to before #219 (0 differing lines against `7aac645`). Claude opened the revert pull request before being asked, which saved about a minute; in a real emergency allow 1-2 minutes more. |
+| Dec 6, 2026 | Part 2: preview switch on and off; System mode looked at, not changed | 5:11 PM CT | 5:12 PM CT | about 1 min | Reorder planning (owner and administrators only) turned on then off; the count went 4 of 39, 5 of 39, 4 of 39. Switches are shared (database step 50 installed). System mode loaded and read "Normal"; the four choices were read; nothing was changed. |
