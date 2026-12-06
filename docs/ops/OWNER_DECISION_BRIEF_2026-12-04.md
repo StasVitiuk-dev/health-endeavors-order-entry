@@ -23,6 +23,12 @@ launch-critical items are the ones in `LAUNCH_CRITICAL_CHECKLIST.md`: **L6** (ac
 | **G02** | The list of allowed claims | What is legally allowed to say | Ask a lawyer (or your regulatory contact) before approving any claim. I will never write or approve a claim for you. | A wrong claim is a legal and trust risk. |
 | **G03** | Prices and offers | Offers, discounts, bundles | The retail launch price is already decided: **$36.99 with free shipping** (`OWNER_DECISION_2026-11-29_LAUNCH_PRODUCT.md`). Decide offers separately, and only after launch week. **No wholesale price exists anywhere in the repository and I will not invent one.** | One decision at a time keeps launch simple. |
 
+## Answers received (Dec 6, 2026)
+
+* **D04: ACCEPTED as proposed** (unique among active codes, single use, 14 days by default, written by the owner for one prospect met in person; a code is an identifier, never security).
+* **D01: plan is Shopify Basic at $39 per month** (owner's screenshot of the plan page, Dec 6). Whether this plan includes companies, locations, catalogs and wholesale pricing (B2B) is **not verified**; it is still the owner's to check under Settings, Plan.
+* **D05:** nothing needed from the owner; still "do not build yet".
+
 ## What happens after you answer
 
 * Say, in chat, for example: "D04 accepted as proposed" or "D01: my plan includes B2B / does not include B2B".
