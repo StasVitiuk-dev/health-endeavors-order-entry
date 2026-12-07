@@ -149,6 +149,24 @@ Storage are **not** in these backups (§1, §7 point 3), so the drill proves the
 **If something is wrong:** stop, delete the throwaway project (step 7), tell Claude. Production is untouched by every
 step above.
 
+## 4a. Restore drill result, Dec 6, 2026 (level 2, done) — EVIDENCED by the owner's screenshots
+
+What was done (owner, one step at a time with Claude; Claude never touched Supabase): the monthly restore test in the backups repository was green on **Dec 2** (runs Oct 1, Nov 1 and Dec 2 all green). The platform's daily backups were listed (newest 06 Dec 2026 13:20 UTC). In Supabase, **Restore to new project** (a tab on the Backups page; its Restore buttons make a **new** project) was used on the newest backup to create a throwaway project; the price shown was **$9.68 per month for the extra compute** (billed by time). Production was never restored over and the dashboard was never pointed at the copy.
+
+| Measure | Result |
+|---|---|
+| Restore pressed | about 5:48 to 5:49 PM Central |
+| Project ready | about 5:52 PM (about **4 minutes** for this small database) |
+| Read-only checks | Query B ran in the copy at about 5:54 PM, a row count at about 5:55 PM; the same two ran in production at about 5:58 to 5:59 PM |
+| Throwaway project deleted | 6:06 PM (the confirmation named the throwaway project; Supabase reported the deletion) |
+| Whole drill | about 48 minutes from the first step |
+
+**Comparison (counts only, no customer data).** Query B gave the same 22 results in the copy and in production (every count 0 or "none"). Row counts: copy vs production: `audit_log` 242 vs 244 (two more rows after the backup; normal), `tasks` 2 vs 2, users 3 vs 3, and `products`, `inventory`, `inventory_adjustments`, `orders`, `order_items`, `expenses` 0 vs 0.
+
+**What this proves:** a real daily backup restores, in minutes, to a database with the same structure and the same rows (the copy held real rows: 242 audit lines, 2 tasks, 3 users). **What it does not prove:** Storage files, Edge Functions and Auth settings (Supabase lists these as manual set-up after a restore; they are not in the backups), a restore over production, or stock history (there is no stock yet). Queries E and F were **skipped on purpose**: with no stock they would only read an empty table; they get their real test at the Dec 8 opening count. A real recovery would also need those manual items set up again, which is untested and so is a known gap.
+
+**Cost:** a short charge for the extra project (about $9.68 per month, billed by time; it existed for about 18 minutes). The owner should glance at the next Supabase invoice to confirm it is a few cents and that no second project exists.
+
 ## 5. Dashboard behaviour after a restore or with stale data
 
 | Situation | What the dashboard does | Evidence |
@@ -163,7 +181,7 @@ step above.
 - ~~Backup health and schedule: owner check (§2)~~ **Done Nov 24** for the nightly backup and the platform's daily backups (§1). Still owed: the newest monthly restore test (green/red, date) and the minutes.
 - RPO/RTO targets: owner decision (suggestion: RPO 24 h, RTO 4 h for now).
 - Backup status row for Home (D5): owner approval, BUILD LATER. The owner wants a warning on Home when the newest backup is older than a day (§7).
-- Production restore drill (§4): owner, once before launch.
+- ~~Production restore drill (§4): owner, once before launch.~~ **Done Dec 6** (§4a). Still open: set-up of Storage, Edge Functions and Auth after a restore is untested.
 
 ## 7. "Backups at the best level" (owner's request, Nov 24) — PROPOSED
 
