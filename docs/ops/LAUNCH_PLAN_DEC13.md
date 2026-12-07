@@ -163,3 +163,30 @@ arrives), guides for every sitting re-checked against the exact files, the reven
   bottles (no date yet), the final ingredient list and SKU, Shopify payments approval, and sales tax registration. If
   the filled bottles cannot be ready by about Dec 8, the honest launch date moves with them; nothing in the dashboard
   can make up for it.
+
+### Dec 6 re-check (evening, Central): Dec 13 can no longer hold; OWNER DECISION REQUIRED on a new target date
+
+This is Claude's reading of the dependency chain above against where things stand today. It is a **PROPOSED** estimate, not a promise, and the date is the owner's decision.
+
+**Where the three deciding chains stand (EVIDENCED in the checklist and the owner's chat):**
+- **Shopify payments (L8):** not started; the plan said started by Fri Dec 4. Shopify's check takes 1 to 3 days.
+- **Tax registration (L6):** not filed; the plan said Thu Dec 3. The state says about 1 to 2 business days online.
+- **Product facts and filled bottles (L7):** the SKU, final ingredient list and filling date are still with the lab, which the owner expects in about a week (around Dec 13). The plan itself said that if the filled bottles are not ready by about Dec 8, the date moves with them.
+
+**What the dashboard side has finished:** the database steps (L1, L2, L4, L5), the rollback practice (3 min 38 s) and a real backup restore, all evidenced. Nothing more on the dashboard can speed up the three chains above.
+
+**Earliest path if the lab facts arrive by Sun Dec 13** (payments started Mon Dec 7 and tax filed that week, in parallel, so they are no longer the longest chain):
+
+| Step | Earliest day |
+|---|---|
+| L7 facts arrive; products and prices into Shopify; read-only Shopify app (L10) | Sun Dec 13 to Mon Dec 14 |
+| Opening count and the schedule (L11) | Mon Dec 14 |
+| Fake-card test order (L12) | Tue Dec 15 |
+| One real small order, refunded | Wed Dec 16 |
+| Go/no-go | Thu Dec 17 |
+| **Earliest launch** | **about Fri Dec 18** (Dec 16 to 17 only if two steps share a day) |
+
+Every day the lab facts are later moves the launch one day. If they arrive earlier, the same chain moves earlier by the same amount. The one thing that can move it earlier regardless is starting payments and the tax registration now, so neither becomes the longest chain.
+
+**Owner decision:** pick a new target date (Claude suggests "about Dec 18, firmed up when the lab dates arrive") or keep Dec 13 knowingly. Until then this page's Dec 13 dates are the old plan.
+
