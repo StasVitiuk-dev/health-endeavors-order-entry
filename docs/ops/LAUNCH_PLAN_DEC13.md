@@ -190,3 +190,23 @@ Every day the lab facts are later moves the launch one day. If they arrive earli
 
 **Owner decision:** pick a new target date (Claude suggests "about Dec 18, firmed up when the lab dates arrive") or keep Dec 13 knowingly. Until then this page's Dec 13 dates are the old plan.
 
+
+### Dec 8 update: lab quotes received; production lead time moves the earliest launch to about mid-January (OWNER DECISION REQUIRED)
+
+**Evidence (EVIDENCED, from the owner's chat on Dec 8, 2026):** the lab sent two written quotes dated Dec 7 for the two lotions (with and without milk and honey). The owner intends to order **20 gallons of each, in 5-gallon buckets** (4 buckets per lotion, 8 buckets in all, about 40 gallons). Dollar amounts and lab formula codes are deliberately **not** recorded here because this repository is public; the quote PDFs stay with the owner.
+
+**What the quotes say that changes the plan (the lab's own terms):**
+- The lab's production clock starts only when it has **all of**: the signed order acknowledgement, the 50% deposit, and every other needed item (such as bottles, caps and labels if the owner supplies them). Bulk production then takes **21 business days**. Orders that the lab fills into bottles take **8 weeks**.
+- A production run may come out up to **10% over or under**, so "20 gallons" can arrive as roughly 18 to 22.
+- The quotes are **bulk only**. Filling into sellable bottles, bottles, caps and labels are not in them.
+- Customer-supplied packaging stored at the lab costs a monthly pallet fee after 6 months.
+
+**Effect on dates (PROPOSED reading, not a promise):** if the order is signed and the deposit paid on Wed Dec 9, 21 business days (skipping Dec 25 and Jan 1) ends about **Fri Jan 8, 2027**. Add the time to fill, label and count sellable bottles. So the earlier "about Dec 18" path above can only hold for the chains that do **not** need product (payments, tax, the read-only Shopify app, a fake-card test). **A real first order cannot ship before the product exists**, so the earliest honest launch is **about mid-January 2027**, and each day the deposit or the signed paper is late moves it one day.
+
+**Open questions to put to the lab before paying (owner side):**
+1. The quotes' "valid until" date reads 6/30/2026, which is earlier than the quote date of 12/7/26. This is probably a typo for 2027; get it confirmed in writing.
+2. The lowest price tier in each quote starts at 25 gallons, and each lotion is 20 gallons. Ask whether the two lotions count together (about 40 gallons) for the tier, or whether each must be raised to 25 gallons.
+3. Whether the lab can fill into sellable bottles, who supplies bottles, caps and labels, and the realistic dates for each.
+4. Whether any part of the work can start before every item is in hand.
+
+**Owner decision:** order as planned and move the target to about mid-January, or change the order (size, filling, packaging). Until then the Dec 13 and Dec 18 dates are the old plan.
