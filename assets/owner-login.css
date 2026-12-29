@@ -458,6 +458,14 @@
   }
   button:hover:not(:disabled){ background:var(--btn-fill-hover); filter:none; transform:none; }
   button:active:not(:disabled){ transform:none; opacity:0.82; }
+  /* "New order" route (Orders & Revenue): a link that looks like the primary button. */
+  .newOrderBox{ display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:0 0 18px; }
+  .newOrderLink{ display:inline-block; font-size:14px; font-weight:500; letter-spacing:-0.01em; border-radius:var(--ctl-radius); padding:10px 16px; background:var(--btn-fill); color:var(--btn-text); text-decoration:none; min-height:20px; }
+  .newOrderLink:hover{ background:var(--btn-fill-hover); }
+  .newOrderText{ flex:1 1 280px; min-width:0; }
+  .newOrderText p{ font-size:13px; color:var(--muted); margin:0 0 6px; line-height:1.5; max-width:64ch; }
+  .newOrderText p:first-child{ color:var(--ink); }
+  .newOrderText p:last-child{ margin-bottom:0; }
   /* Secondary: surface-colored with a fine visible border (not a second primary). */
   button.secondary{ background:transparent; color:var(--accent); border:1px solid var(--line); }
   button.secondary:hover:not(:disabled){ background:var(--panel-2); color:var(--accent-on-tint); }

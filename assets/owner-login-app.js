@@ -11443,7 +11443,8 @@
         const serviceRow = s => {
           let liveSignal = null;
           if (s.service_name === 'Apple Calendar Sync') {
-            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastCalendarSync ? `Last real sync: ${timeAgo(lastCalendarSync)} (${fmtDate(lastCalendarSync)})` : calSyncUnread ? 'Could not read the last sync.' : 'No sync recorded yet.');
+            const calOld = lastCalendarSync && (Date.now() - new Date(lastCalendarSync).getTime()) > 7 * 86400000;
+            liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3', 'data-calendar-fresh': calOld ? 'stale' : lastCalendarSync ? 'recent' : 'unknown' }, lastCalendarSync ? `Last real sync: ${timeAgo(lastCalendarSync)} (${fmtDate(lastCalendarSync)})` + (calOld ? '. That is more than 7 days ago, so an empty or short calendar here is not proof that there are no events. Check the calendar itself.' : '') : calSyncUnread ? 'Could not read the last sync. Calendar freshness is unknown.' : 'No sync recorded yet. Calendar freshness is unknown.');
           } else if (s.service_name === 'Anthropic AI API') {
             liveSignal = h('div', { class: 'u-fs-11p5 u-c-muted u-mt-3' }, lastAiCall ? `Last real AI call: ${timeAgo(lastAiCall)} (${fmtDate(lastAiCall)})` : aiCallUnread ? 'Could not read the last AI call.' : 'No AI call logged yet.');
           }
@@ -11454,7 +11455,7 @@
               h('span', { class: 'badge ' + continuityBadgeClass(s.status) }, s.status || 'not set'),
               s.notes ? h('div', { class: 'u-fs-12 u-c-muted u-mt-3' }, s.notes) : null,
               liveSignal,
-              h('div', { class: 'u-fs-11 u-c-muted u-mt-3' }, 'Status last set ' + fmtDate(s.updated_at))),
+              h('div', { class: 'u-fs-11 u-c-muted u-mt-3', 'data-status-set': '1' }, 'Set by hand on ' + fmtDate(s.updated_at) + (s.updated_at ? ' (' + timeAgo(s.updated_at) + ')' : '') + '. Nothing checks this status automatically, so it is not proof of a current problem or of a working service.')),
             h('div', { class: 'actions' },
               h('label', { class: 'u-fs-11p5 u-c-muted' },
                 h('select', { class: 'continuityStatusSelect u-p-4-7 u-br-6 u-b-1-solid-xcfd8d6 u-ff-inherit u-fs-12p5', 'data-id': s.id },

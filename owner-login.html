@@ -32,7 +32,7 @@
 <meta http-equiv="Expires" content="0">
 <title>Health Endeavors — Owner Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/owner-login.css?v=2c3089d1ad">
+<link rel="stylesheet" href="assets/owner-login.css?v=1d0b5e4af3">
 <link rel="stylesheet" href="assets/looks/he-looks.css?v=b66b70e60c">
 <link rel="stylesheet" href="assets/marketing/he-mcc.css?v=ae9eb1001e">
 <script src="assets/looks/he-look-boot.js?v=6cc916837d"></script>
@@ -351,6 +351,14 @@
         <div class="sectionHeadRow"><h2>Orders &amp; Revenue</h2></div>
         <div class="scanEntryHost" id="scanEntryOrders"></div>
         <div class="savedViewsHost" id="savedViewsOrders"></div>
+        <div class="newOrderBox" id="newOrderBox">
+          <a class="newOrderLink" id="newOrderLink" href="manual-order-entry.html" target="_blank" rel="noopener">New order</a>
+          <div class="newOrderText">
+            <p><strong>Enter a store, wholesale or other sale by hand.</strong> This opens the Manual Order Entry page in a new tab. It is a separate page: if it asks you to sign in, use your usual dashboard email and password.</p>
+            <p>Saving an order there records the order only. Whether it also takes bottles off stock depends on the &ldquo;Stock per order&rdquo; switch (Feature Flags). While that switch is OFF, change the stock yourself on the Inventory page.</p>
+            <p>Enter each sale in one place only. Keep Shopify order import OFF while you copy Shopify sales here by hand, so nothing is counted twice.</p>
+          </div>
+        </div>
         <p class="hint">Live totals from every order that hasn't been deleted.</p>
         <div class="statRow" id="orderStats"></div>
         <h3 class="u-fs-13 u-c-navy u-m-14-0-6">Most recent orders</h3>
@@ -574,8 +582,8 @@
       <!-- Accounting (live rollup — no data of its own, just combines Orders + Expenses) -->
       <section class="panel" id="accountingPanel">
         <h2>Accounting</h2>
-        <p class="hint hintLead">A live profit picture, calculated fresh every time you open this page. Partial refunds are still counted in full (the exact amount refunded isn't tracked yet), so they're listed below for you to double-check by eye.</p>
-        <details class="hintMore"><summary>More about this</summary><p class="hint">Nothing is stored separately here. Orders that are cancelled or fully refunded are left out of revenue entirely.</p></details>
+        <p class="hint hintLead">A live estimate from the orders and expenses saved here, calculated fresh every time you open this page. It is not cash received and not a complete ledger. Partial refunds are still counted in full (the exact amount refunded isn't tracked yet), so they're listed below for you to double-check by eye.</p>
+        <details class="hintMore"><summary>How to read these numbers</summary><p class="hint">Nothing is stored separately here. Orders that are cancelled or fully refunded are left out of revenue.</p><p class="hint" id="acctDefinitions">Revenue adds up each order's recorded total, whatever that total holds (it can include sales tax and shipping), and counts an order whether or not its money has arrived. Net profit is that revenue minus the expenses you logged: it is not verified profit. The &ldquo;Real profit&rdquo; card below is a different calculation (it leaves sales tax out and uses cost and fee estimates), so the two will not match. The accountant has not approved either rule yet. Invoice preview shows made-up example invoices only: it cannot record a payment.</p></details>
         <div class="viewToggle" id="acctToggle">
           <button type="button" class="small" data-range="today">Today</button>
           <button type="button" class="small secondary" data-range="week">Last 7 days</button>
@@ -780,7 +788,7 @@
       <!-- Business Continuity -->
       <section class="panel" id="continuityPanel">
         <h2>Business Continuity</h2>
-        <p class="hint">The health of every outside service this system depends on, in one place. Status is yours to set — change it the moment you notice something's wrong. Two rows also show a real "last seen" timestamp pulled live from actual activity, not just your own memory.</p>
+        <p class="hint">The health of every outside service this system depends on, in one place. Every status below is set by hand and is not monitored: an old &ldquo;Degraded&rdquo; note can be out of date, and &ldquo;Operational&rdquo; is not proof the service works. Change a status the moment you notice something's wrong. Two rows also show a real &ldquo;last seen&rdquo; timestamp pulled live from actual activity, not just your own memory.</p>
         <div class="statRow" id="continuityStats"></div>
         <div id="continuityWrap"><p class="empty">Loading…</p></div>
 
@@ -1226,6 +1234,6 @@
 <!-- One permanent place for screen readers to hear the result of a button in a
      section that redraws itself (Nov 15). Invisible on screen. -->
 <div id="srAnnounce" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
-<script src="assets/owner-login-app.js?v=c48fe05eb2"></script>
+<script src="assets/owner-login-app.js?v=e466964098"></script>
 </body>
 </html>
