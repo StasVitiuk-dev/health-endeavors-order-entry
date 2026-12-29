@@ -10,6 +10,17 @@ This page lists the ones to read **first**, by topic, and (generated, below) the
 
 <!-- BEGIN CURATED -->
 
+## 0. Start here for the Dec 29 handoff and the first month
+
+The complete function catalog, the architecture and source-of-truth map, the branch map, the transfer map and the test status are in the folder docs/handoff (open START_HERE.md there first; function_matrix.csv is the machine-readable list). These three pages are the first-month pack:
+
+| Read | What it is |
+|---|---|
+| `FIRST_MONTH_OPERATIONS_PACK_2026-12-29.md` | What the first local batch changed, the readiness matrix (built, installed, enabled, tested, blocked), the stop and recovery runbook, the refund / return / damaged rules, the approval checklist |
+| `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` | The partner permissions matrix, the decided history rule (employees' changes yes, the owner's no), the ten leakage paths and the local model results |
+| `TWO_PERSON_DAILY_GUIDE_2026-12-29.md` | A one-page plain-English daily guide for the two people (draft for the owner to correct) |
+| `FIRST_MONTH_SETUP_AND_DAILY_FLOW_2026-12-29.md` | Shopify setup dependencies, wholesale payment (pending), the simple daily flow, and why no lot prefill is built yet |
+
 ## 1. The launch (Dec 13) and what you do next
 
 | Read | What it is |
