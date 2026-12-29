@@ -29,6 +29,14 @@ Two tests (both in `attention-checks.spec.js`, the Home checks card freshness te
 - **GitHub CI for batch 2:** commit `e08a2316`: all passed except my new network-wall self-test (shard 3, both screen sizes: the plain probe was not seen on GitHub's headless browser build; reproduced locally with that build). Fixed in `90d4ab8d`, verified on both browser builds: **static / SQL / docs job, database suite and all six browser shards passed**; only "Screenshots (informational)" is red, as before. Docs-only commits after that change nothing in the code.
 - Local database rehearsal: `first_month_workflow_rehearsal_test.sh` 31 passed, 0 failed (`docs/ops/FIRST_MONTH_WORKFLOW_REHEARSAL_2026-12-29.md`: three real gaps recorded, one small page fix built).
 
+## Batch 3 (Dec 29, late night): hand-typed copy fix (proposed), Returns warning, corrected guide
+
+- **Local database model:** `manual_copy_follows_shopify_test.sh` **63 passed, 0 failed** (before 84: the real gap with realistic ids; after 84: link, repeat, out of order, 8 at once, unpaid to paid once, cancellation, full and partial refund, local data kept, ambiguity refused, internal id coincidence, fingerprint refusal, rollback 85). The five existing Shopify test files with drafts/84's function in place of drafts/78's (`shopify_tests_with_draft84.sh`): 59 + 33 + 55 + 44 + 21 passed. `first_month_workflow_rehearsal_test.sh` 34 passed (records gaps 0 to 4). `manual_then_import_gap_test.sh` 8 passed (its case B is marked unrealistic).
+- **Browser:** `return-stock-warning-ops3.spec.js` 21 passed, 7 skipped by design; they fail without the page change (4 of 14 desktop checks fail with it removed).
+- **Full local run** (5,377 tests, desktop and iPhone, database available, the network wall in place) on the code before the last small fixes: **4,434 passed, 940 skipped, 3 failed**; the 3 were new items not yet registered in the project's own guard lists (the two new drafts in `sql-drafts-static`; the Returns page naming the stock-record table directly in `schema-contract` and `schema-drift`). Fixed (the table is now read through the order-stock module, the drafts are listed on purpose); the affected specs, 269 + 429 checks, pass. No refused network connection in the whole run.
+- **GitHub CI for batch 3:** see the line added below after the push.
+- **What this proves and does not:** all local models and mocked pages; nothing installed or run in production; real Shopify ids were not seen (their shape was taken from the order program's own query).
+
 ## Superseded earlier statements (kept so the history is honest)
 
 | Earlier statement in this file or in chat | Status now |

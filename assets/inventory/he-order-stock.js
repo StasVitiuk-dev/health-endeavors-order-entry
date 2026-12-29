@@ -170,7 +170,14 @@
         return { ok: true, orders: waiting(rows, took), more: rows.length >= WAITING_MAX };
       });
     }
-    return { findOrder, openOrder, forOrder, waiting: recentWaiting, take: (id) => call('take_order_stock', id), giveBack: (id) => call('give_back_order_stock', id) };
+    // OPS3: has this one order line taken its bottles off stock? true / false, or null when that cannot be read (Returns uses it to decide whether to ask)
+    async function lineTaken(itemId) {
+      if (!UUID.test(str(itemId)) && !str(itemId)) return null;
+      const r = await client.from('order_stock_moves').select('kind').eq('order_item_id', itemId).limit(10);
+      if (!r || r.error || !Array.isArray(r.data)) return null;
+      return r.data.some(m => m && m.kind === 'take');
+    }
+    return { findOrder, openOrder, forOrder, lineTaken, waiting: recentWaiting, take: (id) => call('take_order_stock', id), giveBack: (id) => call('give_back_order_stock', id) };
   }
 
   // OPS3 (Dec 29): the words for a return that is about to put bottles back on the shelf. A return adds bottles whether or not the

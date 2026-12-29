@@ -13193,10 +13193,8 @@
                   if (itemId) {
                     const e = await supabase.from('returns').select('id, status, received_at').eq('order_item_id', itemId).neq('id', id).not('received_at', 'is', null).limit(5);
                     if (!e.error && Array.isArray(e.data)) earlier = e.data;
-                    if (orderStockOn()) {
-                      const m = await supabase.from('order_stock_moves').select('kind').eq('order_item_id', itemId).limit(10);
-                      if (m.error) ledger = 'unknown'; else ledger = (m.data || []).some(x => x.kind === 'take') ? 'taken' : 'none';
-                    }
+                    const st = osStore();
+                    if (st) { const taken = await st.lineTaken(itemId); ledger = taken === null ? 'unknown' : (taken ? 'taken' : 'none'); }
                   }
                   const pr = await supabase.from('products').select('id').ilike('sku', likeLiteral(sku)).limit(2);
                   if (!pr.error && Array.isArray(pr.data) && pr.data.length === 1) {
