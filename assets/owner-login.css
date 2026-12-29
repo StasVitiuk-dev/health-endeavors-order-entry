@@ -465,6 +465,8 @@
   section.panel .newOrderBox p.newOrderStatus{ flex:1 1 220px; min-width:0; margin:0; font-size:13px; color:var(--ink); line-height:1.4; max-width:none; }
   .sysDetails{ flex:1 1 100%; width:100%; margin-top:4px; }
   .sysDetails summary{ cursor:pointer; font-size:13px; color:var(--muted); }
+  /* tiles inside the fold do not animate: motion on content that may be collapsed never finishes (the offline-bar test waits for all animations) */
+  .sysDetails .stat, .sysDetails .num{ animation:none !important; }
   .sysDetails.needsLook summary{ color:var(--ink); font-weight:600; }
   .newOrderHelp{ flex:1 1 100%; font-size:13px; color:var(--muted); }
   .newOrderHelp summary{ cursor:pointer; color:var(--accent); }

@@ -51,3 +51,10 @@ test('the next-step lines say it in plain English: no query names or file paths'
   expect(why).toMatch(/Query C, V2/);
   expect(why).toMatch(/PRODUCTION_READONLY_VERIFICATION_EXT10\.md/);
 });
+
+test('tiles inside the System details fold do not animate (motion on collapsed content never finishes)', async ({ page }) => {
+  await login(page);
+  const names = await page.locator('#businessHealthStats details.sysDetails .stat, #businessHealthStats details.sysDetails .num').evaluateAll(els => els.map(e => getComputedStyle(e).animationName));
+  expect(names.length).toBeGreaterThan(0);
+  expect(names.every(n => n === 'none')).toBe(true);
+});
