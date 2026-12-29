@@ -39,7 +39,8 @@ test('the visible block is the button plus one short stock status; the detail si
   expect(help).toMatch(/separate|Manual Order Entry page in a new tab/);
   expect(help).toMatch(/sign in, use your usual dashboard email and password/);
   expect(help).toMatch(/enter each sale once/i);
-  expect(help).toMatch(/tell your administrator before automatic import is ever set up/);
+  expect(help).toMatch(/Shopify \(by hand\)/);
+  expect(help).toMatch(/type its Shopify order number/);
   await page.locator('#newOrderHelp summary').click();
   await expect(page.locator('#newOrderHelp p').first()).toBeVisible();
 });
