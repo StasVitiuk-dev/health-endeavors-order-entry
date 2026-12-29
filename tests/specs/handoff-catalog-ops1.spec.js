@@ -61,6 +61,7 @@ test('the catalog and handoff files hold no secrets, email addresses or price fi
 test('the two things that are easy to misstate stay stated correctly', () => {
   const byId = Object.fromEntries(rows.map(r => [r.id, r]));
   expect(byId['H-070'].installed_state).toMatch(/NOT INSTALLED/);          // the People page exists but nothing is installed
-  expect(byId['H-020'].roles_enforcement).toMatch(/NOT BUILT, NOT ENFORCED/); // the history rule is decided, not enforced
+  expect(byId['H-020'].roles_enforcement).toMatch(/REPORTS that in production it already leaves out/);   // the history rule: reported in place (Nov 25 record) ...
+  expect(byId['H-020'].roles_enforcement).toMatch(/NOT re-verified/);                                    // ... and never presented as verified today
   expect(rows.filter(r => r.tier === 'switch').every(r => /OFF|ON in the owner view|default/i.test(r.enabled_state))).toBe(true);
 });

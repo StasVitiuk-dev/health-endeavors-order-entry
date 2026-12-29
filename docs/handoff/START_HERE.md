@@ -50,7 +50,7 @@ Where this was made: the isolated local branch `claude/ops-first-batch` (worktre
 - **Coded draft, not installed (C):** tax rates, invoice payments, saved money differences, supplier deliveries, batch per order, parcels/drop-off, People levels, nightly integrity check, saved email campaigns, schedule for Shopify import, and more (see `D-` rows).
 - **Installed but off:** stock functions, per-order stock, request keys, Shopify order saving and stock-when-paid (owner-run Dec 2).
 - **Preview/mock (D):** Sales & Growth, Marketing Command Center, Customer Accounts, Wholesale Partner Portal, Store Campaigns, Customer Emails, Content Helper, Reviews, invoice/reconcile/export previews.
-- **Decided, not built (E):** hiding the owner's history entries from the partner role (decided Dec 29); two-step sign-in; Ask the dashboard stage 2 (paid, deferred).
+- **Decided, not built (E):** two-step sign-in; Ask the dashboard stage 2 (paid, deferred).
 - **Proposed (F):** an access pause that ends sessions as a screen; a partial-return feature; an "orders to pack" tile; current-lot prefill (blocked on hold/expiry data); the integration contract with the website team.
 - **Declined (G):** automatic low-stock purchase-order drafts.
 
@@ -68,7 +68,7 @@ Where this was made: the isolated local branch `claude/ops-first-batch` (worktre
 - Backups: UNKNOWN on the live page (Dec 29); restore proof is the Dec 6 drill only; Storage files, Auth settings and secrets are outside the drill.
 - Whether the old Customer Notification workflow in the private backups repository is disabled (agent #6 itself is a dry run).
 - Shopify: store, payments, tax, shipping not started. Wholesale payment: undecided. Lab and partner facts: expected after Jan 3, 2027, which is **not** a delivery or launch date. Selling figures are provisional test figures kept out of the repo.
-- Record history rule: DECIDED Dec 29 (the partner sees employees' changes, not the owner's) but not built or enforced; which accounts count as "the owner" (the Dec 29 screen shows two Owner identities) and the leakage paths are in `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` section 5.
+- Record history rule: decided Nov 25 and again Dec 29 (the partner sees employees' changes, not the owner's; both owner-role accounts, the regular one and the emergency one, are hidden). `docs/PROJECT_RECORD.md` row T4 reports it **already done in production** (the owner's read-only look, Nov 25); not re-verified Dec 29. My earlier "not built" statements were wrong (K-015). Residual leaks are in `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` section 5.
 
 ## 9. Safe startup subset (what to use first)
 

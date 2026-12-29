@@ -106,7 +106,7 @@ Before **anything live**: show the owner the tested change, its risks and its ro
 - [ ] Install /76 or /10 and /19 switches on for a rehearsal on a **throwaway copy** first.
 - [ ] Decide whether /54 (batch per order) is needed on day one.
 - [ ] Decide on the optional Shopify order number field on the manual form.
-- [ ] Review the People drafts (62, 64) with the session-ending gap fixed, then decide a partner role.
+- [ ] **Partner adds employees from the start (owner decision, Dec 29: yes, never stronger than the owner):** review and install the People steps (drafts 62 and 64) and deploy the account helper (`edge-drafts/people-accounts`), each as its own owner-approved step. The existing Administrator account is the partner's role; the drafts already stop an Administrator from creating or changing an Administrator or an Owner. Check the session-ending gap (an open page keeps its provider sign-in for up to about an hour; the database refuses a switched-off account at once).
 - [ ] Decide the partial-return exception above or a future feature.
 - [ ] Accountant: revenue and refund rule (see `REVENUE_REPORTING_PROPOSAL_2026-11-29.md`).
 - [ ] Resolve the Customer Notification question.

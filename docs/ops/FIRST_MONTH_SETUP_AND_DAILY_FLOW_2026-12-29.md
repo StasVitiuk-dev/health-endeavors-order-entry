@@ -37,19 +37,8 @@ The owner packs, ships and does the daily work. The partner needs access but wil
 
 Not built, and why: an **"orders to pack" count** on Home needs a clear definition of "paid and not yet shipped" that matches the real shipment records; it is proposed, not faked.
 
-## 5. Lot numbers: one confirmation, not repeated typing (BLOCKED, with a safe preview)
+## 5. Lot numbers: NOT USED for now (owner decision, Dec 29)
 
-Wish: avoid retyping lot numbers; keep traceability, quality holds and audit.
+The owner decided that lot numbers are **not used at the start**: the business begins with a small number of bottles from one production batch per product, so per-order lot typing is not worth it yet. Nothing is removed: the batch-on-order step (drafts/54), batch stickers, quality holds and recalls stay available and dormant.
 
-**What the code and data can support today:** the batch-on-order feature (drafts/54, not installed, switch off) records a lot per order from a typed or scanned value. The screen code handles no concept of a "current lot", a hold, or a release. Whether a lot is held, expired or the only saleable one for a product is **not known to that code**, and the saleable-stock definition is still pending.
-
-**So no prefill is built.** Doing it now would risk suggesting a lot that is on hold. A button that appears to work but cannot know this is not acceptable.
-
-**The safe flow to build after the dependency exists** (a preview, not working software):
-1. Pack the order. The dashboard looks up the product's lots.
-2. If exactly **one** lot is saleable, not held, not expired and has enough quantity, it is **pre-selected and shown** with its number, expiry and quantity: "Lot XXXX will be recorded. Change it if the bottle in your hand is different."
-3. One confirmation records the lot link. The person can always change it, and a changed lot is recorded as changed.
-4. If there is **no** such lot, or **more than one**, nothing is prefilled: the person picks, and a held lot cannot be picked at all.
-5. A held lot is never released here. Release stays a separate, audited step.
-
-**Blocked on:** installing and rehearsing drafts/54, a reliable per-lot hold and expiry state, and the saleable-stock rule from the lab and owner. Until then, note the lot on each order by hand.
+What keeps it safe without lot numbers: (1) keep the lab's batch or lot code for each product on file (a document, not typed on every order); (2) while there is only one production batch of a product, every bottle sold since it arrived came from it, so a problem is traceable by date; (3) **when a second batch of the same product arrives, tell the owner and Claude first**, so lot tracking can start before two batches are mixed on the shelf; (4) a held or quarantined bottle is still never sold. A current-lot prefill was not built, and now is not needed. The safe flow for later (pre-select the single saleable, not-held, not-expired lot, one confirmation, always changeable, never release a held lot) stays described in the earlier version of this page in git history and in `docs/handoff/FUNCTION_CATALOG.md` rows H-053 and H-056.
