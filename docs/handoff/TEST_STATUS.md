@@ -1,12 +1,48 @@
 # Test status for the local operations batch and the handoff (Dec 29, 2026)
 
-Branch `claude/ops-first-batch` (worktree outside the owner checkout), built on `origin/main` `9505124d`. Nothing pushed. All tests use made-up data and a mocked network.
+All tests use made-up data and a mocked network. Nothing here touched production.
+
+## CURRENT STATUS (read this first)
+
+- **Branch:** `claude/ops-first-batch`, built on `origin/main` `9505124d`, **pushed to GitHub as a backup only** (owner approval "yes u can push", Dec 29). Not merged, no pull request, nothing deployed.
+- **GitHub CI, commit `1fd49109` (run 52505619860):** static / SQL / docs job **passed**; database suite **passed**; all six browser shards **passed** (4,340 passed, 990 skipped = 5,330 tests, **0 failed**; skips: 128 desktop-only + 862 iPhone-only). The only red job is "Screenshots (informational)", which is `continue-on-error` by design (explained below).
+- **Local full run 4, same code as `1fd49109`** (all 5,330 tests, desktop and iPhone size, local throwaway Postgres running): **4,396 passed, 933 skipped, 1 failed** in 53 minutes. The one failure is the Returns page on iPhone (explained below).
+- **Skips:** a test that only makes sense on a desktop screen is skipped at iPhone size and the other way round (that is the 128 + 862 on CI). There are **no** `test.fixme` markers. **7** tests are marked `test.fail` (known problems kept visible): they count as "passed" when they fail as expected.
+- **Why local and CI skip counts differ (933 vs 990):** 57 more tests ran locally because the local run had the throwaway PostgreSQL available (those database tests say "not available here, e.g. GitHub CI" and skip on GitHub). On GitHub the same database checks run in the separate **database suite** job, which passed.
+
+### The Returns-on-iPhone failure (`visual-details-ext21.spec.js:55`)
+
+- Reproduced alone this evening. It fails at one check: the placeholder text of the "Older order number" box must fit inside the box. The test measures the text with the browser's canvas using the page's font list (-apple-system, Segoe UI, Helvetica, Arial).
+- In this container every one of those names resolves to the font Inter, which is wider than the font GitHub's machine uses, so the text measures a little too wide here.
+- **Most likely cause: font difference between this container and GitHub CI. Not proven** (I cannot see CI's font list). Supporting evidence: it fails the same way on unchanged `main` here, and passes on GitHub for both `main` and this branch. If it were a real layout problem it would also fail on GitHub.
+- Not fixed, because no change was needed in the branch and the owner asked for no feature or layout work.
+
+### The red "Screenshots (informational)" job
+
+It compares screenshots of every page with reference pictures. The CI file says the references must be made on ubuntu-24.04 with the pinned browser; they were not, so the job fails on every page, **including the unchanged login screen**. It is marked `continue-on-error`, never blocks a merge, and is unrelated to these changes.
+
+### Blocked network notices
+
+During full local runs the container's network proxy logged blocked connection attempts (HTTP 403) to the production database host. All were refused, so **nothing reached production**. Six specs mention that host on purpose (they check that it is allowed or blocked: CSP, safety, staging artifact/build, stock functions, supplier documents). The exact test that made the attempts was **not identified**; recorded as an open item.
+
+## Superseded earlier statements (kept so the history is honest)
+
+| Earlier statement in this file or in chat | Status now |
+|---|---|
+| "Nothing pushed." | **Superseded.** Pushed to `claude/ops-first-batch` as a backup on Dec 29 (owner approved). Not merged. |
+| "The full suite has NOT been run on this branch." | **Superseded.** Run locally several times and on GitHub CI (table below). |
+| "No full-suite or database-suite run on GitHub for these changes" / "no CI" | **Superseded.** CI run 52505619860 on `1fd49109` is green except the informational screenshot job. |
+| "Full local run: 4340 passed, 0 failed" | **Wrong when said** (a log filter hid the failure line). Correct: see the table below. |
+| "Returns on iPhone fails on main too (not mine)" | Still true locally; explained above as a probable font difference. |
+| Counts "35 working / 75 preview pages" | **Superseded.** 110 screens = 37 working (30 always + 7 gated) + 73 preview. See `START_HERE.md`. |
+
+The older sections below are the record of how the work went; where they disagree with the section above, the section above wins.
 
 ## How the tests were run (and the two setup errors)
 
 - The repository's own command `npx playwright test --config tests/playwright.config.js <spec>` could not start in this cloud container: the Playwright version pinned in the repo looks for a browser build that is not installed here ("Executable doesn't exist"). **Two commands failed this way: the first run of the new spec (8 of 8 reported failed) and the single-failure re-run that showed the reason. Both were setup errors, not test failures.**
 - Every later run used a small wrapper config that is the repository's own config plus the pre-installed Chromium (`/opt/pw-browsers/chromium`): `HE_REPO=<worktree> npx playwright test --config <wrapper> <spec names>`. The wrapper lives in the session scratchpad and is not part of the repository.
-- A full run (5,303 tests) was started once and **stopped by me after 12 tests** because I was about to change code; a second background subset was stopped for the same reason (exit code 143). Neither is a failure. **The full suite has NOT been run on this branch.**
+- An early full run (5,303 tests) was started once and **stopped by me after 12 tests** because I was about to change code; a second background subset was stopped for the same reason (exit code 143). Neither is a failure. (**Superseded:** full runs were completed later; see the table below and the current status above.)
 
 ## Real failures found while developing, and what was done
 
@@ -39,6 +75,7 @@ I first reported a full local run as "4340 passed, 0 failed". **That was wrong**
 |---|---|---|
 | Local full run 1 | `469a8d1b` | 4,340 passed, 961 skipped, **21 failed** |
 | Local full run 2 | `73200fd6` | 4,377 passed, 933 skipped, **20 failed** |
+| Local full run 4 (final) | `1fd49109` code | **4,396 passed, 933 skipped, 1 failed** (Returns on iPhone, font difference) |
 | GitHub CI (first push, browser shards) | `73200fd6` | static/SQL/docs job passed; database suite passed; shard 3 failed (2 tests); the run was then replaced by the next push |
 | GitHub CI (second push) | `bb15111f` | static job and database suite passed; shards 1, 4, 5 failed (7 tests, below); shards 2, 3, 6 passed |
 
@@ -59,7 +96,7 @@ Why my own targeted runs missed these: they covered the specs I thought related.
 
 ## What this does not show
 
-No live check, no production policy check (Query D never run), no real Shopify order, no full-suite or database-suite run on GitHub for these changes, and no CI on the 20 unpushed commits of the other branch. GitHub's last full browser-suite run on merged code is PR #217 (Dec 5).
+No live check, no production policy check (Query D never run), no real Shopify order, and no CI on the 20 unpushed commits of the other branch (`claude/mid-jan-launch-pack`, kept untouched and unpushed). The CI run proves the code against mocked data only; GitHub's previous full browser-suite run on merged code was PR #217 (Dec 5).
 
 ## Screenshots (made-up data, light theme)
 

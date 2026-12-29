@@ -111,11 +111,15 @@ If history were ever restricted, hiding a screen is not enough. These are all th
 
 **To do (read-only, owner-run; nothing is changed):** re-run the owner's second read-only look to confirm the two functions still filter as reported and read their text for leaks 3 to 5; if a leak is found, draft and test a one-line fix on the throwaway model first (the model results below show what to check). The existing-session behaviour for a switched-off account is already modelled (`access_pause_existing_session_test.sh`, 11 of 11).
 
-## 6. What can be done now, without that answer (all local)
+## 6. What remains (all optional; earlier plan superseded)
 
-1. Keep the matrix above as the review document. 2. Keep the two local test scripts green. 3. Draft, but do not install, the database rules for a partner role (a fifth level, or the manager level with explicit limits), test them on the throwaway copy, and have them reviewed separately before any live step. 4. Write the Query D listing the owner would run read-only to learn the real policy on `audit_log` and the function in route 6.
+The earlier list in this section (draft a new partner role, filter the history, write Query D) is **superseded**: the partner uses her existing Administrator account, the history filter is reported done in production since Nov 25 (section 2c), and the owner has answered the open questions (the second Owner account is the emergency account; she may add employees, never stronger than the owner). What is left:
 
-Not done, and not to be done without the answer: actor-based filtering of history, hiding any history, changing anyone's access.
+1. The owner may run the optional read-only re-check in section 7 to confirm the Nov 25 finding still holds.
+2. Adding employees needs the People steps (drafts 62 and 64) and the account helper to be installed: a separate, reviewed, owner-run step; not started, not approved here.
+3. Leaks 3 to 5 in section 5 (before-values, owner ids in row copies, "recorded by" columns) were not covered by the Nov 25 look; they matter only if the owner wants them closed.
+
+Not done: any change to anyone's access or to production.
 
 ## 7. Optional read-only re-check for the owner (changes nothing; run only when convenient)
 

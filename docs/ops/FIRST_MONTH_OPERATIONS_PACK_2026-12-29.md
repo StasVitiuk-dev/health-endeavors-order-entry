@@ -1,6 +1,8 @@
 # First-month operations pack (Dec 29, 2026): two people, Shopify and direct sales
 
-Status: **CURRENT** for what is in this branch; **PROPOSED** where marked. Nothing here is installed, switched on, pushed or deployed.
+Status update (Dec 29-30, night): the branch described here was later **pushed to GitHub as a backup** (owner approval; not merged, not deployed) and **passed GitHub CI** on commit `1fd49109`; older statements below that say "local" describe where each change was first made. See `docs/handoff/TEST_STATUS.md` for the dated record.
+
+Status: **CURRENT** for what is in this branch; **PROPOSED** where marked. Nothing here is installed, switched on or deployed; the branch is pushed as a backup and is not merged.
 Authority: the owner's Dec 29 instruction to start bounded pre-Jan-3 development. First-month users: the owner and the partner. Sales: Shopify and local-store/direct from the start. Lab and partner product facts are expected after Jan 3, 2027; that is **not** a launch date. Selling figures are provisional test figures and are kept out of the repository.
 Related: `LAUNCH_READINESS_MATRIX.md`, `LAUNCH_CRITICAL_CHECKLIST.md`, `OPERATIONS_ASSURANCE_AUDIT_2026-12-09.md`, `REVENUE_REPORTING_PROPOSAL_2026-11-29.md`, `CUSTOMER_MESSAGING_MAP.md`, `sql/drafts/62_*`, `sql/drafts/64_*`.
 

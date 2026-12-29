@@ -18,6 +18,8 @@ The complete function catalog, the architecture and source-of-truth map, the bra
 |---|---|
 | `FIRST_MONTH_OPERATIONS_PACK_2026-12-29.md` | What the first local batch changed, the readiness matrix (built, installed, enabled, tested, blocked), the stop and recovery runbook, the refund / return / damaged rules, the approval checklist |
 | `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` | The partner permissions matrix, the decided history rule (employees' changes yes, the owner's no), the ten leakage paths and the local model results |
+| `PRIVACY_REMEDIATION_PLAN_2026-12-29.md` | The plan (no figures, nothing started) for keeping confidential figures confidential on current `main` and in old Git history |
+| `OWNER_PROTECTION_AND_PRIVATE_HISTORY.md` | The redacted Nov 25 evidence: nobody below the owner can change an owner account, and the history functions already hide owner entries from administrators |
 | `TWO_PERSON_DAILY_GUIDE_2026-12-29.md` | A one-page plain-English daily guide for the two people (draft for the owner to correct) |
 | `FIRST_MONTH_SETUP_AND_DAILY_FLOW_2026-12-29.md` | Shopify setup dependencies, wholesale payment (pending), the simple daily flow, and why no lot prefill is built yet |
 
