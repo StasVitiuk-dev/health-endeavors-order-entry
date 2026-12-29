@@ -180,7 +180,7 @@
 <script src="assets/inventory/he-receiving.js?v=ebd15ab113"></script>
 <script src="assets/inventory/he-receiving-store.js?v=d72417e171"></script>
 <script src="assets/inventory/he-product-import.js?v=0737b688b5"></script>
-<script src="assets/inventory/he-order-stock.js?v=5fc06239ed"></script>
+<script src="assets/inventory/he-order-stock.js?v=de9684f656"></script>
 <script src="assets/suppliers/he-supplier-scorecard.js?v=a8bde5e369"></script>
 <script src="assets/suppliers/he-supplier-docs.js?v=2807089ab1"></script>
 <script src="assets/suppliers/he-supplier-docs-store.js?v=3ae0d8fd44"></script>
@@ -357,7 +357,7 @@
           <details class="newOrderHelp" id="newOrderHelp">
             <summary>How this works</summary>
             <p>New order opens the Manual Order Entry page in a new tab. If it asks you to sign in, use your usual dashboard email and password. Saving there creates the order; it does not change stock unless automatic stock is working.</p>
-            <p>Use it for store, wholesale and other sales that did not come through Shopify, and enter each sale once. Shopify orders are not brought in automatically yet. If you copy one in by hand, choose the sale type &ldquo;Shopify (by hand)&rdquo; and type its Shopify order number, so the same order is never counted twice if automatic import is set up later.</p>
+            <p>Use it for store, wholesale and other sales that did not come through Shopify, and enter each sale once. Shopify orders are not brought in automatically yet. If you copy one in by hand, choose the sale type &ldquo;Shopify (by hand)&rdquo; and type its Shopify order number (the short number after #, not Shopify&rsquo;s long internal id). The matching step that stops a double count is not installed yet, so keep Shopify Order Sync switched off while you copy orders in by hand.</p>
             <p>Administrators: the stock setting is under Feature Flags (&ldquo;Stock per order&rdquo;). This page does not change it.</p>
           </details>
         </div>
@@ -1236,6 +1236,6 @@
 <!-- One permanent place for screen readers to hear the result of a button in a
      section that redraws itself (Nov 15). Invisible on screen. -->
 <div id="srAnnounce" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
-<script src="assets/owner-login-app.js?v=1d9e381344"></script>
+<script src="assets/owner-login-app.js?v=e0ce3f885e"></script>
 </body>
 </html>

@@ -69,7 +69,7 @@
         <div class="field" id="shopifyNumberField" hidden>
           <label for="shopifyOrderNumber">Shopify order number (digits only)</label>
           <input id="shopifyOrderNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="e.g. 1042" />
-          <div class="fieldHint">Needed for a Shopify sale, so the same sale is never counted twice if Shopify orders are brought in automatically later. Enter each Shopify sale here once.</div>
+          <div class="fieldHint">Needed to match this sale with Shopify&rsquo;s own order later: the short number after # on the Shopify order page, not Shopify&rsquo;s long internal id. The matching step is not installed yet, so keep Shopify Order Sync switched off while you type Shopify sales in by hand. Enter each Shopify sale here once.</div>
           <div class="fieldHint" id="shopifyStatusHint" hidden><strong>Enter a Shopify sale here once it is paid.</strong> The automatic import never updates this copy later, and the dashboard cannot change an order's status afterwards. A copy saved as pending, cancelled or refunded here keeps that status (a pending copy still counts as revenue).</div>
         </div>
         <div class="field">

@@ -13094,7 +13094,7 @@
           if (r.notes) infoChildren.push(h('br'), h('span', { class: 'u-fs-12 u-c-muted' }, 'Notes: ' + r.notes));
           infoChildren.push(h('br'), h('span', { class: 'u-fs-11 u-c-muted' }, 'Requested ' + fmtDate(r.created_at)));
 
-          return h('div', { class: 'deletedRow u-ai-flex-start u-fwr-wrap', 'data-return-id': r.id, 'data-status': r.status || '', 'data-line-value': returnLineValue(item), 'data-item-sku': item.sku || '', 'data-quantity': item.quantity || 0, 'data-order-label': order.order_number || r.order_id },
+          return h('div', { class: 'deletedRow u-ai-flex-start u-fwr-wrap', 'data-return-id': r.id, 'data-status': r.status || '', 'data-line-value': returnLineValue(item), 'data-item-sku': item.sku || '', 'data-order-item-id': r.order_item_id || '', 'data-quantity': item.quantity || 0, 'data-order-label': order.order_number || r.order_id },
             h('div', { class: 'info u-flex-1 u-minw-220' }, ...infoChildren),
             h('div', { class: 'u-d-flex u-gap-6 u-ai-center u-fwr-wrap' }, ...actionNodes)
           );
@@ -13179,6 +13179,40 @@
               showDashError('Only the Owner or an Administrator can restock a return. Nothing was changed. Ask one of them to mark it Received, or choose "Discard" if the item is not going back into stock.');
               return;
             }
+            // OPS3 (Dec 29): say what receiving does to the shelf, and ask first when this may be a second return for the same
+            // line, or when the order's bottles were never taken off stock (no Take record): the bottles would be added to a shelf
+            // that never lost them. Facts are read here; the wording is in he-order-stock.js (returnStockWarning). The warning is
+            // extra: any problem reading the facts never stops a return, and the database's own once-only rules are unchanged.
+            let returnNote = '';
+            if (restocks) {
+              try {
+                const M = osMod();
+                const itemId = row.getAttribute('data-order-item-id') || '';
+                if (M && M.returnStockWarning) {
+                  let earlier = [], adj = [], shelf = null, ledger = (orderStockOn() && itemId) ? 'none' : 'unknown';
+                  if (itemId) {
+                    const e = await supabase.from('returns').select('id, status, received_at').eq('order_item_id', itemId).neq('id', id).not('received_at', 'is', null).limit(5);
+                    if (!e.error && Array.isArray(e.data)) earlier = e.data;
+                    if (orderStockOn()) {
+                      const m = await supabase.from('order_stock_moves').select('kind').eq('order_item_id', itemId).limit(10);
+                      if (m.error) ledger = 'unknown'; else ledger = (m.data || []).some(x => x.kind === 'take') ? 'taken' : 'none';
+                    }
+                  }
+                  const pr = await supabase.from('products').select('id').ilike('sku', likeLiteral(sku)).limit(2);
+                  if (!pr.error && Array.isArray(pr.data) && pr.data.length === 1) {
+                    const iv = await supabase.from('inventory').select('available, damaged').eq('product_id', pr.data[0].id).limit(1);
+                    if (!iv.error && Array.isArray(iv.data) && iv.data[0]) shelf = Number(disposition === 'restock_damaged' ? iv.data[0].damaged : iv.data[0].available);
+                    if (ledger === 'none' && orderLabel) {
+                      const ad = await supabase.from('inventory_adjustments').select('change_amount, reason, adjusted_at').eq('product_id', pr.data[0].id).lt('change_amount', 0).ilike('reason', '%' + likeLiteral(orderLabel) + '%').order('adjusted_at', { ascending: false }).limit(3);
+                      if (!ad.error && Array.isArray(ad.data)) adj = ad.data;
+                    }
+                  }
+                  const w = M.returnStockWarning({ ledger, quantity, sku, shelf, orderLabel, adjustments: adj, earlier, bucket: disposition === 'restock_damaged' ? 'damaged' : 'available' });
+                  if (w.needsConfirm && !window.confirm(w.text)) return;
+                  returnNote = w.note || '';
+                }
+              } catch (e) { /* the warning is extra: never stops a return */ }
+            }
             btn.disabled = true;
             // EXT9: R3 (receive_return) when its switch is on: the Received
             // status and the restock in one transaction; a return received
@@ -13187,7 +13221,7 @@
               try {
                 const r = await callStockFunction('receive_return', { p_return_id: id, p_disposition: disposition, p_quantity: null }); // whole line, as today (partial returns wait on owner decision D-ops-5)
                 if (r.already_done) toast('That return was already received — no stock was added again.');
-                else if (r.restocked) toastOk('Return received — ' + Number(r.quantity || 0) + ' added back to Inventory.');
+                else if (r.restocked) toastOk('Return received — ' + Number(r.quantity || 0) + ' added back to Inventory.' + (returnNote ? ' ' + returnNote : ''));
                 else if (r.note === 'no_sku') showDashError('This return has no SKU on file, so it was marked Received without an automatic restock — please adjust Inventory manually.');
                 else if (r.note === 'no_product_with_sku') showDashError('No product currently has SKU "' + (r.sku || sku) + '" — this return was marked Received, but you’ll need to adjust Inventory by hand.');
                 else toastOk('Return received.');
@@ -13266,6 +13300,7 @@
               showDashError('The return is marked Received, but the restock did not finish: ' + (err && err.message ? err.message : err)
                 + ' The stock may or may not have been added — check Inventory and adjust by hand if needed. Do not re-receive the return.');
             }
+            if (returnNote) toast(returnNote);
             loadReturns();
             loadInventory();
             loadInventoryAdjustments();
@@ -13404,6 +13439,16 @@
 
       const submitBtn = e.target.querySelector('button[type="submit"]');
       const originalBtnText = submitBtn.textContent;
+      // OPS3 (Dec 29): a line can come back only once. If this line already has a return that was not rejected, say so and ask.
+      // Extra only: a problem reading it never stops a return, and the same-line check is not a database rule (proposal).
+      try {
+        const M = osMod();
+        if (M && M.duplicateReturnText) {
+          const ex = await supabase.from('returns').select('status, created_at').eq('order_item_id', orderItemId).neq('status', 'rejected').limit(3);
+          const said = !ex.error && Array.isArray(ex.data) && ex.data.length ? M.duplicateReturnText(ex.data) : '';
+          if (said && !window.confirm(said)) return;
+        }
+      } catch (e2) { /* extra: never stops a return */ }
       submitBtn.disabled = true;
       try {
         const uid = await currentUserId();

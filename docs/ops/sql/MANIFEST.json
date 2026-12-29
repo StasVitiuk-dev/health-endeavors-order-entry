@@ -914,7 +914,9 @@
       "id": "74",
       "class": "PRODUCTION-CHANGE-DRAFT",
       "step": "A2 (right after step A: production's audit trigger records new.id, which shared_settings lacked; found Nov 27 when every save was refused)",
-      "dependsOn": ["50"],
+      "dependsOn": [
+        "50"
+      ],
       "risk": "LOW",
       "rollback": "75",
       "precheck": "stops, changing nothing, if step A's shared_settings table or its audit trigger is missing, or if an id column exists that this file did not add",
@@ -983,7 +985,10 @@
       "id": "80",
       "class": "PRODUCTION-CHANGE-DRAFT",
       "step": "Stock taken off when a Shopify order is paid (the owner's rule of Nov 29; R9 path B only)",
-      "dependsOn": ["76", "78"],
+      "dependsOn": [
+        "76",
+        "78"
+      ],
       "risk": "MEDIUM",
       "rollback": "81",
       "precheck": "stops, changing nothing, if drafts/76 or drafts/78 (with the Shopify 'last changed' time) is not installed, if the service key's role or its default rights on stock are missing, or if inventory_adjustments.adjusted_by may not be empty",
@@ -1006,7 +1011,9 @@
       "id": "82",
       "class": "PRODUCTION-CHANGE-DRAFT",
       "step": "The 15-minute schedule that starts the order program (R9 path B step 3)",
-      "dependsOn": ["78"],
+      "dependsOn": [
+        "78"
+      ],
       "risk": "LOW",
       "rollback": "83",
       "precheck": "stops, changing nothing, if pg_cron, pg_net (with a timeout setting) or Vault is missing, if drafts/78 is not installed, if the shopify_order_sync switch is missing or not visible to the installing role, if the two Vault secrets (he_shopify_sync_url, he_shopify_sync_secret) are missing, doubled, the wrong address or a secret under 32 characters, or if the job already exists; never shows the secret",
@@ -1025,6 +1032,31 @@
       "effect": "removes the job he_shopify_orders_sync; changes no order, line, stock, switch or Vault secret",
       "postcheck": "no he_shopify_orders_sync row in cron.job",
       "dynamicSql": "cron.unschedule through format(%L) with the fixed job name, so it is not even planned where pg_cron is missing (as drafts/26)"
+    },
+    {
+      "file": "drafts/84_DRAFT_manual_copy_follows_shopify.sql",
+      "id": "84",
+      "class": "PRODUCTION-CHANGE-DRAFT",
+      "step": "A hand-typed Shopify copy is found by its DISPLAYED order number and follows Shopify's status (paid, cancelled, refunded); ambiguous matches refused",
+      "dependsOn": [
+        "78"
+      ],
+      "risk": "MEDIUM",
+      "rollback": "85",
+      "precheck": "stops, changing nothing, if drafts/78's save_shopify_order is not installed, if orders.source or orders.external_updated_at is missing, or if the installed function is not exactly the text of drafts/78 (md5 fingerprint) or of this file",
+      "effect": "replaces the ONE function save_shopify_order(jsonb) with drafts/78's text plus a few lines: a live hand-typed copy (source manual, channel shopify) whose external_order_id equals the digits Shopify DISPLAYS (#1042 -> 1042; never the internal id) is linked (its external_order_id becomes Shopify's gid) and then follows Shopify's STATUS only; its customer, lines, totals, notes and number are never changed; two or more copies, or an order name that is not plain #digits but contains a copy's digits, are refused and nothing is written; a deleted copy is never brought back; no table, column, index, schedule, switch or right changes; a refund or cancellation never gives bottles back",
+      "postcheck": "local-test/manual_copy_follows_shopify_test.sh passes on a throwaway copy; in production: the function's comment starts 'Health Endeavors drafts/84', the service key can run it, visitors and signed-in people cannot"
+    },
+    {
+      "file": "drafts/85_DRAFT_rollback_manual_copy_follows_shopify.sql",
+      "id": "85",
+      "class": "ROLLBACK",
+      "rollbackOf": "84",
+      "dependsOn": [],
+      "risk": "LOW",
+      "precheck": "stops, changing nothing, if drafts/84 is not what is installed",
+      "effect": "puts save_shopify_order back to exactly the text of drafts/78 (md5 checked); changes no order, line, stock record or setting; copies already linked keep their Shopify id and status",
+      "postcheck": "the function's md5 equals drafts/78's and its comment is empty; the service key can run it, visitors cannot"
     }
   ],
   "local": [

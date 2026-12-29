@@ -173,5 +173,52 @@
     return { findOrder, openOrder, forOrder, waiting: recentWaiting, take: (id) => call('take_order_stock', id), giveBack: (id) => call('give_back_order_stock', id) };
   }
 
-  return { friendlyError, summarize, waiting, createStore, MAX_LINES };
+  // OPS3 (Dec 29): the words for a return that is about to put bottles back on the shelf. A return adds bottles whether or not the
+  // order's bottles were ever taken off, so the person is asked first only when that is doubtful (no Take record on an order line;
+  // or another return for the same line was already received). A line with a Take record, or Stock per order switched off (nothing
+  // can be known), is never stopped: the effect is only said. Pure: the facts come from the page.
+  const dayOf = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toISOString().slice(0, 10); };
+  function returnStockWarning(f) {
+    f = isObj(f) ? f : {};
+    const q = Number(f.quantity) > 0 ? Math.floor(Number(f.quantity)) : 0;
+    const sku = str(f.sku) || 'this product';
+    const damaged = f.bucket === 'damaged';
+    const shelf = Number.isFinite(f.shelf) ? Number(f.shelf) : null;
+    const earlier = (Array.isArray(f.earlier) ? f.earlier : []).filter(isObj);
+    const adj = (Array.isArray(f.adjustments) ? f.adjustments : []).filter(isObj);
+    const ledger = ['taken', 'given_back', 'none'].includes(f.ledger) ? f.ledger : 'unknown';
+    const effect = 'Receiving puts ' + q + ' back into ' + (damaged ? 'Damaged' : 'Available') + ' for ' + sku
+      + (shelf === null ? '.' : ': ' + shelf + ' becomes ' + (shelf + q) + '.');
+    const parts = [];
+    if (earlier.length) {
+      const e = earlier[0];
+      parts.push('Another return for this same order line was already received' + (dayOf(e.received_at) ? ' on ' + dayOf(e.received_at) : '') + '. A line can only come back once; receiving this one as well would put its bottles on the shelf twice.');
+    }
+    if (ledger === 'none') {
+      parts.push('There is no "Take" record for this order line, so the dashboard has no sign that its bottles were ever taken off the shelf.');
+      if (adj.length) {
+        const a = adj[0];
+        parts.push('A manual stock change that mentions this order was found: ' + Number(a.change_amount) + (dayOf(a.adjusted_at) ? ' on ' + dayOf(a.adjusted_at) : '') + (str(a.reason) ? ' ("' + str(a.reason).slice(0, 80) + '")' : '') + '. If that was this sale, putting the bottles back is right.');
+      }
+    }
+    const needsConfirm = earlier.length > 0 || ledger === 'none';
+    parts.push(effect);
+    if (needsConfirm) {
+      parts.push(earlier.length
+        ? 'Press OK only if this is a different bottle coming back. Otherwise press Cancel.'
+        : 'Press OK only if this sale\'s bottles were already lowered by hand. Otherwise press Cancel, press Take on the order first (Orders → Stock per order), or choose Discard.');
+    }
+    const note = ledger === 'unknown' ? 'Stock per order is off, so this was not checked against a Take record.' : '';
+    return { needsConfirm, text: parts.join('\n\n'), note, effect };
+  }
+  // asked when a return is about to be logged for an order line that already has a return that was not rejected
+  function duplicateReturnText(existing) {
+    const ex = (Array.isArray(existing) ? existing : []).filter(isObj);
+    if (!ex.length) return '';
+    const word = { requested: 'waiting for a decision', approved: 'approved', received: 'already received', refunded: 'already refunded', closed: 'closed' };
+    const first = ex[0];
+    return 'This order line already has a return (' + (word[str(first.status)] || str(first.status) || 'logged') + (ex.length > 1 ? ', and ' + (ex.length - 1) + ' more' : '') + '). A line can only come back once, and a second return would put its bottles on the shelf again.\n\nPress OK only if a different bottle is coming back. Otherwise press Cancel.';
+  }
+
+  return { friendlyError, summarize, waiting, createStore, returnStockWarning, duplicateReturnText, MAX_LINES };
 }));

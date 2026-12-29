@@ -51,7 +51,13 @@ MANUAL() { # $1 order id, $2 digits, $3 status, $4 quantity
 }
 echo "First-month hand workflow rehearsal (throwaway database $DB; made-up data; no rule changed)"
 
-echo " S1. typed by hand WITH its Shopify number; Take once; import; retry the import"
+echo " S1. (corrected Dec 29) typed by hand with its DISPLAYED number; Take; import with a REALISTIC Shopify id (long internal id, short displayed number)"
+reset; R1=00000000-0000-4000-8000-0000000f0c11; MANUAL $R1 1042 paid 3; asown "select take_order_stock('$R1')" >/dev/null
+svc "select save_shopify_order('$(IMPORT_JSON 5832004913157 '#1042' 3 paid)'::jsonb)" >/dev/null
+ok  "GAP 0: with a real internal id the import does NOT recognise the copy: two orders" "$(q "select count(*) from orders where deleted_at is null")" "2"
+ok  "GAP 0: and the bottles are taken a second time (20 - 3 by hand - 3 by the import)" "$(q "$SHELF")" "14"
+note "the proposed drafts/84 fixes this: local-test/manual_copy_follows_shopify_test.sh"
+echo " S1b. the same with an id EQUAL to the displayed number (NOT how Shopify numbers orders: shown only to explain the earlier wrong result)"
 reset; A=00000000-0000-4000-8000-0000000f0c01; MANUAL $A 3001 paid 3
 asown "select take_order_stock('$A')" >/dev/null
 ok  "stock after Take" "$(q "$SHELF")" "17"
@@ -112,6 +118,15 @@ q "insert into returns (id, order_id, order_item_id, reason, status, created_by)
 r=$(asown "select receive_return('00000000-0000-4000-8000-0000000f0d05','restock_available',null)")
 has "a return restock after Give back is refused" "$r" "already_given_back"
 ok  "shelf stays at the Give back result" "$(q "$SHELF")" "20"
+
+echo " S6. a second return record for the same order line (nothing in the database forbids it)"
+reset; G=00000000-0000-4000-8000-0000000f0c07; MANUAL $G 3007 paid 3; asown "select take_order_stock('$G')" >/dev/null
+IT=$(q "select id from order_items where order_id = '$G'")
+q "insert into returns (id, order_id, order_item_id, reason, status, created_by) values ('00000000-0000-4000-8000-0000000f0d07','$G','$IT','damaged','approved','$O'), ('00000000-0000-4000-8000-0000000f0d08','$G','$IT','damaged','approved','$O')" >/dev/null
+asown "select receive_return('00000000-0000-4000-8000-0000000f0d07','restock_available',null)" >/dev/null
+asown "select receive_return('00000000-0000-4000-8000-0000000f0d08','restock_available',null)" >/dev/null
+ok  "GAP 4: both returns for the one line are received: the shelf ends 3 ABOVE the start (23)" "$(q "$SHELF")" "23"
+note "the Returns page now asks before the second one (return-stock-warning-ops3.spec.js); a database rule is proposed, not built"
 
 echo " S5. a return received for an order whose stock was never taken"
 reset; F=00000000-0000-4000-8000-0000000f0c06; MANUAL $F 3006 paid 3
