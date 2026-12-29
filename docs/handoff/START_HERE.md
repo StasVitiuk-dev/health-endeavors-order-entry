@@ -58,7 +58,7 @@ Where this was made: the isolated local branch `claude/ops-first-batch` (worktre
 
 - **GitHub:** `main` only runs Pages build/deploy. The last merged **code** pull request with all six browser shards green was #217 (Dec 5). #218 to #224 were docs-only, so the browser and database suites were skipped. The database suite never runs on GitHub (needs a local PostgreSQL). "Screenshots (informational)" is often red by design. **No all-green claim is made.**
 - **This batch (local, mocked network):** see `TEST_STATUS.md` in this folder for exact commands, counts and the failures I hit (two setup errors, then real failures that were fixed).
-- **Database models (local throwaway PostgreSQL 16):** `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed; `manual_then_import_gap_test.sh` 7 passed; `owner_history_hidden_model_test.sh` 19 passed (all models, not production).
+- **Database models (local throwaway PostgreSQL 16):** `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed; `manual_then_import_gap_test.sh` 8 passed; `owner_history_hidden_model_test.sh` 19 passed (all models, not production).
 - Static gates run on this branch: docs check, inline-styles, DOM sinks, secret scan, status manifest, SQL lint: all passed on Dec 29 (re-run listed in `TEST_STATUS.md`).
 
 ## 8. Unresolved facts (do not assume)
