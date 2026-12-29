@@ -144,9 +144,9 @@ string literals to the end of the statement and asserts that all five stock name
 switch name (the planted test still passes).
 
 **F7 (found 10:12Z, fixed, local commit; test code only).** In the wide local run of 1,452 doc-reading and page specs (19 minutes, chromium), exactly one failed:
-`revenue-note-ext30.spec.js` "the figures are identical with the switch off and on" read `$110.97` instead of `$221.94` for Accounting "All time". Cause: the test read the
+`revenue-note-ext30.spec.js` "the figures are identical with the switch off and on" read `$90.00` instead of `$180.00` for Accounting "All time". Cause: the test read the
 number as soon as the stat box was **visible**, which it already is on the previous range, so under load it read the old figure. It is a **test timing race, not a
-page fault** (the page, with the same data, shows `$221.94` once the range loads; it passed alone 3 of 3 before and 3 of 3 after the fix). The test now waits for
+page fault** (the page, with the same data, shows `$180.00` once the range loads; it passed alone 3 of 3 before and 3 of 3 after the fix). The test now waits for
 the all-time figure itself. No page code changed.
 
 **F8 (found 10:24Z, fixed, local commit; read-only tool and packet text).** On the local copy with every sitting installed (10, 21, 17, 76, 19, 27, 78, 80), Query C

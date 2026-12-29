@@ -14,8 +14,8 @@ const read = (f) => fs.readFileSync(path.join(DRAFTS, f), 'utf8');
 const SERVICE = 'service' + '_role';
 const SKU = 'SYN-SF-COCOA-258';
 const order = (status, stamp, extra) => JSON.stringify(Object.assign({ external_order_id: 'gid://shopify/Order/9301', order_number: '#3301', status,
-  currency: 'USD', subtotal: 73.98, shipping_total: 0, tax_total: 0, total: 73.98, placed_at: '2026-12-10T15:00:00Z', shopify_updated_at: stamp,
-  lines: [{ external_line_id: 'gid://shopify/LineItem/93010', sku: SKU, product_name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: 2, unit_price: 36.99, line_total: 73.98 }] }, extra || {}));
+  currency: 'USD', subtotal: 60.00, shipping_total: 0, tax_total: 0, total: 60.00, placed_at: '2026-12-10T15:00:00Z', shopify_updated_at: stamp,
+  lines: [{ external_line_id: 'gid://shopify/LineItem/93010', sku: SKU, product_name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: 2, unit_price: 30.00, line_total: 60.00 }] }, extra || {}));
 const save = (o) => "begin; set local role " + SERVICE + "; select public.save_shopify_order('" + o.replace(/'/g, "''") + "'::jsonb); commit;";
 
 // the real database for one test: drafts/76 installed, the order program's rights as Supabase gives them, one product
@@ -76,7 +76,7 @@ test('paid order → stock taken once by itself → Orders shows it → packing 
     }
 
     // 4. Shopify cancels it; the next import (and a late older one) change no stock: nothing comes back by itself
-    await bridge.query(save(order('cancelled', '2026-12-11T09:00:00Z', { lines: [{ external_line_id: 'gid://shopify/LineItem/93010', sku: SKU, product_name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: 0, unit_price: 36.99, line_total: 0 }] })));
+    await bridge.query(save(order('cancelled', '2026-12-11T09:00:00Z', { lines: [{ external_line_id: 'gid://shopify/LineItem/93010', sku: SKU, product_name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: 0, unit_price: 30.00, line_total: 0 }] })));
     await bridge.query(save(order('paid', '2026-12-10T15:00:00Z')));
     expect([await bridge.query("select status from orders where external_order_id = 'gid://shopify/Order/9301'"), await shelf(), await moves()]).toEqual(['cancelled', 8, 'take:2']);
 
@@ -113,28 +113,28 @@ test('refunds: stock stays taken (nothing back by itself); Home revenue follows 
     const now = new Date();
     const at = (min) => new Date(now.getTime() - min * 60000).toISOString();
     const shopOrder = (n, status, qty, total, stamp) => JSON.stringify({ external_order_id: 'gid://shopify/Order/94' + n, order_number: '#34' + n, status,
-      currency: 'USD', subtotal: 36.99 * 2, shipping_total: 0, tax_total: 0, total, placed_at: at(30), shopify_updated_at: stamp,
-      lines: [{ external_line_id: 'gid://shopify/LineItem/94' + n + '0', sku: SKU, product_name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: qty, unit_price: 36.99, line_total: Math.round(36.99 * qty * 100) / 100 }] });
+      currency: 'USD', subtotal: 30.00 * 2, shipping_total: 0, tax_total: 0, total, placed_at: at(30), shopify_updated_at: stamp,
+      lines: [{ external_line_id: 'gid://shopify/LineItem/94' + n + '0', sku: SKU, product_name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: qty, unit_price: 30.00, line_total: Math.round(30.00 * qty * 100) / 100 }] });
 
-    // two paid orders today, 2 bottles each: 4 taken once, revenue $147.96
-    await bridge.query(save(shopOrder('01', 'paid', 2, 73.98, at(30))));
-    await bridge.query(save(shopOrder('02', 'paid', 2, 73.98, at(29))));
+    // two paid orders today, 2 bottles each: 4 taken once, revenue $120.00
+    await bridge.query(save(shopOrder('01', 'paid', 2, 60.00, at(30))));
+    await bridge.query(save(shopOrder('02', 'paid', 2, 60.00, at(29))));
     expect([await shelf(), await moves()]).toEqual([6, 'take:2,take:2']);
     await login(page);
     const tile = page.locator('#attentionPanel .stat', { hasText: "Today's revenue" });
-    await expect(tile.locator('.num')).toHaveText('$147.96', { timeout: 15000 });
+    await expect(tile.locator('.num')).toHaveText('$120.00', { timeout: 15000 });
 
     // #3401 fully refunded (Shopify's current quantity 0); #3402 one bottle refunded (quantity 1; Shopify's order total
     // stays the original amount); a late older "paid" snapshot of #3401 arrives after (an overlapping run)
-    await bridge.query(save(shopOrder('01', 'refunded', 0, 73.98, at(5))));
-    await bridge.query(save(shopOrder('02', 'partially_refunded', 1, 73.98, at(4))));
-    await bridge.query(save(shopOrder('01', 'paid', 2, 73.98, at(30))));
+    await bridge.query(save(shopOrder('01', 'refunded', 0, 60.00, at(5))));
+    await bridge.query(save(shopOrder('02', 'partially_refunded', 1, 60.00, at(4))));
+    await bridge.query(save(shopOrder('01', 'paid', 2, 60.00, at(30))));
     expect(await bridge.query("select string_agg(order_number || ' ' || status, ', ' order by order_number) from orders")).toBe('#3401 refunded, #3402 partially_refunded');
     expect([await shelf(), await moves()]).toEqual([6, 'take:2,take:2']);   // nothing comes back by itself
 
     await page.reload(); await expect(page.locator('#dash')).toBeVisible();
-    // today's rule: the refunded order is left out; the partly refunded one still counts in full (overstated by $36.99)
-    await expect(tile.locator('.num')).toHaveText('$73.98', { timeout: 15000 });
+    // today's rule: the refunded order is left out; the partly refunded one still counts in full (overstated by $30.00)
+    await expect(tile.locator('.num')).toHaveText('$60.00', { timeout: 15000 });
 
     // the owner can still give #3401's bottles back on Orders → Stock per order, once
     await page.addInitScript(() => { try { localStorage.setItem('he_order_stock', 'on'); } catch (e) {} });

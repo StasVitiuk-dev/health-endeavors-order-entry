@@ -60,11 +60,11 @@ const money = (a) => ({ shopMoney: { amount: a } });
 let stampN = 0;
 const stamp = () => new Date(Date.parse('2026-12-12T10:00:00Z') + (stampN++) * 60000).toISOString();
 const order = (id, qty, status, extra, current) => {
-  const total = (Math.round(36.99 * 100) * qty / 100).toFixed(2);
+  const total = (Math.round(30.00 * 100) * qty / 100).toFixed(2);
   return Object.assign({ id: 'gid://shopify/Order/' + id, name: '#' + (id - 6000), createdAt: '2026-12-12T09:00:00Z', updatedAt: stamp(), cancelledAt: null, test: false,
     displayFinancialStatus: status || 'PAID', currencyCode: 'USD', subtotalPriceSet: money(total), totalShippingPriceSet: money('0.00'), totalTaxSet: money('0.00'), totalPriceSet: money(total),
     lineItems: { nodes: [{ id: 'gid://shopify/LineItem/' + id * 10, sku: SKU, name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: qty,
-      currentQuantity: current === undefined ? qty : current, originalUnitPriceSet: money('36.99') }], pageInfo: { hasNextPage: false } } }, extra || {});
+      currentQuantity: current === undefined ? qty : current, originalUnitPriceSet: money('30.00') }], pageInfo: { hasNextPage: false } } }, extra || {});
 };
 const shop = (list) => async () => ({ status: 200, body: { data: { orders: { nodes: list, pageInfo: { hasNextPage: false, endCursor: null } } } } });
 const sync = (list) => C.runSync({ fetchJson: shop(list), db: serviceDb(), sleep: async () => {}, now: '2026-12-13T12:00:00Z' });

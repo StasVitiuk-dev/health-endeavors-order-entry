@@ -62,7 +62,7 @@ select o.order_number, o.status, o.currency, o.subtotal, o.shipping_total, o.tax
 ```
 
 Before the test: no rows (no Shopify order saved yet). After the fake-card order of 1 bottle (Shopify order `#1001`
-as an example, free shipping): `#1001 | paid | USD | 36.99 | 0.00 | <tax> | <total> | 1 | 1 | 1 | 1 | 0`, where
+as an example, free shipping): `#1001 | paid | USD | 30.00 | 0.00 | <tax> | <total> | 1 | 1 | 1 | 1 | 0`, where
 `<tax>` and `<total>` are exactly Shopify's figures for that order.
 
 **E2 — the stock of each product against its history (the reconciliation)**
@@ -98,12 +98,12 @@ was asked or written."`.
 | `order_number` | the order's name (`#1001`) | Shopify's order number |
 | `status` | the payment status, or `cancelled` once the order is cancelled | `paid` for a paid order; `cancelled`, `refunded`, `partially_refunded` later |
 | `currency` | the store currency | `USD` |
-| `subtotal` | the subtotal | Shopify's subtotal ($36.99 for 1 bottle) |
+| `subtotal` | the subtotal | Shopify's subtotal ($30.00 for 1 bottle) |
 | `shipping_total` | the total shipping price | `0.00` with free shipping. **First real proof of this field** (Shopify's documentation listed it only on a related object on Nov 30) |
 | `tax_total` | the total tax | Shopify's tax line |
 | `total` | the total price (before refunds) | Shopify's total. Stays the same after a refund; the refund shows in `status` |
 | `placed_at` | the time the order was created | Shopify's order time |
-| `order_items.sku` / `product_name` / `quantity` / `unit_price` / `line_total` | each line | the product's SKU (**the same as on the dashboard**), 1, 36.99, 36.99. After a refund, a line whose bottles were already taken **keeps** its quantity (the run report says so) |
+| `order_items.sku` / `product_name` / `quantity` / `unit_price` / `line_total` | each line | the product's SKU (**the same as on the dashboard**), 1, 30.00, 30.00. After a refund, a line whose bottles were already taken **keeps** its quantity (the run report says so) |
 | no name, email or address | not asked for | the import keeps no customer details |
 
 ## Evidence to capture (send in the chat, never on GitHub)

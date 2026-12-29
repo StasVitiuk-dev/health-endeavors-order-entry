@@ -59,7 +59,7 @@ order lines' Shopify ids and order times when any exist.
 
 | # | Item | State | From |
 |---|---|---|---|
-| C1 | Product decided: one lotion, $36.99 | decided | owner |
+| C1 | Product decided: one lotion, the provisional retail test figure (kept out of this repository) | decided | owner |
 | C2 | SKU | **waiting** | business partner |
 | C3 | Final ingredient list (INCI), claims, uses, label facts | **waiting / provisional** | lab, owner, lawyer |
 | C4 | **Filled, sellable bottles** (with stickers) and their count | **? (no date)** | lab / owner |

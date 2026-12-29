@@ -181,10 +181,7 @@ a **handoff to the separate website session**, not built here.
   session's** build. Owner plans print proofs before buying brochures/cards.
 
 ### Planning inputs (NOT facts — confirm before public use)
-Lab order reported 40 gal split equally Honey Milk / Vegan, ~$247 per 5 gal
-(~$1,976). 240 amber 5 mL jars = $68.84; up to 120 two-jar kits (~$84.50 jars+
-lotion before other costs). Provisional pricing: $34.99 launch / $36.99 regular /
-$18.50 wholesale. Confirm final fill, product names/SKUs, facts, terms, pricing
+Lab order and jar costs, and the provisional selling figures, are private and kept out of this repository (Dec 29 owner rule: confidential figures stay confidential). Confirm final fill, product names/SKUs, facts, terms, pricing
 before any public use. Channel-margin planning (Shopify/Amazon/Etsy fees,
 postage, packaging, returns, ads) = editable inputs. Box-fit tests: 10×4×4 (one),
 10×6×4 (two), 10×8×6 (three), ~12×12×12 trial case (20); a 50-bottle order can

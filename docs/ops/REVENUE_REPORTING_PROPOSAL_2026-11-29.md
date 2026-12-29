@@ -34,19 +34,19 @@ earned) and shipping charged (zero at launch: free shipping, provisional).
 
 Sales tax collected is shown on Tax Records as **owed to the state**, never in gross or net sales.
 
-## 3. Worked examples (one lotion at $36.99, free shipping, made-up tax 0 for simplicity)
+## 3. Worked examples (one lotion at $30.00, free shipping, made-up tax 0 for simplicity)
 
 | Order | What happened | Today's dashboard | Proposed: gross / refunds / net | Shown as |
 |---|---|---|---|---|
-| A | 2 bottles, paid | $73.98 | $73.98 / $0 / **$73.98** | paid |
-| B | 3 bottles paid, 1 refunded later | **$110.97** (too high) | $110.97 / $36.99 / **$73.98** | partly refunded |
-| C | 1 bottle paid, refunded in full | $0 | $36.99 / $36.99 / **$0** | refunded |
-| D | 1 bottle, card held, never charged, hold expired | **$36.99** (never received) | $0 / $0 / **$0** | expired: not revenue |
-| E | 1 bottle, payment still pending | **$36.99** | $0 / $0 / $0, listed under "waiting" ($36.99) | needs review |
-| F | 1 bottle paid, then cancelled and refunded | $0 | $36.99 / $36.99 / **$0** | cancelled |
-| **Total** | | **$258.93** | **$258.93 / $110.97 / $147.96**, plus $36.99 waiting | |
+| A | 2 bottles, paid | $60.00 | $60.00 / $0 / **$60.00** | paid |
+| B | 3 bottles paid, 1 refunded later | **$90.00** (too high) | $90.00 / $30.00 / **$60.00** | partly refunded |
+| C | 1 bottle paid, refunded in full | $0 | $30.00 / $30.00 / **$0** | refunded |
+| D | 1 bottle, card held, never charged, hold expired | **$30.00** (never received) | $0 / $0 / **$0** | expired: not revenue |
+| E | 1 bottle, payment still pending | **$30.00** | $0 / $0 / $0, listed under "waiting" ($30.00) | needs review |
+| F | 1 bottle paid, then cancelled and refunded | $0 | $30.00 / $30.00 / **$0** | cancelled |
+| **Total** | | **$210.00** | **$210.00 / $90.00 / $120.00**, plus $30.00 waiting | |
 
-Today's figure ($258.93) is **$110.97 higher** than the proposed net sales ($147.96) for these six orders.
+Today's figure ($210.00) is **$90.00 higher** than the proposed net sales ($120.00) for these six orders.
 
 ## 3b. Until then: the label option (Nov 30, built, switch off)
 
@@ -65,7 +65,7 @@ already shows sales tax apart). Once the accountant's answer changes the rule (s
    Records, Daily Summary, the Home tile, Orders), behind a switch that is **off**, so the owner sees both side by
    side before choosing. Reversible: switch off = today's rule.
 3. **Tests written before the change, from the table above** (each must fail on today's rule):
-   - order B counts $73.98 net, $110.97 gross, $36.99 refunds;
+   - order B counts $60.00 net, $90.00 gross, $30.00 refunds;
    - orders D (expired), and voided, count $0 and appear under "not revenue";
    - order E (pending) counts $0 and appears under "waiting";
    - a refund is never subtracted twice (a refund recorded on Returns **and** by Shopify for the same order: N4

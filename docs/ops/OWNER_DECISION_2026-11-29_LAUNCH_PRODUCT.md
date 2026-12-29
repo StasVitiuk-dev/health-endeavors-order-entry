@@ -2,7 +2,7 @@
 
 Status: **CURRENT for the decisions marked "decided"; everything else is PROVISIONAL** (owner, in chat, Nov 29, 2026;
 corrected the same evening after the owner's review). Open points are marked **OWNER DECISION REQUIRED**,
-**PROVISIONAL** or **WAITING**. The latest owner price agreement is **$36.99**. Final ingredients (INCI), claims, uses,
+**PROVISIONAL** or **WAITING**. The latest owner price agreement is the provisional retail test figure (kept out of this repository). Final ingredients (INCI), claims, uses,
 legal text, SKU and label facts need **owner / manufacturer / lab confirmation**; the old label and the photos are
 reference material, **not** approval of any claim. This repository is public: the owner's costs, future product
 plans and the address printed on the label are deliberately **not** written here.
@@ -13,7 +13,7 @@ plans and the address printed on the label are deliberately **not** written here
 |---|---|
 | Products at launch | **One:** Sea Foam Cocoa Face & Body Lotion with MSM (Health Endeavors), pump bottle |
 | Size | 8.72 fl oz / 258 mL (as printed on the label) |
-| Price | **$36.99**, chosen by the owner after a price comparison (see below) |
+| Price | the provisional retail test figure (kept out of this repository), chosen by the owner after a price comparison (see below) |
 | Shipping | **PROVISIONAL: free shipping** on US orders was agreed in chat, but it is **not yet reconciled with the website** (the separate storefront project) or the store's shipping policy text. Until both say the same, it is not settled |
 | Launch offer | a first-order code of 10–15% off (Claude's suggestion; exact amount when the code is made) |
 | Barcode (UPC) | `850558001222`, printed on the bottle; the check digit is valid. Goes in Shopify's **Barcode** field, not the SKU field |
@@ -31,14 +31,9 @@ plans and the address printed on the label are deliberately **not** written here
   printed ingredient list includes honey). Mention coconut for people with allergies (coconut milk).
 - "No animal testing" and "biodegradable" only if the lab confirms them in writing.
 
-### Why $36.99 (price check of Nov 29)
+### Why a test figure above comparable lotions (price check of Nov 29)
 
-One round of online searching found no other cocoa-and-MSM lotion. 8 oz MSM lotions sold for about
-$10–25 (NOW, Life-Flo, Sunstar, Life Extension, Rich's, Peter's Choice, Purely Soothing); 8 oz cocoa butter
-lotions for about $8.50–10, and one small premium brand at $29. $36.99 is above all of them; with free
-shipping the gap to a customer is smaller. The owner chose $36.99 as a test: **if many visit and few buy in
-the first 4–6 weeks, lower to $34.99 or $32.99**. A wholesale price, if shops are added later, would be
-about half the retail price (about $18.50), minimum 12 bottles.
+One round of online searching found no other cocoa-and-MSM lotion; comparable MSM and cocoa butter lotions sold for noticeably less, and one small premium brand for more than most. The owner chose a provisional retail test figure above comparable lotions (the figure is kept out of this repository, Dec 29 owner rule); with free shipping the gap to a customer is smaller. The test: **if many visit and few buy in the first 4-6 weeks, lower it.** A wholesale price, if shops are added later, would be about half the retail figure (kept out of this repository), with a minimum order that is still to be confirmed.
 
 ## The bottles already printed
 

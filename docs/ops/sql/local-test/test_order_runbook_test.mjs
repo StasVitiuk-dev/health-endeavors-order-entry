@@ -63,13 +63,13 @@ const stamp = () => new Date(Date.parse('2026-12-09T15:00:00Z') + (stampN++) * 6
 const order = (n, o) => {
   o = o || {};
   const qty = o.qty || 1, ship = o.ship || '0.00', tax = o.tax || '0.00';
-  const sub = (Math.round(3699 * qty) / 100).toFixed(2);
-  const total = ((Math.round(3699 * qty) + Math.round(Number(ship) * 100) + Math.round(Number(tax) * 100)) / 100).toFixed(2);
+  const sub = (Math.round(3000 * qty) / 100).toFixed(2);
+  const total = ((Math.round(3000 * qty) + Math.round(Number(ship) * 100) + Math.round(Number(tax) * 100)) / 100).toFixed(2);
   return { id: 'gid://shopify/Order/' + (900000 + n), name: '#' + n, createdAt: o.created || '2026-12-09T15:00:00Z', updatedAt: stamp(),
     cancelledAt: o.cancelled ? '2026-12-10T15:00:00Z' : null, test: o.test === true, displayFinancialStatus: o.status || 'PAID', currencyCode: 'USD',
     subtotalPriceSet: money(sub), totalShippingPriceSet: money(ship), totalTaxSet: money(tax), totalPriceSet: money(total),
     lineItems: { nodes: [{ id: 'gid://shopify/LineItem/' + (900000 + n) + '1', sku: SKU, name: 'SYNTHETIC Sea Foam Cocoa Lotion 258 mL', quantity: qty,
-      currentQuantity: o.current === undefined ? qty : o.current, originalUnitPriceSet: money('36.99') }], pageInfo: { hasNextPage: false } } };
+      currentQuantity: o.current === undefined ? qty : o.current, originalUnitPriceSet: money('30.00') }], pageInfo: { hasNextPage: false } } };
 };
 const serviceDb = () => ({ async syncSwitchOn() {
   const v = as(SERVICE, "select enabled from public.feature_flags where flag_key = 'shopify_order_sync'");
@@ -110,14 +110,14 @@ const avail = () => Number(q("select i.available from inventory i join products 
   q("update feature_flags set enabled = true where flag_key = 'shopify_order_sync'");
 
   console.log(' 1. the fake-card order (Shopify test payments; 1 bottle, free shipping)');
-  const tax = '2.31';
+  const tax = '2.00';
   const fake = order(1001, { test: true, tax });
   const r1 = await sync([fake]);
   ok('E3 (the run report): created 1, test_orders 1, stock_taken 1, no problems', [r1.ok, r1.created, r1.test_orders, r1.stock_taken, r1.problems], [true, 1, 1, 1, []]);
-  ok('E1: "#1001 | paid | USD | 36.99 | 0.00 | <tax> | <total> | 1 | 1 | 1 | 1 | 0"', E1(), '#1001|paid|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0');
-  ok('  the line as Shopify sent it (SKU, name, 1, 36.99, 36.99); no customer details kept',
+  ok('E1: "#1001 | paid | USD | 30.00 | 0.00 | <tax> | <total> | 1 | 1 | 1 | 1 | 0"', E1(), '#1001|paid|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|0');
+  ok('  the line as Shopify sent it (SKU, name, 1, 30.00, 30.00); no customer details kept',
      q("select i.sku || '|' || i.product_name || '|' || i.quantity || '|' || i.unit_price || '|' || i.line_total || '|' || coalesce(o.customer_name, '-') || '|' || coalesce(o.customer_email, '-') || '|' || o.placed_at from order_items i join orders o on o.id = i.order_id where o.order_number = '#1001'"),
-     SKU + '|SYNTHETIC Sea Foam Cocoa Lotion 258 mL|1|36.99|36.99|-|-|2026-12-09 15:00:00+00');
+     SKU + '|SYNTHETIC Sea Foam Cocoa Lotion 258 mL|1|30.00|30.00|-|-|2026-12-09 15:00:00+00');
   ok('E2: available one less (11), history_total the same, one order take', E2(), SKU + '|11|11|1|0');
 
   console.log(' 2. more runs: nothing new');
@@ -125,7 +125,7 @@ const avail = () => Number(q("select i.available from inventory i join products 
   for (let i = 0; i < 3; i++) again.push(await sync([fake]));
   again.push(...await Promise.all([0, 1].map(() => sync([fake]))));
   ok('3 runs one after another and 2 at the same moment: created 0 and stock_taken 0 each time', again.map(r => [r.created, r.stock_taken]), [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0]]);
-  ok('E1 unchanged (still one order, taken once)', E1(), '#1001|paid|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0');
+  ok('E1 unchanged (still one order, taken once)', E1(), '#1001|paid|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|0');
   ok('E2 unchanged', E2(), SKU + '|11|11|1|0');
   const shipped = Object.assign({}, fake, { updatedAt: stamp() });   // Shopify: fulfilled; still paid
   await sync([shipped]);
@@ -133,21 +133,21 @@ const avail = () => Number(q("select i.available from inventory i join products 
 
   console.log(' 3. putting things back: cancel in Shopify, then Give back (pressed twice)');
   const rc = await sync([Object.assign(order(1001, { test: true, tax, cancelled: true }), { updatedAt: stamp() })]);
-  ok('the cancel arrives: E1 says cancelled, taken 1, given_back 0 (nothing back by itself)', E1(), '#1001|cancelled|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0');
+  ok('the cancel arrives: E1 says cancelled, taken 1, given_back 0 (nothing back by itself)', E1(), '#1001|cancelled|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|0');
   ok('  and E2 still 11 (the owner\'s rule: no stock back by itself)', [E2(), rc.stock_taken], [SKU + '|11|11|1|0', 0]);
   has('Give back, first press', giveBack(1001), '"lines_changed": 1');
   has('Give back, second press: nothing changed', giveBack(1001), '"lines_already_done": 1');
-  ok('E1: cancelled, taken 1, given_back 1', E1(), '#1001|cancelled|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|1');
+  ok('E1: cancelled, taken 1, given_back 1', E1(), '#1001|cancelled|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|1');
   ok('E2: available = history_total = the opening count again', E2(), SKU + '|12|12|1|1');
 
   console.log(' 4. the real small order, then a full refund in Shopify');
   const real = order(1002, { tax });
   const r2 = await sync([real]);
   ok('the real order: created 1, test_orders 0, stock_taken 1', [r2.created, r2.test_orders, r2.stock_taken], [1, 0, 1]);
-  ok('E1 shows it first: paid, 1 bottle, taken 1', E1().split('\n')[0], '#1002|paid|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0');
+  ok('E1 shows it first: paid, 1 bottle, taken 1', E1().split('\n')[0], '#1002|paid|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|0');
   const refunded = Object.assign(order(1002, { tax, status: 'REFUNDED', current: 0 }), { updatedAt: stamp() });
   const r3 = await sync([refunded]);
-  ok('after the full refund: E1 says refunded, still one order, bottles still 1 (taken when paid, held), taken 1', E1().split('\n')[0], '#1002|refunded|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0');
+  ok('after the full refund: E1 says refunded, still one order, bottles still 1 (taken when paid, held), taken 1', E1().split('\n')[0], '#1002|refunded|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|0');
   has('  and the run report says why the line was held', r3.problems.join(' | '), 'Shopify changed 1 order line(s) whose stock was already taken');
   ok('  nothing back by itself (E2: 11)', E2(), SKU + '|11|11|2|1');
   has('the bottle never left: Give back once', giveBack(1002), '"lines_changed": 1');
@@ -156,10 +156,10 @@ const avail = () => Number(q("select i.available from inventory i join products 
 
   console.log(' 5. shipping and tax totals to the cent');
   await sync([order(1003, { ship: '7.45', tax: '3.06', qty: 2 })]);
-  ok('an order with $7.45 shipping and $3.06 tax: subtotal 73.98, shipping 7.45, tax 3.06, total 84.49; 2 bottles taken', E1().split('\n')[0], '#1003|paid|USD|73.98|7.45|3.06|84.49|1|1|2|1|0');
+  ok('an order with $7.45 shipping and $3.06 tax: subtotal 60.00, shipping 7.45, tax 3.06, total 70.51; 2 bottles taken', E1().split('\n')[0], '#1003|paid|USD|60.00|7.45|3.06|70.51|1|1|2|1|0');
 
   console.log(' 6. the duplicate check');
-  q("insert into orders (channel, external_order_id, order_number, status, currency, subtotal, shipping_total, tax_total, total, placed_at, source) values ('shopify', '901004', '#1004', 'paid', 'USD', 36.99, 0, 0, 36.99, '2026-12-10T10:00:00Z', 'old import')");
+  q("insert into orders (channel, external_order_id, order_number, status, currency, subtotal, shipping_total, tax_total, total, placed_at, source) values ('shopify', '901004', '#1004', 'paid', 'USD', 30.00, 0, 0, 30.00, '2026-12-10T10:00:00Z', 'old import')");
   const r4 = await sync([order(1004, { created: '2026-12-10T10:00:00Z' })]);
   has('an order the old import saved under the plain number is not saved again, and the run says so', r4.other_import.join(','), '#1004');
   ok('  one order with that number (the old import\'s; E1 shows only Shopify ids, so it is not listed)', q("select count(*) from orders where order_number = '#1004'"), '1');
@@ -178,7 +178,7 @@ const avail = () => Number(q("select i.available from inventory i join products 
   q("update feature_flags set enabled = true where flag_key = 'shopify_order_sync'");
   const rBack = await sync([during]); await sync([during]);
   ok('switched back on by hand: the order of the stop comes in once (E1 first row), its bottle taken once',
-     [rBack.created, E1().split('\n')[0], e2()], [1, '#1009|paid|USD|36.99|0.00|' + tax + '|39.30|1|1|1|1|0', [before[0] - 1, before[1] - 1, before[2] + 1, before[3]]]);
+     [rBack.created, E1().split('\n')[0], e2()], [1, '#1009|paid|USD|30.00|0.00|' + tax + '|32.00|1|1|1|1|0', [before[0] - 1, before[1] - 1, before[2] + 1, before[3]]]);
 
   console.log(' 8. Query E at the end');
   const e = qfile(QUERY_E);

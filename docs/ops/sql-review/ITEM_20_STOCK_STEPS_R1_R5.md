@@ -67,7 +67,7 @@ same number goes into Shopify, so the two counts start equal. Needs: the filled 
 (B-3), and the request keys and stock steps installed (Dec 2–3). About 20 minutes.
 
 1. **The product (once, as soon as the SKU is known, by Sat Dec 5):** Inventory → **Add a product**: Product name as
-   on the label; **SKU exactly as in Shopify** (same letters and dashes); Status **Active**; Retail price 36.99; Cost
+   on the label; **SKU exactly as in Shopify** (same letters and dashes); Status **Active**; Retail price 30.00; Cost
    if known. Save. The product shows on Inventory with Available 0.
 1b. **Shopify Order Sync stays off** during the count (it is off until the Dec 9 test order; the schedule installed the
    same day calls nothing while it is off). So no order can take bottles while you count, and no System mode change is

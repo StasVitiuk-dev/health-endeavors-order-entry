@@ -14,7 +14,7 @@ const switchOn = (page) => page.addInitScript(() => { try { localStorage.setItem
 
 // a paid order, a partly refunded one (counted in full by today's rule), a pending one (counted), a refunded one (left out)
 function orders(at) {
-  return [order('r-paid', '36.99', at), order('r-part', '36.99', at, 'partially_refunded'), order('r-pend', '36.99', at, 'pending'), order('r-ref', '36.99', at, 'refunded')];
+  return [order('r-paid', '30.00', at), order('r-part', '30.00', at, 'partially_refunded'), order('r-pend', '30.00', at, 'pending'), order('r-ref', '30.00', at, 'refunded')];
 }
 
 for (const on of [false, true]) {
@@ -26,12 +26,12 @@ for (const on of [false, true]) {
     backend.tables.orders = orders(now);
     await login(page);
     const home = page.locator('#attentionPanel .stat', { hasText: "Today's revenue" });
-    await expect(home.locator('.num')).toHaveText('$110.97', { timeout: 15000 });
+    await expect(home.locator('.num')).toHaveText('$90.00', { timeout: 15000 });
     if (on) await expect(home.locator('.lbl')).toHaveText("Today's revenue (" + NOTE + ')');
     else await expect(home.locator('.lbl')).toHaveText("Today's revenue");
     await gotoPage(page, 'ordersPanel');
     const ord = page.locator('#orderStats .stat').nth(1);
-    await expect(ord.locator('.num')).toHaveText('$110.97', { timeout: 15000 });
+    await expect(ord.locator('.num')).toHaveText('$90.00', { timeout: 15000 });
     if (on) await expect(ord.locator('.lbl')).toHaveText('Total revenue (cancelled and refunded excluded) (' + NOTE + ')');
     else await expect(ord.locator('.lbl')).toHaveText('Total revenue (cancelled and refunded excluded)');
   });
@@ -70,12 +70,12 @@ test('the figures are identical with the switch off and on (Home, Daily Summary,
     const daily = await page.locator('#dailySummaryStats .stat').nth(1).locator('.num').textContent();
     await gotoPage(page, 'accountingPanel');
     await page.locator('#accountingPanel button[data-range="all"]').click();
-    // wait for the "All time" figure itself (both days = $221.94); the page first shows the previous range, so "visible" alone can read the old number (flaked once under load, Dec 2)
-    await expect(page.locator('#acctStats .stat').first().locator('.num')).toHaveText('$221.94', { timeout: 15000 });
+    // wait for the "All time" figure itself (both days = $180.00); the page first shows the previous range, so "visible" alone can read the old number (flaked once under load, Dec 2)
+    await expect(page.locator('#acctStats .stat').first().locator('.num')).toHaveText('$180.00', { timeout: 15000 });
     const acct = await page.locator('#acctStats .stat').first().locator('.num').textContent();
     return { home, daily, acct };
   };
-  await expect(page.locator('#attentionPanel .stat', { hasText: "Today's revenue" }).locator('.num')).toHaveText('$110.97', { timeout: 15000 });
+  await expect(page.locator('#attentionPanel .stat', { hasText: "Today's revenue" }).locator('.num')).toHaveText('$90.00', { timeout: 15000 });
   const off = await read();
   await page.evaluate(() => localStorage.setItem('he_revenue_note', 'on'));
   await page.reload();

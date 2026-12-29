@@ -104,7 +104,7 @@ by `shopify_orders_edge_test.mjs`, which refuses every other address).
 
 "Staging" here is what exists without new accounts: a **throwaway copy of the database built in the shape of
 production** (from the owner's Query A), the **real program code** (core and wrapper), and **made-up Shopify
-answers** shaped like the launch product (one lotion, $36.99, free shipping). All data is SYNTHETIC; nothing is
+answers** shaped like the launch product (one lotion, $30.00, free shipping). All data is SYNTHETIC; nothing is
 sent anywhere. A real Shopify development store and a Supabase test project would be a further level; both
 need new accounts, so they are the owner's choice (not needed for the proofs below).
 
@@ -118,7 +118,7 @@ need new accounts, so they are the owner's choice (not needed for the proofs bel
 
 What the rehearsal proves, each with a check that fails if it is not so:
 
-- **Repeated imports duplicate nothing.** After the first run (4 orders, 7 bottles, $258.93), 5 more runs one
+- **Repeated imports duplicate nothing.** After the first run (4 orders, 7 bottles, $210.00), 5 more runs one
   after another and 3 at the same moment leave **exactly** the same picture: orders, lines, bottles, the
   money total (counted with the dashboard's own rule, loaded from `assets/owner-login-helpers.js`), the
   stock and the history log (not one extra entry).
@@ -146,8 +146,8 @@ What the rehearsal proves, each with a check that fails if it is not so:
   says it left one older snapshot alone. Two overlapping schedules, 6 runs at the same moment with the old and
   the new snapshot of a cancelled order: the newest wins, one order, exactly one history entry for the order and
   one for its line. **Before the fix this failed:** a 10-day catch-up fed the original snapshots turned the
-  refunded and cancelled orders back into "paid" (5 orders) and the dashboard's revenue rose from $258.93 to
-  **$406.89** (saved output of both runs: the Nov 29 project record row).
+  refunded and cancelled orders back into "paid" (5 orders) and the dashboard's revenue rose from $210.00 to
+  **$330.00** (saved output of both runs: the Nov 29 project record row).
 - **Interrupted runs and failed calls.** Shopify failing on the second page (500): the run stops and says so,
   the first page is saved whole; the network failing on the first page: nothing more written; the next run
   saves the rest, each order once. One save failing mid-run (connection reset): the other orders are saved, the

@@ -25,7 +25,7 @@ We plan to start selling online in mid-December 2026. Before then I need a few a
 revenue reports are right. Short answers are perfect.
 
 **How we sell:**
-- One product at launch: a body lotion at $36.99. More products may follow.
+- One product at launch: a body lotion at the provisional retail test figure (kept out of this repository). More products may follow.
 - Sold through our Shopify online store. Shopify calculates and collects sales tax at checkout.
 - Shipped by us from one location in Illinois. No store and no pickup. Shipping is free at launch.
 - Our own dashboard keeps the orders and reports; it never charges, refunds or moves money.

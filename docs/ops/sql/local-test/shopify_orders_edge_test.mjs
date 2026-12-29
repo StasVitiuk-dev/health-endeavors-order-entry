@@ -31,8 +31,8 @@ let net = [], switchOn = false, shopifyStatus = 200;
 // Shopify's answer to the key request (Nov 30: the client credentials grant); changed per check below
 let keyStatus = 200, keyAnswer = { access_token: TOKEN, scope: 'read_orders', expires_in: 86399 };
 const order = { id: 'gid://shopify/Order/8001', name: '#3001', createdAt: '2026-12-10T15:00:00Z', updatedAt: '2026-12-10T15:00:00Z', cancelledAt: null, test: false, displayFinancialStatus: 'PAID', currencyCode: 'USD',
-  subtotalPriceSet: { shopMoney: { amount: '36.99' } }, totalShippingPriceSet: { shopMoney: { amount: '0.00' } }, totalTaxSet: { shopMoney: { amount: '0.00' } }, totalPriceSet: { shopMoney: { amount: '36.99' } },
-  lineItems: { nodes: [{ id: 'gid://shopify/LineItem/80010', sku: 'SYN-SF-COCOA-258', name: 'SYNTHETIC Sea Foam', quantity: 1, currentQuantity: 1, originalUnitPriceSet: { shopMoney: { amount: '36.99' } } }], pageInfo: { hasNextPage: false } } };
+  subtotalPriceSet: { shopMoney: { amount: '30.00' } }, totalShippingPriceSet: { shopMoney: { amount: '0.00' } }, totalTaxSet: { shopMoney: { amount: '0.00' } }, totalPriceSet: { shopMoney: { amount: '30.00' } },
+  lineItems: { nodes: [{ id: 'gid://shopify/LineItem/80010', sku: 'SYN-SF-COCOA-258', name: 'SYNTHETIC Sea Foam', quantity: 1, currentQuantity: 1, originalUnitPriceSet: { shopMoney: { amount: '30.00' } } }], pageInfo: { hasNextPage: false } } };
 globalThis.fetch = async (url, init) => {
   const u = String(url), h = Object.fromEntries(Object.entries((init && init.headers) || {}).map(([k, v]) => [k.toLowerCase(), v]));
   const raw = init && init.body ? String(init.body) : null;
