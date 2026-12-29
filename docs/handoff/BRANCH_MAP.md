@@ -7,7 +7,7 @@ Read-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reac
 ```
 /home/user/health-endeavors-order-entry                                                                             d8e23072 [claude/mid-jan-launch-pack]
 /tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-before-wt  9505124d (detached HEAD)
-/tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-ops-wt     dba2b25d [claude/ops-first-batch]
+/tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-ops-wt     10b60ce5 [claude/ops-first-batch]
 /tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-suite-wt   469a8d1b (detached HEAD)
 ```
 
@@ -36,7 +36,7 @@ Read-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reac
 | claude/night-live-regions | 7eabc6a8 | 2026-12-05 | 0 | Merge main into the live-regions branch; regenerate the write-path inventory |
 | claude/night-probe2 | 4dbe0534 | 2026-12-05 | 0 | Merge main into the reflow branch; regenerate the write-path inventory |
 | claude/open-items-dec4 | 5912d1d2 | 2026-12-04 | 0 | Docs: what got done and what is left (the night of Dec 3-4), one project record row, the i |
-| claude/ops-first-batch | dba2b25d | 2026-12-29 | 10 | Correct the manual-then-import finding: today's manual page cannot save a Shopify sale typ |
+| claude/ops-first-batch | 10b60ce5 | 2026-12-29 | 11 | Keep confidential figures confidential: remove the provisional retail figure, old plan pri |
 | claude/overnight-launch-2026-12-02 | e1b97941 | 2026-12-02 | 0 | Overnight log: published after #183 merged |
 | claude/owner-decision-brief | 6214729a | 2026-12-04 | 0 | Docs: one-page owner decision brief (D01, D04, D05, G01-G03) with suggestions; none blocks |
 | claude/owner-preflight-l2-l5 | db657a9c | 2026-12-02 | 0 | L4/L5 packet: name the Adjust stock switch the way the guide-switch-names check can read i |

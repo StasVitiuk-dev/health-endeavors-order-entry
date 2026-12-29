@@ -33,6 +33,7 @@
   }
   input:focus, select:focus, textarea:focus{ outline:2px solid var(--accent); outline-offset:1px; }
   .field{ margin-bottom:16px; }
+  .fieldHint{ font-size:12px; color:var(--ink-muted); margin-top:6px; line-height:1.4; }
   .row2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   button{
     font-family:inherit; font-weight:600; font-size:15px; border:none; border-radius:9px;

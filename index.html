@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Health Endeavors — Manual Order Entry</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/manual-order-entry.css?v=0ded508c3c">
+<link rel="stylesheet" href="assets/manual-order-entry.css?v=bd58dd4a29">
 </head>
 <body>
 <div class="wrap">
@@ -43,7 +43,7 @@
         <button id="signOutBtn" class="btn-secondary signOutSmall">Sign out</button>
       </div>
     </div>
-    <p class="subtitle">For wholesale, physical/in-person, or other sales that don't come through Shopify.</p>
+    <p class="subtitle">For wholesale, in-person or other sales, or for a Shopify sale copied by hand (it needs its Shopify order number).</p>
 
     <div id="formMsg" class="msg error" role="alert" hidden></div>
     <div id="unfinishedMsg" class="msg error" hidden></div>
@@ -58,12 +58,18 @@
               <option value="wholesale">Wholesale</option>
               <option value="physical">Physical / in-person</option>
               <option value="other">Other</option>
+              <option value="shopify">Shopify (by hand)</option>
             </select>
           </div>
           <div class="field">
             <label for="orderDate">Date</label>
             <input id="orderDate" type="date" required />
           </div>
+        </div>
+        <div class="field" id="shopifyNumberField" hidden>
+          <label for="shopifyOrderNumber">Shopify order number (digits only)</label>
+          <input id="shopifyOrderNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="e.g. 1042: the number after # on the Shopify order page" />
+          <div class="fieldHint">Needed for a Shopify sale, so the same sale is never counted twice if Shopify orders are brought in automatically later. Enter each Shopify sale here once.</div>
         </div>
         <div class="field">
           <label for="customerName">Customer / store name</label>
@@ -117,6 +123,6 @@
 
 </div>
 
-<script src="assets/manual-order-entry.js?v=a6884764a6"></script>
+<script src="assets/manual-order-entry.js?v=13e134e42d"></script>
 </body>
 </html>

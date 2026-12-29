@@ -99,7 +99,7 @@ if (window.__sbLoadFailed || !window.supabase) {
   // customer's name or e-mail; it is only ever compared for equality.
   function orderFingerprint(p, items){
     const text = JSON.stringify([p.channel, p.customer_name, p.customer_email, p.status, p.currency, orderDate.value,
-      p.subtotal, p.shipping_total, p.tax_total, p.total, items.map(i => [i.product_name, i.quantity, i.unit_price])]);
+      p.subtotal, p.shipping_total, p.tax_total, p.total, items.map(i => [i.product_name, i.quantity, i.unit_price])].concat(p.external_order_id ? [p.external_order_id] : []));
     let h1 = 0x811c9dc5, h2 = 0x01000193;
     for (let i = 0; i < text.length; i++) {
       const c = text.charCodeAt(i);
@@ -169,9 +169,21 @@ if (window.__sbLoadFailed || !window.supabase) {
     e.returnValue = '';
   });
 
+  // Dec 29 (owner): a sale copied from Shopify by hand carries its Shopify order number (digits) in the Shopify-id column,
+  // so a later automatic import recognises it and skips it (saved by another import) instead of counting it twice.
+  const channelSel = document.getElementById('channel');
+  const shopifyField = document.getElementById('shopifyNumberField');
+  const shopifyNumber = document.getElementById('shopifyOrderNumber');
+  function syncShopifyField(){
+    const on = channelSel.value === 'shopify';
+    shopifyField.hidden = !on;
+    shopifyNumber.required = on;
+  }
+  channelSel.addEventListener('change', syncShopifyField);
   function resetForm(){
     orderTyped = false;
     orderForm.reset();
+    syncShopifyField();
     itemsContainer.replaceChildren();
     makeItemRow();
     orderDate.value = localYmd(new Date()); // local date (valueAsDate used UTC: "tomorrow" after 7 pm Central)
@@ -362,10 +374,15 @@ if (window.__sbLoadFailed || !window.supabase) {
       const tax = cents(parseFloat(taxTotal.value) || 0);
       const total = cents(subtotal + ship + tax);
 
+      const isShopify = document.getElementById('channel').value === 'shopify';
+      const shopifyDigits = isShopify ? shopifyNumber.value.replace(/^\s*#/, '').trim() : '';
+      if (isShopify && !/^[0-9]{3,20}$/.test(shopifyDigits)) throw new Error('Type the Shopify order number as digits only (for example 1042, the number after # on the Shopify order page). Nothing was saved.');
+
       const orderPayload = {
         source: 'manual',
         channel: document.getElementById('channel').value,
         order_number: null,
+        ...(isShopify ? { external_order_id: shopifyDigits } : {}),
         customer_name: document.getElementById('customerName').value.trim(),
         customer_email: document.getElementById('customerEmail').value.trim() || null,
         status: document.getElementById('status').value,
@@ -419,6 +436,12 @@ if (window.__sbLoadFailed || !window.supabase) {
           orderNumber = generateOrderNumber() + '-r' + Math.floor(Math.random() * 900 + 100);
         }
       } else {
+        // A Shopify sale copied by hand: the same Shopify order is never entered twice.
+        if (isShopify) {
+          const { data: dup, error: dupErr } = await sb.from('orders').select('id, order_number').eq('channel', 'shopify').eq('external_order_id', shopifyDigits).is('deleted_at', null).limit(1);
+          if (dupErr) throw dupErr;
+          if (dup && dup.length) throw new Error('Shopify order ' + shopifyDigits + ' is already in the dashboard (order ' + (dup[0].order_number || 'saved earlier') + '). Nothing was saved. Check the Orders page.');
+        }
         // A new order: never reuse a number another tab or person already
         // has (numbers are per second), or a retry could adopt their order.
         const base = generateOrderNumber();

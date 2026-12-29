@@ -25,6 +25,12 @@ Branch `claude/ops-first-batch` (worktree outside the owner checkout), built on 
 - Static gates on the branch (docs check, inline-styles, DOM sinks, secret scan, status manifest, SQL lint): passed Dec 29 (re-run at packaging; see the reply).
 - Local database models (throwaway PostgreSQL 16): `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed, 0 failed. `manual_then_import_gap_test.sh` 8 passed (documents the duplicate gap and the order-number mitigation); `owner_history_hidden_model_test.sh` 19 passed (the history rule and its leaks). These are **models of production, not production**.
 
+## Later local work (Dec 29 night)
+
+- Confidential figures scrub: the provisional retail figure, old plan prices and lab costs were removed from the current docs and tests; `no-selling-figures-ops1.spec.js` (fingerprints only) passes here and fails on `main`, as intended. The tests whose data changed were re-run: `order-journey-pg-ext29` and `revenue-note-ext30` (7 passed), and four local database scripts (runbook 34, stock-when-paid 44, order rehearsal 55, edge wrapper 33; all passed after fixing two derived totals).
+- Shopify sale type on the manual page: `manual-order-shopify-ops1` plus the existing manual-page specs, 49 passed; the 19 other specs that load the manual page (CSP, reflow, a11y, staging, hard walls, no-live-send...) 190 passed on both screen sizes.
+- Real failure found by the full-suite run and fixed: tiles inside the collapsed System details fold animated and the offline-bar chaos test timed out (fixed, guard test added).
+
 ## What this does not show
 
 No live check, no production policy check (Query D never run), no real Shopify order, no full-suite or database-suite run on GitHub for these changes, and no CI on the 20 unpushed commits of the other branch. GitHub's last full browser-suite run on merged code is PR #217 (Dec 5).
