@@ -52,6 +52,8 @@ function startSink() {
         const mine = []; for (let i = hits.length - 1; i >= 0; i--) if (hits[i].tag === testInfo.testId) mine.unshift(hits.splice(i, 1)[0].target);
         return mine;
       },
+      // The same list without forgetting it (for a test that is checking the wall itself).
+      peek(testInfo) { return hits.filter(h => h.tag === testInfo.testId).map(h => h.target); },
       describe(testInfo) { return titles.get(testInfo.testId) || testInfo.title; },
       // What arrived and was never claimed by a test's own check: a connection that came in AFTER its test finished
       // (for example a request still in flight when the browser window closed). Named by test title.

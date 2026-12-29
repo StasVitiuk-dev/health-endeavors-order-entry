@@ -5,15 +5,22 @@ const fs = require('fs');
 const path = require('path');
 const { test, expect } = require('../helpers/dashboard');
 
+// the pages' own policy would stop the probe before it left the page; the point here is the layer below it
+test.use({ bypassCSP: true });
+
 test('a connection the page does not route through the mock is refused locally and named after this test', async ({ page, backend, netSink }, ti) => {
   await page.goto('/change-password.html');
-  // take the mock away on purpose, so the next request is a real browser connection
+  // take the mock away on purpose, so the next requests are real browser connections
   await page.context().unroute('**/*');
-  await page.evaluate(() => { const i = new Image(); i.src = 'https://probe-host.example.test/pixel.png'; });
-  await expect.poll(() => netSink.take(ti).length, { timeout: 8000 }).toBeGreaterThan(0)
-    .catch(() => { throw new Error('the refusing server saw nothing: the second wall is not in place'); });
+  // 1. a secure address (a tunnel request, like the production database address) asked for by the page itself
+  await page.evaluate(() => fetch('https://probe-secure.example.test/', { mode: 'no-cors' }).catch(() => 0));
+  await expect.poll(() => netSink.peek(ti).filter(t => /probe-secure\.example\.test/.test(t)).length, { timeout: 15000, message: 'the refusing server saw no secure connection: the second wall is not in place' }).toBeGreaterThan(0);
+  // 2. a plain web address (sent to the proxy as an ordinary request), by navigating away from the page
+  await page.goto('http://probe-host.example.test/').catch(() => {});   // refused: the navigation fails, as intended
+  await expect.poll(() => netSink.peek(ti).filter(t => /probe-host\.example\.test/.test(t)).length, { timeout: 15000, message: 'the refusing server saw no plain connection: the second wall is not in place' }).toBeGreaterThan(0);
+  expect(netSink.take(ti).length).toBeGreaterThanOrEqual(2);
   // (take() also forgets what it returned, so the automatic guard after this test sees a clean list)
-  expect(backend.blocked).toEqual([]);   // the mock never saw it: only the second wall did
+  expect(backend.blocked).toEqual([]);   // the mock never saw them: only the second wall did
 });
 
 test('the refusal message names the test and the host, and says what to do', async ({ netSink }, ti) => {
