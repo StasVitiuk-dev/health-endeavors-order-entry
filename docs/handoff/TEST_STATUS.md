@@ -23,7 +23,7 @@ Branch `claude/ops-first-batch` (worktree outside the owner checkout), built on 
 - **374 passed, 163 skipped (desktop-only or iPhone-only by design), 2 failed.** The 2 failures are item 4 above; after the fix `modules-ext15` was re-run on its own: **12 passed**. The rest of the subset was not re-run after that one-line list change.
 - New specs: `new-order-route-ops1` (12 per size incl. contrast and a status check), `status-evidence-labels-ops1` (4), `money-labels-ops1` (2), `home-daily-view-ops1` (4); the existing `menu-layouts-ext24` was extended to the new layout (38 passed, 6 skipped).
 - Static gates on the branch (docs check, inline-styles, DOM sinks, secret scan, status manifest, SQL lint): passed Dec 29 (re-run at packaging; see the reply).
-- Local database models (throwaway PostgreSQL 16): `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed, 0 failed. These are **models of production, not production**.
+- Local database models (throwaway PostgreSQL 16): `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed, 0 failed. `manual_then_import_gap_test.sh` 7 passed (documents the duplicate gap and the order-number mitigation); `owner_history_hidden_model_test.sh` 19 passed (the history rule and its leaks). These are **models of production, not production**.
 
 ## What this does not show
 

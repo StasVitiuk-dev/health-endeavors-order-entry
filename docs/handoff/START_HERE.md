@@ -24,7 +24,7 @@ Where this was made: the isolated local branch `claude/ops-first-batch` (worktre
 
 ## 3. Counts (generated; see `function_matrix.csv`)
 
-587 catalog rows: 110 page sections, 44 switches, 174 code modules, 85 database files, 54 tables and 20 database functions the code touches, 10 operational agents, 65 hidden or cross-cutting functions, 9 outside systems, 16 decisions and contradictions. Class letters: A live/main code, B built locally unpushed, C coded draft not installed, D mock/preview, E approved plan not built, F proposed idea, G superseded/declined, H chat-only or not transferred. **Installed, enabled, tested and used are separate columns; no row has a single "done" badge.**
+590 catalog rows: 110 page sections, 44 switches, 174 code modules, 85 database files, 54 tables and 20 database functions the code touches, 10 operational agents, 65 hidden or cross-cutting functions, 9 outside systems, 19 decisions, contradictions and evidence notes. **83 rows have at least one state column marked "UNKNOWN (not assessed for this row)"**: that is honest, not missing; closing them needs production checks or deeper reading. A drift test (`tests/specs/handoff-catalog-ops1.spec.js`) fails when a new file, page, SQL file or agent has no row. Class letters: A live/main code, B built locally unpushed, C coded draft not installed, D mock/preview, E approved plan not built, F proposed idea, G superseded/declined, H chat-only or not transferred. **Installed, enabled, tested and used are separate columns; no row has a single "done" badge.**
 
 ## 4. ALL-function index (by ID range)
 
@@ -58,7 +58,7 @@ Where this was made: the isolated local branch `claude/ops-first-batch` (worktre
 
 - **GitHub:** `main` only runs Pages build/deploy. The last merged **code** pull request with all six browser shards green was #217 (Dec 5). #218 to #224 were docs-only, so the browser and database suites were skipped. The database suite never runs on GitHub (needs a local PostgreSQL). "Screenshots (informational)" is often red by design. **No all-green claim is made.**
 - **This batch (local, mocked network):** see `TEST_STATUS.md` in this folder for exact commands, counts and the failures I hit (two setup errors, then real failures that were fixed).
-- **Database models (local throwaway PostgreSQL 16):** `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed, 0 failed (a model, not production).
+- **Database models (local throwaway PostgreSQL 16):** `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed; `manual_then_import_gap_test.sh` 7 passed; `owner_history_hidden_model_test.sh` 19 passed (all models, not production).
 - Static gates run on this branch: docs check, inline-styles, DOM sinks, secret scan, status manifest, SQL lint: all passed on Dec 29 (re-run listed in `TEST_STATUS.md`).
 
 ## 8. Unresolved facts (do not assume)

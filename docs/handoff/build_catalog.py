@@ -50,7 +50,10 @@ def add(**kw):
                 switch='', switch_scope='', persistence='', external_effects='', impl_state='', installed_state='',
                 enabled_state='', tested_state='', used_state='', evidence='', tests='', docs='', branch_commit='',
                 evidence_date=EVIDENCE_DATE, confidence='')
-    base.update(kw); rows.append(base)
+    base.update(kw)
+    for k in ('impl_state', 'installed_state', 'enabled_state', 'tested_state', 'used_state'):   # never leave a state column blank
+        if not str(base.get(k, '')).strip(): base[k] = 'UNKNOWN (not assessed for this row)'
+    rows.append(base)
 
 # ---------------------------------------------------------------- production install facts (owner-run, dated)
 INSTALLED = {  # draft id -> (date, source)
