@@ -116,3 +116,28 @@ If history were ever restricted, hiding a screen is not enough. These are all th
 1. Keep the matrix above as the review document. 2. Keep the two local test scripts green. 3. Draft, but do not install, the database rules for a partner role (a fifth level, or the manager level with explicit limits), test them on the throwaway copy, and have them reviewed separately before any live step. 4. Write the Query D listing the owner would run read-only to learn the real policy on `audit_log` and the function in route 6.
 
 Not done, and not to be done without the answer: actor-based filtering of history, hiding any history, changing anyone's access.
+
+## 7. Optional read-only re-check for the owner (changes nothing; run only when convenient)
+
+Purpose: confirm the Nov 25 finding still holds, without anyone reading history entries. It reads only function properties and account counts, no names, emails or business data. Paste into Supabase SQL Editor, press Run, send a screenshot of the result.
+
+```sql
+-- READ ONLY. Changes nothing. (1) how the four history functions run, and the length of their text
+select p.proname as function_name,
+       p.prosecdef as runs_with_raised_rights,
+       length(pg_get_functiondef(p.oid)) as text_length
+from pg_proc p
+join pg_namespace n on n.oid = p.pronamespace
+where n.nspname = 'public'
+  and p.proname in ('employee_activity', 'employee_activity_people', 'global_search', 'list_my_sessions')
+order by 1;
+
+-- READ ONLY. Changes nothing. (2) how many accounts have each role, and which are the emergency account
+select role::text as role, is_active, is_break_glass, count(*) as accounts
+from public.profiles
+where deleted_at is null
+group by 1, 2, 3
+order by 1, 2, 3;
+```
+
+What the result means: on Nov 25 the lengths were 3,467 (`employee_activity`), 816 (`employee_activity_people`), 957 (`global_search`) and 602 (`list_my_sessions`), with the first, second and fourth running with raised rights. Drafts 68/69 (Nov 26) changed only a setting, so the lengths should be about the same. **If a length is different, the function was changed after Nov 25; tell Claude and the text will be read again before anyone relies on the rule.** For the accounts: expect exactly one `owner` row with the emergency mark on and one `owner` row without it (or the owner accounts you know of); any other account with the owner role should be explained. The partner's Administrator account should show as `administrator`.
