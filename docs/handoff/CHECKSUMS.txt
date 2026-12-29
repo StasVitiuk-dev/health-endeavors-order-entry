@@ -1,0 +1,10 @@
+# SHA-256 of the handoff files at commit 5f0b120c (branch claude/ops-first-batch), Dec 29, 2026. Verify with: sha256sum -c CHECKSUMS.txt (from docs/handoff)
+23784a0440a3397bfe43b217d7f5f114947d5b06596d09222f78317ecacbc03f  START_HERE.md
+d34f4c5aa23f4098cb9a29f53113527b267e6746b14c21779e7a4f684960712a  FUNCTION_CATALOG.md
+587ccc8f39a16de53e0181c8bb516153d5077f6482f6a375d4fdf6e2bc3e76a7  function_matrix.csv
+3b7335009a134010cc7fa190962ceac5a4ced43f785347bdf2e27447a431543a  function_matrix.json
+ca5139aa901e300194b15ad6f595ee098e541c6df9ac4cad06e62643ed1161f2  TRANSFER_MAP.md
+c997943ae9b4edd3a9157d7ebf804c7767e60d9b4d9f3ee947ba2c408b47c21b  BRANCH_MAP.md
+470f2a59b9c742d6d209a57899b5a16896bff9825cfff162efe29d11d2b667eb  TEST_STATUS.md
+9c5c6727a1399edf2404d009facb1df554e0fee22a43b801e1126c0c1a23ca9b  build_catalog.py
+1f34c013cb4233894610c6369d924c3fbfdc1c815754a1070be18d882f6e52b1  curated.py
