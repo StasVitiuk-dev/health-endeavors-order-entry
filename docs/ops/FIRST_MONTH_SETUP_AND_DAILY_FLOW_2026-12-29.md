@@ -8,7 +8,7 @@ Status: **PROPOSED** except where marked **CURRENT**. Nothing here was connected
 
 Dependency checklist (each is an owner or documentary step; none was started, opened, transferred, accepted or connected here):
 
-1. **Business identity.** The company name exactly as registered, active registration, and the tax identification and business bank details, checked against the actual documents. Not inspected. The owner is not yet formally added to the company; his authority to act for it is a documentary question. No new company is created and no account is transferred.
+1. **Business identity.** The company name exactly as registered, active registration, and the tax identification and business bank details, checked against the actual documents. Not inspected. Who may act for the company is a documentary question, not decided here. No new company is created and no account is transferred.
 2. **Store set-up.** The store itself, its plan (the B2B/wholesale feature has not been verified), legal pages, shipping zones, and a checkout test with a fake card before any real order.
 3. **Products.** Product list, SKUs that match the dashboard exactly, and only **approved** facts (ingredients, wording, claims). Facts from the lab arrive after Jan 3, 2027 and are not a launch date. Earlier product history is context, not approval of any formula, claim or stock.
 4. **Payments, shipping and tax.** Payment provider, shipping rates and labels, and sales-tax registration and collection. All undecided. Selling figures stay provisional test figures and are not entered in the store or this repository.

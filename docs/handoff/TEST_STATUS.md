@@ -1,0 +1,34 @@
+# Test status for the local operations batch and the handoff (Dec 29, 2026)
+
+Branch `claude/ops-first-batch` (worktree outside the owner checkout), built on `origin/main` `9505124d`. Nothing pushed. All tests use made-up data and a mocked network.
+
+## How the tests were run (and the two setup errors)
+
+- The repository's own command `npx playwright test --config tests/playwright.config.js <spec>` could not start in this cloud container: the Playwright version pinned in the repo looks for a browser build that is not installed here ("Executable doesn't exist"). **Two commands failed this way: the first run of the new spec (8 of 8 reported failed) and the single-failure re-run that showed the reason. Both were setup errors, not test failures.**
+- Every later run used a small wrapper config that is the repository's own config plus the pre-installed Chromium (`/opt/pw-browsers/chromium`): `HE_REPO=<worktree> npx playwright test --config <wrapper> <spec names>`. The wrapper lives in the session scratchpad and is not part of the repository.
+- A full run (5,303 tests) was started once and **stopped by me after 12 tests** because I was about to change code; a second background subset was stopped for the same reason (exit code 143). Neither is a failure. **The full suite has NOT been run on this branch.**
+
+## Real failures found while developing, and what was done
+
+| # | What failed | Cause | Fix |
+|---|---|---|---|
+| 1 | New popup test: sign-in card not visible | My assumption was wrong: the manual page opens already signed in (same browser storage) | Test now accepts either the sign-in card or the order form |
+| 2 | **"New order" button text invisible** (found in a screenshot review, not by a test) | A general rule for links inside panels outranked the button colour | CSS selector made specific; contrast tests added (light and dark, ratio at least 4.5) |
+| 3 | Two Home tests (fold state; next-step lines) | My assumptions about the mock data and which element held the text | Tests rewritten to seed the unreadable-switch case and to read the next-step element |
+| 4 | `modules-ext15`: "module moves byte-identical" and "module map matches the code" | The project's change-control lists: one new function must be named, and the generated module map must be regenerated | Added `paintNewOrderStatus` to the named list; regenerated `APPLICATION_MODULE_MAP_EXT15.md`; both pass (12 of 12) |
+
+## Results (final related subset, desktop and iPhone size)
+
+- 539 tests selected from 36 spec groups (accessibility, layout, menus, navigation, manual order entry, accounting, reports, backups page, sessions, module map, docs, request baseline, empty database, and the four new specs).
+- **374 passed, 163 skipped (desktop-only or iPhone-only by design), 2 failed.** The 2 failures are item 4 above; after the fix `modules-ext15` was re-run on its own: **12 passed**. The rest of the subset was not re-run after that one-line list change.
+- New specs: `new-order-route-ops1` (12 per size incl. contrast and a status check), `status-evidence-labels-ops1` (4), `money-labels-ops1` (2), `home-daily-view-ops1` (4); the existing `menu-layouts-ext24` was extended to the new layout (38 passed, 6 skipped).
+- Static gates on the branch (docs check, inline-styles, DOM sinks, secret scan, status manifest, SQL lint): passed Dec 29 (re-run at packaging; see the reply).
+- Local database models (throwaway PostgreSQL 16): `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed, 0 failed. These are **models of production, not production**.
+
+## What this does not show
+
+No live check, no production policy check (Query D never run), no real Shopify order, no full-suite or database-suite run on GitHub for these changes, and no CI on the 20 unpushed commits of the other branch. GitHub's last full browser-suite run on merged code is PR #217 (Dec 5).
+
+## Screenshots (made-up data, light theme)
+
+Before (`origin/main` worktree) and after (this branch), desktop 1100 px and iPhone 390 px: Home, Orders & Revenue, Business Continuity, Accounting, and the menu with the default layout and the new "Two-person daily" layout. Files are in the session scratchpad folder `shots2/` and in the delivered bundle; they are not committed to the repository.

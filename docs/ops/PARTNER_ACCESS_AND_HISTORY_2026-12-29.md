@@ -1,6 +1,6 @@
 # Partner access and record history (Dec 29, 2026): permissions matrix and routes review
 
-Status: **PROPOSED · OWNER DECISION REQUIRED.** Nothing here is built, installed, granted or enforced. No account, role, session or switch was changed. Developed and tested only on a throwaway local database with made-up data.
+Status: **PROPOSED; the history scope is DECIDED (section 5) but not built.** Nothing here is built, installed, granted or enforced. No account, role, session or switch was changed. Developed and tested only on a throwaway local database with made-up data.
 Related: `FIRST_MONTH_OPERATIONS_PACK_2026-12-29.md` (section 6), `sql/drafts/62_*`, `sql/drafts/64_*`, `sql/local-test/people_levels_test.sh`, `sql/local-test/access_pause_existing_session_test.sh`, `ROLE_PERMISSION_MATRIX.md`.
 
 ## 1. What the owner asked (Dec 29)
@@ -8,9 +8,9 @@ Related: `FIRST_MONTH_OPERATIONS_PACK_2026-12-29.md` (section 6), `sql/drafts/62
 - The partner should have almost equal day-to-day access: orders, inventory, support, finance and purchasing as the agreed role permits.
 - She must **not** be able to shut the system down, demote, remove or lock out the owner, revoke his access, disconnect him, or change the protected primary administrator and the security and access settings.
 - "My history" means the **record history** shown by the existing inspector (press Space on an order, lot or other item: who changed or created what). It does not mean private chats.
-- **The exact rule is not settled** (see the question in section 5). Nothing is filtered or hidden until it is.
+- **The history rule was decided on Dec 29** (section 5): she sees employees' changes but not his. Nothing is filtered or hidden yet; it is not built or enforced.
 
-Boundaries that hold whatever the answer: the full audit trail is kept, current operational values are not changed, and a restricted dashboard role is an **application permission design**. It does not decide who owns the company, does not give the owner a guarantee against lawful company or platform recovery, and no legal ownership or authority is assumed here. Whether the owner is formally part of the company, and its current registration, tax and bank details, are documentary checks that have not been inspected.
+Boundaries that hold whatever the answer: the full audit trail is kept, current operational values are not changed, and a restricted dashboard role is an **application permission design**. It does not decide who owns the company, does not give the owner a guarantee against lawful company or platform recovery, and no legal ownership or authority is assumed here. Who may act for the company, and its current registration, tax and bank details, are documentary checks that have not been inspected.
 
 ## 2. Today (verified in code and local models; production policies are UNVERIFIED until Query D is run)
 
@@ -19,6 +19,10 @@ Boundaries that hold whatever the answer: the full audit trail is kept, current 
 - Stock, purchasing, supplier and money writes are owner-or-administrator only; orders, tasks, returns, documents and inquiries are open to any active staff (Oct 7 matrix, with a local model).
 - Switching an account off takes effect at the database on the very next request, even for a sign-in already open: the helper checks `is_active` and `deleted_at` every time. Shown on a throwaway database, 11 of 11 checks (`access_pause_existing_session_test.sh`). **Not shown:** the sign-in provider's own session lifetime, and production's own policy bodies.
 - Draft 64 (tested locally, 93 of 93 checks) already refuses: touching an owner account, the emergency account, an agent account, changing or suspending your own account, and making anyone an owner.
+
+## 2b. Recovered earlier decision (reconciled Dec 29; see `OWNER_DECISION_2026-11-24_ADMINISTRATOR_NEAR_OWNER.md`)
+
+On Nov 24 the owner already decided: the partner keeps an **Administrator** account with almost owner power, except she must not shut the system down (System mode, owner-only on the page), must not read **the owner's own history** on Employee Activity, and must not do anything with the owner's accounts; she may add and approve people, release legal holds, restore backups, set the AI spend limit. Status of each piece: System mode owner-only is built on the page; "administrators do not see the owner's entries" (plan piece 4) is **decided but NOT BUILT** in code or drafts; a rule stopping an administrator from touching owner accounts is covered by FIX 2 (installed Oct 18) and draft 64 (not installed). A **People / New Employee page** with its helper program exists (`assets/views/he-people.js`, `edge-drafts/people-accounts`), behind the switch `he_people_page`, tested locally, not installed. So option **B** below is the Nov 24 intent; the Dec 29 question is whether that intent also covers the record inspector and exports, and whether it should be database-enforced. See `docs/handoff/FUNCTION_CATALOG.md` rows H-020, H-021, H-070, Z-001.
 
 ## 3. Permissions matrix (PROPOSED)
 
@@ -34,14 +38,14 @@ Columns: **Owner** = the protected primary administrator; **Partner** = proposed
 | Purchasing, suppliers, purchase orders | Yes | Yes (agreed) | Read only | Same gap |
 | Finance: expenses, accounting, tax records | Yes | Yes (agreed) | No | Same gap |
 | Quality, recalls, adverse events, legal holds | Yes | Yes | By task | Owner/Administrator write today |
-| Add employee, change an employee's level | Yes | **No** (first month) | No | Draft 64 (not installed) |
+| Add employee, change an employee's level | Yes | **CONFLICT: owner to confirm** (Nov 24 decision: administrators may add people; Dec 29 recommendation: owner-only Add employee) | No | People page + draft 64 (built; not installed) |
 | Pause or switch off any account | Yes | Staff only, never the owner | No | Draft 64 (not installed); database refuses at once (local model) |
 | Remove, demote, lock out or change the owner | **Nobody** (owner changes it himself) | **No** | No | Draft 64 refuses (local model) |
 | Change the protected primary administrator, security and access settings, two-step sign-in | Yes | **No** | No | Not built as a separate rule |
 | Shut the system down or change System mode, Feature Flags, agent switches | Yes | **No** | No | **Not enforced in the database**; some are only hidden |
 | Revoke or end the owner's sessions | Yes | **No** | No | No rule today |
 | Backups, restore, connections to outside services | Yes | **No** | No | Not enforced by the dashboard |
-| Record history (inspector, activity page, exports) | Yes, all | **OPEN QUESTION** | See question | See section 4 |
+| Record history (inspector, activity page, exports) | Yes, all | **Employees', her own and agents' changes only; not the owner's** (decided Dec 29; NOT ENFORCED) | Same as Partner for others' history is not decided; today all see all | See sections 4 and 5 |
 | Audit trail itself | Complete, never edited or deleted | Same | Same | Written by a database trigger; nobody edits it |
 
 Not a permission but a promise: no role change deletes, hides or rewrites a record. Operational values stay as they are.
@@ -64,15 +68,42 @@ If history were ever restricted, hiding a screen is not enough. These are all th
 
 **What this means:** a real restriction would have to be enforced inside the database (the function in route 6 and the policy in route 7), with routes 1 to 5 then simply returning less. A hidden menu entry would leave routes 6 and 7 open. Routes 8 and 9 are not controlled by any dashboard role, and the design must not pretend otherwise.
 
-## 5. The exact question for the owner (one, plain)
+## 5. DECIDED (owner, Dec 29): "She can see employees' changes, but not mine." Not yet built, tested or enforced
 
-When you say the partner should not see "your history", which of these do you want?
+**The rule as recorded.** The partner role may open the record history (inspector, activity page, export) for changes made by **employees** (and herself, and automatic agents). Changes **authored by the primary owner** are not shown to that role. The complete audit trail is kept untouched, and no operational record value is changed or hidden: she still sees every current order, stock count and invoice.
 
-- **A (suggested):** everyone with access can see the history of the business records (orders, stock, invoices), including the owner's changes, so each person is accountable for what they did; only the **sign-in and session history** and the owner-only security pages are owner-only.
-- **B:** the partner can see what **employees** did, but not what **you** did.
-- **C:** only the owner (the primary administrator) can open the record history at all.
+**Actor scope to write into the rule (needs the owner to confirm the exact accounts):**
 
-Each has a cost: B and C make the partner unable to see why a record changed, which matters if she is asked to approve money or stock decisions, and they need a database change plus a review before anything live. Whichever you choose, the audit trail itself stays complete and nothing is deleted.
+| Actor | Partner role sees their history? |
+|---|---|
+| Employees (and managers, once that level exists) | Yes |
+| The partner herself | Yes (her own) |
+| Automatic agents and database jobs (for example agents #4, #5, #6) | Yes, proposed, so automatic changes stay inspectable |
+| The primary owner account | **No** |
+| The emergency (break-glass) owner account | **No**, proposed (it is an owner identity) |
+| Any other account holding the Owner role (the Dec 29 screen shows two Owner identities) | **Needs the owner's answer**: both count as "mine"? (proposed: both are hidden) |
+| Other administrators | Needs the owner's answer (proposed: visible) |
+
+**Fix on the answer to "who is mine":** the rule must key on a stable account identity plus role at the time of the change, not on a display name; role changes later must not re-expose or hide old entries.
+
+**Leakage paths that could undermine the rule (all to be closed in the database, then tested):**
+
+| # | Path | How the rule could leak | What closing it needs |
+|---|---|---|---|
+| 1 | The function `employee_activity()` and the table `audit_log` | If the table can be read directly (the local model lets any signed-in user), a filtered screen is bypassed by a direct query | Enforce in the database: restrict the function's rows and the table's read policy; production bodies are not in the repo (Query D) |
+| 2 | Inspector, Employee Activity page, CSV export (20,000 rows), Home note, weekly report and search "people" index | Each calls the same function, but the people index and week report build counts and names from the rows; the people chips list every actor | Return the same filtered rows everywhere; filter `employee_activity_people()` too |
+| 3 | **Mixed-actor records** | An employee's entry shows "before" values: the value the owner had set. The author is hidden but the earlier value, the time gap between entries and "missing" steps reveal that someone else changed it | Decide whether before-values from hidden authors may be shown (proposed: yes, they are business data she can already see on the record); show a neutral "changed by another account" gap marker or nothing (owner choice) |
+| 4 | Row snapshots inside entries | Full old/new row copies can contain `updated_by`, `created_by`, `recorded_by` and similar columns that name the owner even inside an employee's entry | Mask those columns in the partner view, or hide the Raw tab for that role |
+| 5 | Operational columns on the records themselves | Orders, batches, tasks, adjustments and notes carry "recorded by" fields on the live record (for example batch scans, `recorded_by`) | Not part of the audit trail; decide per table whether "who recorded this" is shown to her. The rule as decided hides history, not authorship fields on current records |
+| 6 | Active Sessions, the Home "What administrators changed" note, owner-only Calendar | Show the owner's sign-ins and actions | Already owner-only by the Nov 24 decision; to be enforced in the database, not only hidden |
+| 7 | Exports, saved CSV files and printouts | A file exported by the owner and shared carries everything | Procedure, not software: exports for her must be made from her own role |
+| 8 | Backups, restore copies, provider consoles, Shopify | Contain full history regardless of any dashboard role | Outside the dashboard; the design must not claim otherwise |
+| 9 | Timing and counts | Totals ("42 changes today") and pagination counts can reveal hidden entries | Count only visible rows for that role |
+| 10 | Realtime updates or caches | A cached copy from before the rule | Re-test with a signed-in partner-role session on the throwaway model |
+
+**What is NOT being claimed:** nothing is filtered today. Today every role that can call the function sees every actor. The Nov 24 intent (administrators must not see the owner's entries) was never built; this decision narrows it to a partner role and extends it to the inspector and exports.
+
+**To do before any live step (all local, separate review):** draft and test, on the throwaway model, a partner role and a filtered `employee_activity` and `audit_log` policy; prove each path above returns no owner-authored row (including with an old sign-in); prove the owner and an employee still see the right things; prove the audit log itself is unchanged. The existing-session behaviour for a switched-off account is already modelled (`access_pause_existing_session_test.sh`, 11 of 11).
 
 ## 6. What can be done now, without that answer (all local)
 

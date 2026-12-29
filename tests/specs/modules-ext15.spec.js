@@ -67,6 +67,8 @@ const ADDED = ['downloadLabelPdf', 'focusDialog', 'inspectLabel', 'keyLink', 'se
   // EXT17: manual stock adjustments report to an explicit operation state (he-ops, repeatable)
   'adjustOps', 'adjustPending', 'adjustKey', 'checkUnknownAdjustment',
   'openGroupsMem', 'pinnedMem',
+  // Dec 29 (ops batch 1): the one status line beside the New order button on Orders & Revenue.
+  'paintNewOrderStatus',
   // EXT20J-post-TT: paints per-calendar colours via the CSS object model (the
   // static u-bg-colorforcalendar-* classes were invalid CSS and never applied)
   'paintCalColors',
