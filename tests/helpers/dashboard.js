@@ -6,6 +6,7 @@
 const base = require('@playwright/test');
 const { installMocks, OWNER_USER } = require('./mock-supabase');
 const { checkWrite } = require('./db-constraints');
+const { startSink } = require('./network-sink');
 
 const MENU = require('../../assets/views/he-menu-layouts.js');
 
@@ -17,6 +18,22 @@ const test = base.test.extend({
   // `test.use({ shippedMenu: true })` (or HE_SHIPPED_MENU=1 for a whole run) leaves the
   // menu as shipped; tests/specs/menu-layouts-ext24.spec.js covers that menu.
   shippedMenu: [process.env.HE_SHIPPED_MENU === '1', { option: true }],
+  // OPS2: a second wall under the mock. Every browser context of a test is pointed at a refusing server on this
+  // machine (tests/helpers/network-sink.js), so a connection the browser opens outside the page's request path can
+  // never leave the machine, and the test that made it is named. See netGuard below.
+  netSink: [async ({}, use) => {
+    const sink = await startSink(); await use(sink);
+    await new Promise(r => setTimeout(r, 400));          // let a request that was still in flight at the last test's end arrive
+    const late = sink.leftovers(); await sink.close();
+    if (late.length) throw new Error('UNEXPECTED NETWORK CONNECTION that arrived after its test had finished (refused locally; nothing left this machine): ' + late.join(' | '));
+  }, { scope: 'worker' }],
+  proxy: async ({ netSink }, use, testInfo) => { await use(netSink.proxyFor(testInfo)); },
+  netGuard: [async ({ netSink }, use, testInfo) => {
+    await use();
+    const refused = netSink.take(testInfo);
+    base.expect(refused, 'UNEXPECTED NETWORK CONNECTION in test "' + netSink.describe(testInfo) + '": the browser tried to open ' + [...new Set(refused)].join(', ')
+      + ' outside the mock. It was refused locally and nothing left this machine. Find what asked for it (a link rel=preconnect, a page opened without installMocks(), a worker), then mock or remove it; do not add an exception.').toEqual([]);
+  }, { auto: true }],
   // auto: installed for every test, even ones that never mention it, so no
   // test can ever run with the real network.
   backend: [async ({ page, shippedMenu }, use) => {

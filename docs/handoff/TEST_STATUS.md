@@ -10,20 +10,24 @@ All tests use made-up data and a mocked network. Nothing here touched production
 - **Skips:** a test that only makes sense on a desktop screen is skipped at iPhone size and the other way round (that is the 128 + 862 on CI). There are **no** `test.fixme` markers. **7** tests are marked `test.fail` (known problems kept visible): they count as "passed" when they fail as expected.
 - **Why local and CI skip counts differ (933 vs 990):** 57 more tests ran locally because the local run had the throwaway PostgreSQL available (those database tests say "not available here, e.g. GitHub CI" and skip on GitHub). On GitHub the same database checks run in the separate **database suite** job, which passed.
 
-### The Returns-on-iPhone failure (`visual-details-ext21.spec.js:55`)
+### The Returns-on-iPhone failure (`visual-details-ext21.spec.js:55`) - FIXED in the branch (batch 2, below)
 
-- Reproduced alone this evening. It fails at one check: the placeholder text of the "Older order number" box must fit inside the box. The test measures the text with the browser's canvas using the page's font list (-apple-system, Segoe UI, Helvetica, Arial).
-- In this container every one of those names resolves to the font Inter, which is wider than the font GitHub's machine uses, so the text measures a little too wide here.
-- **Most likely cause: font difference between this container and GitHub CI. Not proven** (I cannot see CI's font list). Supporting evidence: it fails the same way on unchanged `main` here, and passes on GitHub for both `main` and this branch. If it were a real layout problem it would also fail on GitHub.
-- Not fixed, because no change was needed in the branch and the owner asked for no feature or layout work.
+- Cause measured: at 390px the "Find order" button sat beside the "Older order number" box and squeezed it to 187px; with the wider font used in this container the hint text (about 149px, more with a wider font) no longer fitted. A narrower CI font hid it. Fix: the box asks for 190px, so the button wraps underneath and the box takes the full row; nothing else moved. Checked at 320, 360, 390, 430 and 768px, with a wider-than-real text measure, and from the keyboard (Tab, Enter searches, focus ring). The original visual assertion is unchanged and passes; the new tests fail without the fix. Screenshots: `shots3/returns-find-before|after-320|390.png`.
 
 ### The red "Screenshots (informational)" job
 
 It compares screenshots of every page with reference pictures. The CI file says the references must be made on ubuntu-24.04 with the pinned browser; they were not, so the job fails on every page, **including the unchanged login screen**. It is marked `continue-on-error`, never blocks a merge, and is unrelated to these changes.
 
-### Blocked network notices
+### Blocked network notices - TRACED (batch 2)
 
-During full local runs the container's network proxy logged blocked connection attempts (HTTP 403) to the production database host. All were refused, so **nothing reached production**. Six specs mention that host on purpose (they check that it is allowed or blocked: CSP, safety, staging artifact/build, stock functions, supplier documents). The exact test that made the attempts was **not identified**; recorded as an open item.
+Two tests (both in `attention-checks.spec.js`, the Home checks card freshness tests that move the fake clock) made refused connection attempts to the production database address; all refused, nothing reached production. A second wall now refuses and names any such attempt. Details: `docs/ops/TEST_NETWORK_WALL_2026-12-29.md`.
+
+## Batch 2 (Dec 29, night): network wall, Returns field, workflow rehearsal
+
+- **Full local run on the batch-2 code before the last polish** (5,343 tests, desktop and iPhone, database available): **4,408 passed, 933 skipped, 2 failed**. The 2 failures: (1) my own new test "tiles inside the System details fold do not animate" was flaky (it read the tiles before they were drawn): fixed by waiting for them, then 6 x 15 repeats passed; (2) the Returns iPhone picture changed because of the intended layout fix: baseline updated (desktop unchanged). No refused network connection in the whole run.
+- **After the last polish** (manual page rows stack on a phone; shorter placeholder) the 22 spec files that load the manual page plus visual, Home, network wall, Returns field, module map, handoff catalog, docs and privacy-figure specs: **336 passed, 48 skipped, 0 failed**, desktop and iPhone.
+- **GitHub CI for batch 2:** see the pull-request-free branch run listed in `docs/handoff/BRANCH_MAP.md` once pushed; not yet read when this was written.
+- Local database rehearsal: `first_month_workflow_rehearsal_test.sh` 31 passed, 0 failed (`docs/ops/FIRST_MONTH_WORKFLOW_REHEARSAL_2026-12-29.md`: three real gaps recorded, one small page fix built).
 
 ## Superseded earlier statements (kept so the history is honest)
 
@@ -33,7 +37,7 @@ During full local runs the container's network proxy logged blocked connection a
 | "The full suite has NOT been run on this branch." | **Superseded.** Run locally several times and on GitHub CI (table below). |
 | "No full-suite or database-suite run on GitHub for these changes" / "no CI" | **Superseded.** CI run 52505619860 on `1fd49109` is green except the informational screenshot job. |
 | "Full local run: 4340 passed, 0 failed" | **Wrong when said** (a log filter hid the failure line). Correct: see the table below. |
-| "Returns on iPhone fails on main too (not mine)" | Still true locally; explained above as a probable font difference. |
+| "Returns on iPhone fails on main too (not mine); probable font difference" | **Superseded (batch 2).** It was a real narrow-width squeeze of the box; fixed in the branch. `main` still has it. |
 | Counts "35 working / 75 preview pages" | **Superseded.** 110 screens = 37 working (30 always + 7 gated) + 73 preview. See `START_HERE.md`. |
 
 The older sections below are the record of how the work went; where they disagree with the section above, the section above wins.

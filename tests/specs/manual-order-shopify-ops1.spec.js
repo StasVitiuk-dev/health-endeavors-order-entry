@@ -105,3 +105,24 @@ test('after a save the Shopify box is cleared and hidden again', async ({ page, 
   await expect(page.locator('#shopifyOrderNumber')).toHaveValue('');
   await expect(page.locator('#shopifyNumberField')).toBeHidden();
 });
+
+// Dec 29 rehearsal (docs/ops/FIRST_MONTH_WORKFLOW_REHEARSAL_2026-12-29.md): a hand-typed Shopify copy is skipped by the
+// import, so it never follows Shopify's later status. The page says so, but only when it matters.
+test('the Shopify box warns to enter a sale once it is paid, only for a Shopify sale that is not Paid', async ({ page, backend }) => {
+  setup(backend);
+  await signIn(page);
+  const hint = page.locator('#shopifyStatusHint');
+  await expect(hint).toBeHidden();                                  // no Shopify type yet
+  await page.selectOption('#channel', 'shopify');
+  await expect(hint).toBeHidden();                                  // Paid (the default): nothing to warn about
+  await page.selectOption('#status', 'pending');
+  await expect(hint).toBeVisible();
+  await expect(hint).toContainText('once it is paid');
+  await expect(hint).toContainText('never updates this copy');
+  await page.selectOption('#status', 'paid');
+  await expect(hint).toBeHidden();
+  await page.selectOption('#status', 'cancelled');
+  await expect(hint).toBeVisible();
+  await page.selectOption('#channel', 'wholesale');                 // another sale type: no hint
+  await expect(hint).toBeHidden();
+});

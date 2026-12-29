@@ -80,8 +80,8 @@ test('control: with the old whole-CDN policy the same script WOULD run (the test
   expect(await tryOtherCdnPackage(page)).toBe(1);
 });
 
-test('with scripts unavailable, submitting the sign-in forms puts nothing in the address', async ({ browser }) => {
-  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://dashboard.test' });
+test('with scripts unavailable, submitting the sign-in forms puts nothing in the address', async ({ browser, netSink }, ti) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: 'http://dashboard.test', proxy: netSink.proxyFor(ti) });
   await ctx.route('**/*', r => {
     const u = new URL(r.request().url());
     if (u.origin !== 'http://dashboard.test') return r.abort();

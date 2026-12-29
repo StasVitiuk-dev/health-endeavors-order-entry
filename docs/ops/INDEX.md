@@ -20,6 +20,8 @@ The complete function catalog, the architecture and source-of-truth map, the bra
 | `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` | The partner permissions matrix, the decided history rule (employees' changes yes, the owner's no), the ten leakage paths and the local model results |
 | `PRIVACY_REMEDIATION_PLAN_2026-12-29.md` | The plan (no figures, nothing started) for keeping confidential figures confidential on current `main` and in old Git history |
 | `OWNER_PROTECTION_AND_PRIVATE_HISTORY.md` | The redacted Nov 25 evidence: nobody below the owner can change an owner account, and the history functions already hide owner entries from administrators |
+| `FIRST_MONTH_WORKFLOW_REHEARSAL_2026-12-29.md` | The hand workflow rehearsed with made-up data (Shopify copy typed by hand then imported twice, unpaid to paid, cancellation, refund, full-line return): what works, three real gaps, the small fix built and the rest proposed |
+| `TEST_NETWORK_WALL_2026-12-29.md` | Which two tests tried the production database address (all refused), and the second wall that now refuses and names any stray test connection |
 | `TWO_PERSON_DAILY_GUIDE_2026-12-29.md` | A one-page plain-English daily guide for the two people (draft for the owner to correct) |
 | `FIRST_MONTH_SETUP_AND_DAILY_FLOW_2026-12-29.md` | Shopify setup dependencies, wholesale payment (pending), the simple daily flow, and why no lot prefill is built yet |
 

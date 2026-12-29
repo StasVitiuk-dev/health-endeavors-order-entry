@@ -174,12 +174,16 @@ if (window.__sbLoadFailed || !window.supabase) {
   const channelSel = document.getElementById('channel');
   const shopifyField = document.getElementById('shopifyNumberField');
   const shopifyNumber = document.getElementById('shopifyOrderNumber');
+  const shopifyStatusHint = document.getElementById('shopifyStatusHint');
+  const statusSel = document.getElementById('status');
   function syncShopifyField(){
     const on = channelSel.value === 'shopify';
     shopifyField.hidden = !on;
     shopifyNumber.required = on;
+    shopifyStatusHint.hidden = !(on && statusSel.value !== 'paid');
   }
   channelSel.addEventListener('change', syncShopifyField);
+  statusSel.addEventListener('change', syncShopifyField);
   function resetForm(){
     orderTyped = false;
     orderForm.reset();

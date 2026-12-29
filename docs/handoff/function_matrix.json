@@ -1,6 +1,6 @@
 {
  "evidence_date": "2026-12-29",
- "repo_head": "29f66e5c",
+ "repo_head": "33238022",
  "branch": "claude/ops-first-batch",
  "origin_main": "9505124d",
  "rows": [
@@ -4693,7 +4693,7 @@
    "impl_state": "A: on main",
    "installed_state": "n/a (code only)",
    "enabled_state": "depends on its switch (see S rows); default OFF for previews",
-   "tested_state": "15 spec file(s) mention it",
+   "tested_state": "16 spec file(s) mention it",
    "used_state": "UNKNOWN",
    "evidence": "assets/change-password.js",
    "tests": "change-password-look-ext23.spec.js, csp-strict-ext15.spec.js, csp.spec.js, error-language.spec.js",
@@ -5103,7 +5103,7 @@
    "evidence": "assets/manual-order-entry.js",
    "tests": "auth-chaos.spec.js, ci-guard-ext14.spec.js, csp-strict-ext15.spec.js, csp.spec.js",
    "docs": "docs/PROJECT_RECORD.md, docs/handoff/BRANCH_MAP.md, docs/handoff/FUNCTION_CATALOG.md",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "purpose from file header (verified in repo); live state unknown"
   },
@@ -5886,7 +5886,7 @@
    "evidence": "assets/owner-login-app.js",
    "tests": "assets.spec.js, branch-archaeology.spec.js, ci-traps-ext15.spec.js, csp.spec.js",
    "docs": "docs/PROJECT_RECORD.md, docs/handoff/FUNCTION_CATALOG.md, docs/health-endeavors-current-state.md",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "purpose from file header (verified in repo); live state unknown"
   },
@@ -5913,7 +5913,7 @@
    "evidence": "assets/owner-login-helpers.js",
    "tests": "assets.spec.js, attention-checks.spec.js, backup-status-ext26.spec.js, ci-guard-ext14.spec.js",
    "docs": "docs/handoff/FUNCTION_CATALOG.md, docs/ops/ACCOUNTS_RECONCILIATION_2026-11-03.md, docs/ops/CUMULATIVE_CHANGE_INVENTORY.md",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "purpose from file header (verified in repo); live state unknown"
   },
@@ -6048,7 +6048,7 @@
    "evidence": "assets/reports/he-backup-status.js",
    "tests": "backup-status-ext26.spec.js",
    "docs": "docs/handoff/FUNCTION_CATALOG.md",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "purpose from file header (verified in repo); live state unknown"
   },
@@ -8559,7 +8559,7 @@
    "evidence": "assets/views/he-menu-layouts.js",
    "tests": "menu-layouts-ext24.spec.js",
    "docs": "docs/handoff/FUNCTION_CATALOG.md, docs/ops/FIRST_MONTH_OPERATIONS_PACK_2026-12-29.md, docs/ops/MENU_REORGANISATION_OPTIONS_2026-11-24.md",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "purpose from file header (verified in repo); live state unknown"
   },
@@ -13689,7 +13689,7 @@
    "evidence": "assets/views/he-menu-layouts.js",
    "tests": "",
    "docs": "",
-   "branch_commit": "main 9505124d; layout d: claude/ops-first-batch 29f66e5c",
+   "branch_commit": "main 9505124d; layout d: claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "verified in repo"
   },
@@ -14202,7 +14202,7 @@
    "evidence": "owner-login.html newOrderBox",
    "tests": "",
    "docs": "",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "verified in repo (local)"
   },
@@ -14904,7 +14904,7 @@
    "evidence": "docs/ops/PARTNER_ACCESS_AND_HISTORY_2026-12-29.md",
    "tests": "",
    "docs": "",
-   "branch_commit": "claude/ops-first-batch 29f66e5c",
+   "branch_commit": "claude/ops-first-batch 33238022",
    "evidence_date": "2026-12-29",
    "confidence": "local model only"
   },

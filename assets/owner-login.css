@@ -1621,3 +1621,7 @@ tr.obVoid td:first-child{ text-decoration:line-through; }
 .receiptReader textarea{ display:block; box-sizing:border-box; }
 .feedCopySummary{ margin-top:12px; }
 .agentGlanceLinks button{ margin-top:4px; }
+/* Returns: the "Older order number" box. Its hint text must fit inside it even in a wider fallback font
+   (Inter here, Segoe UI/Helvetica elsewhere): the box asks for 190px, so when the "Find order" button
+   would squeeze it narrower the button wraps underneath and the box takes the full row. */
+.heForm .heField input.retOrderFind{ flex:1 1 190px; min-width:0; }

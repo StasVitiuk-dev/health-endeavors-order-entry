@@ -54,6 +54,8 @@ test('the next-step lines say it in plain English: no query names or file paths'
 
 test('tiles inside the System details fold do not animate (motion on collapsed content never finishes)', async ({ page }) => {
   await login(page);
+  // the tiles are drawn a moment after sign-in: wait for them, or the list below can be empty (seen once in a loaded full run)
+  await expect(page.locator('#businessHealthStats details.sysDetails .stat').first()).toBeAttached();
   const names = await page.locator('#businessHealthStats details.sysDetails .stat, #businessHealthStats details.sysDetails .num').evaluateAll(els => els.map(e => getComputedStyle(e).animationName));
   expect(names.length).toBeGreaterThan(0);
   expect(names.every(n => n === 'none')).toBe(true);

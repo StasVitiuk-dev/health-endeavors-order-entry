@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Health Endeavors — Manual Order Entry</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/manual-order-entry.css?v=bd58dd4a29">
+<link rel="stylesheet" href="assets/manual-order-entry.css?v=184565cc08">
 </head>
 <body>
 <div class="wrap">
@@ -68,8 +68,9 @@
         </div>
         <div class="field" id="shopifyNumberField" hidden>
           <label for="shopifyOrderNumber">Shopify order number (digits only)</label>
-          <input id="shopifyOrderNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="e.g. 1042: the number after # on the Shopify order page" />
+          <input id="shopifyOrderNumber" type="text" inputmode="numeric" autocomplete="off" maxlength="20" placeholder="e.g. 1042" />
           <div class="fieldHint">Needed for a Shopify sale, so the same sale is never counted twice if Shopify orders are brought in automatically later. Enter each Shopify sale here once.</div>
+          <div class="fieldHint" id="shopifyStatusHint" hidden><strong>Enter a Shopify sale here once it is paid.</strong> The automatic import never updates this copy later, and the dashboard cannot change an order's status afterwards. A copy saved as pending, cancelled or refunded here keeps that status (a pending copy still counts as revenue).</div>
         </div>
         <div class="field">
           <label for="customerName">Customer / store name</label>
@@ -123,6 +124,6 @@
 
 </div>
 
-<script src="assets/manual-order-entry.js?v=13e134e42d"></script>
+<script src="assets/manual-order-entry.js?v=ca77e9b4f4"></script>
 </body>
 </html>
