@@ -31,7 +31,7 @@
 
   const HOUR = 3600000, DAY = 24 * HOUR;
   const NIGHTLY_MAX_MS = 26 * HOUR, RESTORE_MAX_MS = 35 * DAY, MAX_ROWS = 1000;
-  const CHECKLIST = 'Owner: do the 2-minute backup look (docs/ops/PRODUCTION_READONLY_VERIFICATION_EXT10.md, V1).';
+  const CHECKLIST = 'Owner: check that last night\'s backup finished (a two-minute look your administrator can do). The dashboard cannot see it from here.';
   const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const ms = (v) => { const t = typeof v === 'string' ? Date.parse(v) : NaN; return isFinite(t) ? t : null; };
   const nowOf = (n) => (typeof n === 'number' && isFinite(n) && Math.abs(n) < 8.0e15 ? n : Date.now());

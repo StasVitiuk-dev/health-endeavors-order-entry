@@ -7431,7 +7431,15 @@
       if (!el) { const after = document.getElementById('orderSlipsHost'); if (!after || !after.parentNode) return null; el = h('div', { id: 'orderStockHost' }); after.after(el); }
       return el;
     }
-    function loadOrderStock() { if (osHost(orderStockOn() && !!osMod())) { renderOrderStock(); osLoadWaiting(); } }
+    // The one status line beside "New order": it only says what is known. The browser switch for Stock per order
+    // is not proof that the database step works, so even when it is on the line asks for a check.
+    function paintNewOrderStatus() {
+      const el = document.getElementById('newOrderStatus'); if (!el) return;
+      el.textContent = orderStockOn()
+        ? 'Stock per order is switched on in this browser but not proven end to end: check the stock after saving.'
+        : 'Stock is not taken off automatically yet: after saving, adjust it in Inventory.';
+    }
+    function loadOrderStock() { paintNewOrderStatus(); if (osHost(orderStockOn() && !!osMod())) { renderOrderStock(); osLoadWaiting(); } }
     // Nov 28: the recent orders (last 14 days) that have not taken their stock yet, so none is forgotten
     // Nov 29: a reading asked for while another is on its way (after a take or a give-back) is not dropped: the
     // one on its way may have been answered before that change, so the list is read once more when it arrives
@@ -9218,16 +9226,24 @@
         };
 
         if (!isLatest()) return; // a newer load started while these reads were in flight; let it win
-        wrap.replaceChildren(
-          tile(todayRevenue === null ? null : fmtMoney(todayRevenue, todayCurrency), revenueLbl(todayMissingTotals ? "Today's revenue (" + todayMissingTotals + ' order' + (todayMissingTotals === 1 ? '' : 's') + ' without a total not counted)' : "Today's revenue"), todayMissingTotals ? 'statWarn' : ''),
-          tile(todayOrderCount, "Today's orders", ''),
-          tile(pendingApprovals, 'Pending approvals', approvalsClass, 'approvalsPanel'),
-          tile(overdueTasks, 'Overdue tasks', tasksClass, 'tasksPanel'),
-          tile(criticalIncidents, 'Open high/critical incidents', incidentsClass, 'incidentsPanel'),
+        // Daily view (Dec 29): the business tiles come first and are the only ones on the first screen.
+        // The system tiles (agents, AI spend, sessions) sit in a "System details" fold. The fold opens by
+        // itself, and says so, whenever one of them needs a look, so an important failure is never hidden.
+        const sysTiles = [
           // Unknown is not zero: if the switches couldn't be read, say so.
           agentControls().state === 'ok' ? tile(pausedAgents, 'Paused agents', agentsClass) : tile('?', 'Paused agents (switches could not be read)', 'statWarn'),
           tile(monthAiSpend === null ? null : fmtMoney(monthAiSpend, 'USD') + ' / ' + fmtMoney(AI_SPEND_CAP, 'USD'), 'AI spend this month', aiClass),
-          tile(activeSessions, 'Active sessions', ''));
+          tile(activeSessions, 'Active sessions', '')];
+        const sysNeedsLook = sysTiles.some(t => /statWarn|statCritical|statUnknown/.test(t.className));
+        wrap.replaceChildren(
+          tile(todayOrderCount, "Today's orders", '', 'ordersPanel'),
+          tile(overdueTasks, 'Overdue tasks', tasksClass, 'tasksPanel'),
+          tile(pendingApprovals, 'Pending approvals', approvalsClass, 'approvalsPanel'),
+          tile(criticalIncidents, 'Open high/critical incidents', incidentsClass, 'incidentsPanel'),
+          tile(todayRevenue === null ? null : fmtMoney(todayRevenue, todayCurrency), revenueLbl(todayMissingTotals ? "Today's revenue (" + todayMissingTotals + ' order' + (todayMissingTotals === 1 ? '' : 's') + ' without a total not counted)' : "Today's revenue"), todayMissingTotals ? 'statWarn' : ''),
+          h('details', { class: 'sysDetails' + (sysNeedsLook ? ' needsLook' : ''), 'data-sysdetails': sysNeedsLook ? 'look' : 'ok', open: sysNeedsLook ? true : null },
+            h('summary', null, sysNeedsLook ? 'System details: something here needs a look' : 'System details (agents, AI spend, sessions)'),
+            h('div', { class: 'statRow' }, ...sysTiles)));
         wrap.querySelectorAll('.statLink').forEach(btn => btn.addEventListener('click', () => showPage(btn.getAttribute('data-goto'))));
       } catch (err) {
         wrap.replaceChildren(h('p', { class: 'empty' }, 'Could not load Business Health.'));

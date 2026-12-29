@@ -458,14 +458,17 @@
   }
   button:hover:not(:disabled){ background:var(--btn-fill-hover); filter:none; transform:none; }
   button:active:not(:disabled){ transform:none; opacity:0.82; }
-  /* "New order" route (Orders & Revenue): a link that looks like the primary button. */
-  .newOrderBox{ display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; margin:0 0 18px; }
+  /* "New order" route (Orders & Revenue): the button, one status line, and a closed "How this works". */
+  .newOrderBox{ display:flex; gap:10px 16px; align-items:center; flex-wrap:wrap; border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin:0 0 16px; }
   section.panel a.newOrderLink{ display:inline-block; font-size:14px; font-weight:500; letter-spacing:-0.01em; border-radius:var(--ctl-radius); padding:10px 16px; background:var(--btn-fill); color:var(--btn-text); text-decoration:none; min-height:20px; }
   section.panel a.newOrderLink:hover{ background:var(--btn-fill-hover); color:var(--btn-text); }
-  .newOrderText{ flex:1 1 280px; min-width:0; }
-  .newOrderText p{ font-size:13px; color:var(--muted); margin:0 0 6px; line-height:1.5; max-width:64ch; }
-  .newOrderText p:first-child{ color:var(--ink); }
-  .newOrderText p:last-child{ margin-bottom:0; }
+  section.panel .newOrderBox p.newOrderStatus{ flex:1 1 220px; min-width:0; margin:0; font-size:13px; color:var(--ink); line-height:1.4; max-width:none; }
+  .sysDetails{ flex:1 1 100%; width:100%; margin-top:4px; }
+  .sysDetails summary{ cursor:pointer; font-size:13px; color:var(--muted); }
+  .sysDetails.needsLook summary{ color:var(--ink); font-weight:600; }
+  .newOrderHelp{ flex:1 1 100%; font-size:13px; color:var(--muted); }
+  .newOrderHelp summary{ cursor:pointer; color:var(--accent); }
+  .newOrderHelp p{ margin:6px 0 0; line-height:1.5; max-width:64ch; }
   /* Secondary: surface-colored with a fine visible border (not a second primary). */
   button.secondary{ background:transparent; color:var(--accent); border:1px solid var(--line); }
   button.secondary:hover:not(:disabled){ background:var(--panel-2); color:var(--accent-on-tint); }

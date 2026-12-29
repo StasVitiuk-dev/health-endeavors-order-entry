@@ -32,7 +32,7 @@
 <meta http-equiv="Expires" content="0">
 <title>Health Endeavors — Owner Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js" integrity="sha384-Rj26LVGvoeRVR6+mwQmFfcR3QOBEwT+ZmuCWpuiqeTzJpCs0ER4ITAWGb4Hiy3Ok" crossorigin="anonymous"></script>
-<link rel="stylesheet" href="assets/owner-login.css?v=66d65bf4e3">
+<link rel="stylesheet" href="assets/owner-login.css?v=56dc620455">
 <link rel="stylesheet" href="assets/looks/he-looks.css?v=b66b70e60c">
 <link rel="stylesheet" href="assets/marketing/he-mcc.css?v=ae9eb1001e">
 <script src="assets/looks/he-look-boot.js?v=6cc916837d"></script>
@@ -41,7 +41,7 @@
 <link rel="stylesheet" id="labelPrintCss" href="assets/print/he-print-label.css?v=099ed5f187" media="not all">
 <link rel="stylesheet" id="stickerPrintCss" href="assets/print/he-print-sticker.css?v=421a90e66e" media="not all">
 <script src="assets/print/he-pdf.js?v=8b2cdd5de8"></script>
-<script src="assets/owner-login-helpers.js?v=4318b004c1"></script>
+<script src="assets/owner-login-helpers.js?v=7bb231502b"></script>
 <script src="assets/owner-login-modules.js?v=0d97adc58c"></script>
 <!-- @@ EXT15 module files (assets/app/*.js), added by tests/tools/extract-module.js @@ -->
 <script src="assets/app/he-config.js?v=eb442dfcc7"></script>
@@ -201,7 +201,7 @@
 <script src="assets/reports/he-day-pack.js?v=8ea17c3f7b"></script>
 <script src="assets/reports/he-auto-print.js?v=e31fd98893"></script>
 <script src="assets/reports/he-week-report.js?v=b5dba9f5a2"></script>
-<script src="assets/reports/he-backup-status.js?v=6cf34dc2fb"></script>
+<script src="assets/reports/he-backup-status.js?v=a19e2e2fb6"></script>
 <script src="assets/reports/he-ops-anomaly.js?v=77a09d76c6"></script>
 <script src="assets/owner-login-theme.js?v=05a115a149"></script>
 </head>
@@ -353,11 +353,13 @@
         <div class="savedViewsHost" id="savedViewsOrders"></div>
         <div class="newOrderBox" id="newOrderBox">
           <a class="newOrderLink" id="newOrderLink" href="manual-order-entry.html" target="_blank" rel="noopener">New order</a>
-          <div class="newOrderText">
-            <p><strong>Enter a store, wholesale or other sale by hand.</strong> This opens the Manual Order Entry page in a new tab. It is a separate page: if it asks you to sign in, use your usual dashboard email and password.</p>
-            <p>Saving an order there records the order only. Whether it also takes bottles off stock depends on the &ldquo;Stock per order&rdquo; switch (Feature Flags). While that switch is OFF, change the stock yourself on the Inventory page.</p>
-            <p>Enter each sale in one place only. Keep Shopify order import OFF while you copy Shopify sales here by hand, so nothing is counted twice.</p>
-          </div>
+          <p class="newOrderStatus" id="newOrderStatus" role="status">Stock is not taken off automatically yet: after saving, adjust it in Inventory.</p>
+          <details class="newOrderHelp" id="newOrderHelp">
+            <summary>How this works</summary>
+            <p>New order opens the Manual Order Entry page in a new tab. If it asks you to sign in, use your usual dashboard email and password. Saving there creates the order; it does not change stock unless automatic stock is working.</p>
+            <p>Use it for store, wholesale and other sales that did not come through Shopify, and enter each sale once. Shopify orders are not brought in automatically yet. If you copy one in by hand, tell your administrator before automatic import is ever set up, so the same order is not counted twice.</p>
+            <p>Administrators: the stock setting is under Feature Flags (&ldquo;Stock per order&rdquo;). This page does not change it.</p>
+          </details>
         </div>
         <p class="hint">Live totals from every order that hasn't been deleted.</p>
         <div class="statRow" id="orderStats"></div>
@@ -1234,6 +1236,6 @@
 <!-- One permanent place for screen readers to hear the result of a button in a
      section that redraws itself (Nov 15). Invisible on screen. -->
 <div id="srAnnounce" class="srOnly" role="status" aria-live="polite" aria-atomic="true"></div>
-<script src="assets/owner-login-app.js?v=e466964098"></script>
+<script src="assets/owner-login-app.js?v=bfd94d2ad9"></script>
 </body>
 </html>

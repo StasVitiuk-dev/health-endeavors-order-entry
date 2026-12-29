@@ -564,7 +564,7 @@
       check('agentsUnhealthy', inp.agentsUnhealthy, rows => ({ level: 'action', count: rows.length, oldest: null,
         why: 'Agents whose last run failed, or that have not run on schedule. ' + rows.map(r => '#' + r.num + ' ' + r.state).join(', ') + '.' }));
       check('agentsUnknown', inp.agentsUnknown, rows => ({ level: 'info', count: rows.length, oldest: null,
-        why: 'Agents whose real state the dashboard cannot see (for example they run on GitHub Actions, or the schedule list could not be read). Unknown is not the same as running: ' + rows.map(r => '#' + r.num).join(', ') + '.' }));
+        why: 'Agents whose real state the dashboard cannot see (for example they run on GitHub Actions, or the schedule list could not be read). Unknown is not the same as running: ' + rows.map(r => '#' + r.num).join(', ') + '. (Administrator check: the read-only agent check, Query C, V2, or GitHub → Actions.)' }));
       check('agentsPaused', inp.agentsPaused, rows => ({ level: 'info', count: rows.length, oldest: null,
         why: 'Agents switched off. If that was on purpose, nothing is wrong.' }));
       check('orderSyncOff', inp.orderSyncFlag, rows => {
@@ -582,8 +582,8 @@
           count: null, oldest: null, page: null, why: String(bl.why || ''), action: String(bl.action || '') }, lv === 'critical' ? { badge: 'Urgent' } : {}));
       } else {
         out.push({ key: 'backups', level: 'info', title: ATTN_TITLES.backups, count: null, oldest: null, page: null,
-          why: 'The dashboard cannot see the backup jobs. Status: UNKNOWN until you check them (2 minutes, read-only; see the owner backup checklist).',
-          action: 'Owner: do the 2-minute backup look (docs/ops/PRODUCTION_READONLY_VERIFICATION_EXT10.md, V1).' });
+          why: 'The dashboard cannot see the backup jobs. Status: UNKNOWN until you check them (2 minutes, read-only; administrator steps: docs/ops/PRODUCTION_READONLY_VERIFICATION_EXT10.md, V1).',
+          action: 'Owner: check that last night\'s backup finished (a two-minute look your administrator can do). The dashboard cannot see it from here.' });
       }
       const rank = { critical: 0, unknown: 1, action: 2, info: 3 };
       return out.sort((a, b) => rank[a.level] - rank[b.level]);
@@ -618,7 +618,7 @@
       lowStockNotSet: 'Owner decision: set a low-stock level on each product that should have one (Products page), or leave it unset.',
       retiredWithStock: 'Decide: sell it, write it off with a manual adjustment and a reason, or reactivate the product.',
       agentsUnhealthy: 'Open AI Agents, read the last error; do not change data by hand to "catch up" — tell the owner.',
-      agentsUnknown: 'Owner: confirm with the read-only agent check (Query C, V2) or GitHub → Actions. Do not assume they are running.',
+      agentsUnknown: 'Administrator: confirm whether the agents are running (AI Agent Activity shows their last runs). Do not assume they are running.',
     };
     const ATTN_PAGES = {
       negativeStock: 'inventoryPanel', receivedNotStocked: 'purchaseOrdersPanel', duplicatePoExpense: 'expensesPanel', overdueTasks: 'tasksPanel',

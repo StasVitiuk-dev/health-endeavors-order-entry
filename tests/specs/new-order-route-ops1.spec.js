@@ -25,16 +25,42 @@ test('Orders & Revenue shows a New order link to the existing manual-order page'
   expect(target).toContain('New manual order');
 });
 
-test('the wording names the separate page and sign-in and does not promise automatic stock deduction', async ({ page }) => {
+test('the visible block is the button plus one short stock status; the detail sits in a closed "How this works"', async ({ page }) => {
   await login(page);
   await gotoPage(page, 'ordersPanel');
-  const text = (await page.locator('#newOrderBox').innerText()).replace(/\s+/g, ' ');
-  expect(text).toMatch(/separate page: if it asks you to sign in/);
-  expect(text).toMatch(/records the order only/);
-  expect(text).toMatch(/Stock per order/);
-  expect(text).toMatch(/switch is OFF, change the stock yourself/);
-  expect(text).toMatch(/one place only/);
-  expect(text).not.toMatch(/automatic(ally)? (take|deduct|remove)/i);
+  const status = (await page.locator('#newOrderStatus').innerText()).replace(/\s+/g, ' ');
+  expect(status).toMatch(/Stock is not taken off automatically yet/);
+  expect(status).toMatch(/adjust it in Inventory/);
+  expect(status.length).toBeLessThan(120);                                   // one short line, not prose
+  await expect(page.locator('#newOrderHelp')).not.toHaveAttribute('open', /.*/);
+  await expect(page.locator('#newOrderHelp p').first()).toBeHidden();         // closed: nothing but the summary shows
+  await expect(page.locator('#newOrderHelp summary')).toHaveText('How this works');
+  const help = (await page.locator('#newOrderHelp').evaluate(el => el.textContent)).replace(/\s+/g, ' ');
+  expect(help).toMatch(/separate|Manual Order Entry page in a new tab/);
+  expect(help).toMatch(/sign in, use your usual dashboard email and password/);
+  expect(help).toMatch(/enter each sale once/i);
+  expect(help).toMatch(/tell your administrator before automatic import is ever set up/);
+  await page.locator('#newOrderHelp summary').click();
+  await expect(page.locator('#newOrderHelp p').first()).toBeVisible();
+});
+
+test('the wording never tells an operator to switch things, and never promises automatic stock or duplicate-free import', async ({ page }) => {
+  await login(page);
+  await gotoPage(page, 'ordersPanel');
+  const all = (await page.locator('#newOrderBox').evaluate(el => el.textContent)).replace(/\s+/g, ' ');
+  expect(all).not.toMatch(/keep shopify order import off/i);                  // no "turn it off and nothing doubles" promise
+  expect(all).not.toMatch(/switch (it )?(on|off)|turn (it )?(on|off)|toggle/i);
+  expect(all).not.toMatch(/automatically (take|deduct|remove)/i);
+  expect(all).not.toMatch(/records the order only/i);                         // contradicted the stock line on the same page
+  expect(all).not.toMatch(/nothing is counted twice|no duplicates/i);
+});
+
+test('when the browser switch for Stock per order is on, the status asks for a check instead of reassuring', async ({ page }) => {
+  await page.addInitScript(() => { try { localStorage.setItem('he_order_stock', 'on'); } catch (e) { /* storage blocked */ } });
+  await login(page);
+  await gotoPage(page, 'ordersPanel');
+  await expect(page.locator('#newOrderStatus')).toContainText('not proven end to end');
+  await expect(page.locator('#newOrderStatus')).toContainText('check the stock after saving');
 });
 
 test('the link opens the manual-order page in a new tab and leaves the dashboard open', async ({ page }) => {
