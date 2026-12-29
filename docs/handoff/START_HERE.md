@@ -57,7 +57,7 @@ Where this was made: the isolated local branch `claude/ops-first-batch` (worktre
 ## 7. Test and CI status (evidence date Dec 29)
 
 - **GitHub:** `main` only runs Pages build/deploy. The last merged **code** pull request with all six browser shards green was #217 (Dec 5). #218 to #224 were docs-only, so the browser and database suites were skipped. The database suite never runs on GitHub (needs a local PostgreSQL). "Screenshots (informational)" is often red by design. **No all-green claim is made.**
-- **This batch (local, mocked network):** see `TEST_STATUS.md` in this folder for exact commands, counts and the failures I hit (two setup errors, then real failures that were fixed).
+- **This batch:** GitHub CI on the pushed branch (commit `1fd49109`, run 52505619860) passed all six browser shards, the database suite and the static job; only the informational screenshots job is red (it fails on every page, including unchanged ones). `TEST_STATUS.md` has the full record, including my wrong first "0 failed" claim and the failures that were fixed.
 - **Database models (local throwaway PostgreSQL 16):** `people_levels_test.sh` 93 passed, 0 failed; `access_pause_existing_session_test.sh` 11 passed; `manual_then_import_gap_test.sh` 8 passed; `owner_history_hidden_model_test.sh` 19 passed (all models, not production).
 - Static gates run on this branch: docs check, inline-styles, DOM sinks, secret scan, status manifest, SQL lint: all passed on Dec 29 (re-run listed in `TEST_STATUS.md`).
 

@@ -42,7 +42,9 @@ I first reported a full local run as "4340 passed, 0 failed". **That was wrong**
 | GitHub CI (first push, browser shards) | `73200fd6` | static/SQL/docs job passed; database suite passed; shard 3 failed (2 tests); the run was then replaced by the next push |
 | GitHub CI (second push) | `bb15111f` | static job and database suite passed; shards 1, 4, 5 failed (7 tests, below); shards 2, 3, 6 passed |
 
-What failed, and what was done (all fixed in the branch; the last CI result is recorded in the reply):
+**Result on commit `1fd49109` (GitHub CI run 52505619860, the branch after all fixes): all six browser shards passed, the local database suite passed, and the static / SQL safety / docs / tools job passed.** The only red job is "Screenshots (informational)", which is `continue-on-error` by design and fails on **every** page there, including the unchanged login screen (its reference pictures were made on a different machine); it is not caused by these changes. This is the first full browser-suite run on GitHub since PR #217 (Dec 5), and it also shows `main` itself carried the launch-checklist test failure described below.
+
+What failed on the way, and what was done:
 
 1. **Generated files out of date after my edits** (write-path matrix, mutation inventory, write-path inventory document, module map): regenerated with the project's own commands.
 2. **Business Health "work tiles open their page"** expected 3 link tiles; my Today's orders link made it 4: reverted that one link.
