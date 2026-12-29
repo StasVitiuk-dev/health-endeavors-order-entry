@@ -77,6 +77,19 @@
         ] },
       ],
     },
+    d: {
+      name: '4. Two-person daily',
+      what: 'For the first month with two people: Home, Orders (with Returns), Inventory, Customer Inquiries and Tasks come first. Quality, Recalls, Adverse Events and Documents stay one click away. The audit trail (Employee Activity), Active Sessions, Backups & Printouts and Business Continuity are together under Admin. Nothing is removed or switched off: this only changes how the menu is arranged.',
+      groups: [
+        { label: 'Overview', pages: [['attentionPanel'], ['dailySummaryPanel', 'reportHistoryPanel', 'calendarPanel']] },
+        { label: 'Sales', pages: [['ordersPanel', 'returnsPanel']] },
+        { label: 'Inventory', pages: [['inventoryPanel'], ['purchaseOrdersPanel', 'suppliersPanel'], QUALITY] },
+        { label: 'Customers & AI', pages: [['inquiriesPanel']] },
+        { label: 'Operations', pages: [['tasksPanel', 'approvalsPanel', 'incidentsPanel'], ['documentsPanel', 'evidenceLockerPanel', 'sopsPanel']] },
+        { label: 'Finance', pages: [MONEY] },
+        { label: 'Admin', pages: [SETTINGS, ['activityPanel', 'sessionsPanel'], ['backupsPanel', 'continuityPanel', 'legalHoldsPanel'], ['aiPanel']] },
+      ],
+    },
   };
   Object.freeze(LAYOUTS);
 
@@ -90,7 +103,7 @@
     return keyOf(text) || DEFAULT_KEY;
   }
   function toStored(key) { return keyOf(key) || FULL; }
-  // the owner's choice for every device: { layout: 'a' | 'b' | 'c' | '' | 'today' }; anything else is no choice
+  // the owner's choice for every device: { layout: 'a' | 'b' | 'c' | 'd' | '' | 'today' }; anything else is no choice
   function fromShared(value) {
     if (!isObj(value) || typeof value.layout !== 'string') return null;
     if (value.layout === '' || value.layout === FULL) return '';
