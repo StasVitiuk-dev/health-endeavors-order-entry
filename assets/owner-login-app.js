@@ -9236,7 +9236,7 @@
           tile(activeSessions, 'Active sessions', '')];
         const sysNeedsLook = sysTiles.some(t => /statWarn|statCritical|statUnknown/.test(t.className));
         wrap.replaceChildren(
-          tile(todayOrderCount, "Today's orders", '', 'ordersPanel'),
+          tile(todayOrderCount, "Today's orders", ''),
           tile(overdueTasks, 'Overdue tasks', tasksClass, 'tasksPanel'),
           tile(pendingApprovals, 'Pending approvals', approvalsClass, 'approvalsPanel'),
           tile(criticalIncidents, 'Open high/critical incidents', incidentsClass, 'incidentsPanel'),

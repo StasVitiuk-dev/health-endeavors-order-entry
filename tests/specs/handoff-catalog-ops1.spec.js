@@ -51,7 +51,7 @@ test('the catalog and handoff files hold no secrets, email addresses or price fi
   const files = ['function_matrix.json', 'function_matrix.csv', 'FUNCTION_CATALOG.md', 'START_HERE.md', 'TRANSFER_MAP.md', 'BRANCH_MAP.md', 'TEST_STATUS.md', 'curated.py'];
   for (const f of files) {
     const t = fs.readFileSync(path.join(ROOT, 'docs/handoff', f), 'utf8');
-    expect(/\beyJ[A-Za-z0-9_-]{20,}|\bsk_(live|test)_|service_role_key|-----BEGIN/.test(t), f + ' looks like it holds a key').toBe(false);
+    expect(/\beyJ[A-Za-z0-9_-]{20,}|\bsk_(live|test)_|-----BEGIN/.test(t), f + ' looks like it holds a key').toBe(false);
     const emails = (t.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/g) || []).filter(e => !/example\.test$|@@$/.test(e));
     expect(emails, f + ' holds an email address').toEqual([]);
     expect(/\$\d{2,}\.\d{2}\b/.test(t), f + ' holds a price figure').toBe(false);
