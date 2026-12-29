@@ -7,8 +7,8 @@ Read-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reac
 ```
 /home/user/health-endeavors-order-entry                                                                             d8e23072 [claude/mid-jan-launch-pack]
 /tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-before-wt  9505124d (detached HEAD)
-/tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-ops-wt     7a91184d [claude/ops-first-batch]
-/tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-suite-wt   469a8d1b (detached HEAD)
+/tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-ops-wt     73200fd6 [claude/ops-first-batch]
+/tmp/claude-0/-home-user-health-endeavors-order-entry/c9f1ff0c-41ae-5eec-b3ff-1c099ccc2cb9/scratchpad/he-suite-wt   73200fd6 (detached HEAD)
 ```
 
 ## Local branches (health-endeavors-order-entry)
@@ -36,7 +36,7 @@ Read-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reac
 | claude/night-live-regions | 7eabc6a8 | 2026-12-05 | 0 | Merge main into the live-regions branch; regenerate the write-path inventory |
 | claude/night-probe2 | 4dbe0534 | 2026-12-05 | 0 | Merge main into the reflow branch; regenerate the write-path inventory |
 | claude/open-items-dec4 | 5912d1d2 | 2026-12-04 | 0 | Docs: what got done and what is left (the night of Dec 3-4), one project record row, the i |
-| claude/ops-first-batch | 7a91184d | 2026-12-29 | 13 | New order help text points to the Shopify (by hand) sale type |
+| claude/ops-first-batch | 73200fd6 | 2026-12-29 | 14 | Correct the history-rule status (reported done in production Nov 25), record the Dec 29 ow |
 | claude/overnight-launch-2026-12-02 | e1b97941 | 2026-12-02 | 0 | Overnight log: published after #183 merged |
 | claude/owner-decision-brief | 6214729a | 2026-12-04 | 0 | Docs: one-page owner decision brief (D01, D04, D05, G01-G03) with suggestions; none blocks |
 | claude/owner-preflight-l2-l5 | db657a9c | 2026-12-02 | 0 | L4/L5 packet: name the Adjust stock switch the way the guide-switch-names check can read i |
@@ -71,4 +71,4 @@ Read-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reac
 | claude/tax-registration-guide | 7ac81863 | 2026-12-03 | 0 | Docs: Illinois sales tax registration guide for an owner without an accountant |
 | main | 669e9322 | 2026-12-03 | 0 | Merge pull request #188 from StasVitiuk-dev/claude/records-rollo-pdf-2026-12-03 |
 
-Remote-tracking branches: 233 (old pull-request branches; not individually listed). origin/main = 9505124d.
+Remote-tracking branches: 234 (old pull-request branches; not individually listed). origin/main = 9505124d.
