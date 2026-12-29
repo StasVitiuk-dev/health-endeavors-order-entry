@@ -1,10 +1,10 @@
-# SHA-256 of the handoff files at commit 5f0b120c (branch claude/ops-first-batch), Dec 29, 2026. Verify with: sha256sum -c CHECKSUMS.txt (from docs/handoff)
-23784a0440a3397bfe43b217d7f5f114947d5b06596d09222f78317ecacbc03f  START_HERE.md
-d34f4c5aa23f4098cb9a29f53113527b267e6746b14c21779e7a4f684960712a  FUNCTION_CATALOG.md
-587ccc8f39a16de53e0181c8bb516153d5077f6482f6a375d4fdf6e2bc3e76a7  function_matrix.csv
-3b7335009a134010cc7fa190962ceac5a4ced43f785347bdf2e27447a431543a  function_matrix.json
+# SHA-256 of the handoff files (generated at the commit that contains this file's parent; branch claude/ops-first-batch), Dec 29, 2026. Verify with: sha256sum -c CHECKSUMS.txt (from docs/handoff)
+906a91a04413252086463f9a0b9e582e43d00a49a3129d4617dbac50c9ea835c  START_HERE.md
+a80428ad87fa637a18a24fc6cc3aa59e26b38be995e6d5a61ace80965b306ade  FUNCTION_CATALOG.md
+8234f6ecf244f40b256403c9738b231f0a5491a8e123962e29e722e57d1c5bea  function_matrix.csv
+8d758cff2050180a26926d4ae7a6677c68a7a1e5a47ec6ddbd8e3dcaef8e7c6f  function_matrix.json
 ca5139aa901e300194b15ad6f595ee098e541c6df9ac4cad06e62643ed1161f2  TRANSFER_MAP.md
-c997943ae9b4edd3a9157d7ebf804c7767e60d9b4d9f3ee947ba2c408b47c21b  BRANCH_MAP.md
-470f2a59b9c742d6d209a57899b5a16896bff9825cfff162efe29d11d2b667eb  TEST_STATUS.md
-9c5c6727a1399edf2404d009facb1df554e0fee22a43b801e1126c0c1a23ca9b  build_catalog.py
-1f34c013cb4233894610c6369d924c3fbfdc1c815754a1070be18d882f6e52b1  curated.py
+ae54fbb7fe6c37ebbb79f6cbe77eabdb44782d42f902d0b9548f25c766ea7f3f  BRANCH_MAP.md
+7bd0984d398d9618f546925146930eba380031c5b45aa68ec22d6b10a9097f0d  TEST_STATUS.md
+dd8af9577352844e80df2da9cad0bff0811c93b4b0409cea55e756028f217164  build_catalog.py
+c24682155e9e63eb9466a3dd289c3ba8670e07749b27578a8b60455cdc2f71d9  curated.py
