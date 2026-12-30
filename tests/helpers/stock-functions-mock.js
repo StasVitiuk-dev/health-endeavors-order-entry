@@ -6,7 +6,8 @@
 // The SQL itself is tested on real PostgreSQL by the local-test scripts; this
 // file only lets the page's switched-on path be tested end to end.
 //
-//   installStockFunctions(backend, { ownerOrAdmin: true, failAt: null })
+//   installStockFunctions(backend, { ownerOrAdmin: true, failAt: null, oneReceiptPerLine: false })
+// oneReceiptPerLine: true models drafts/86 (the database refuses a second receipt-with-restock for the same order line).
 // failAt: 'after_first_stock' throws part-way through R1 (proves nothing is kept).
 
 const BUCKETS = ['available', 'reserved', 'damaged', 'sample', 'wholesale', 'promotional', 'returned', 'recalled'];
@@ -22,7 +23,7 @@ const now = () => new Date().toISOString();
 const centralDate = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 function installStockFunctions(backend, opts = {}) {
-  const o = Object.assign({ ownerOrAdmin: true, failAt: null, uid: 'owner-user' }, opts);
+  const o = Object.assign({ ownerOrAdmin: true, failAt: null, uid: 'owner-user', oneReceiptPerLine: false }, opts);
   backend.stockFunctionCalls = [];
 
   function txn(name, fn) {
@@ -166,6 +167,10 @@ function installStockFunctions(backend, opts = {}) {
         if (!prod) note = 'no_product_with_sku';
         else { applyStock(prod.id, d === 'restock_available' ? 'available' : 'damaged', qty, `Return received (order ${order.order_number || '?'})`, null); restocked = true; }
       }
+    }
+    // drafts/86: the trigger runs on the status update, after the stock step; the failure undoes both (txn rolls back)
+    if (o.oneReceiptPerLine && d !== 'discard' && ret.order_item_id && T('returns').some(r => r.id !== ret.id && r.order_item_id === ret.order_item_id && (r.received_at || (['received', 'refunded', 'closed'].includes(r.status) && r.disposition)))) {
+      fail('23514', 'That order line already came back (another return for it was received). A line can come back only once, so nothing was changed. If a different bottle is coming back, choose "Discard" and adjust the stock by hand with a written reason.', 'already_received_for_line');
     }
     Object.assign(ret, { status: 'received', disposition: d, received_at: now(), updated_at: now() });
     return { already_done: false, restocked, quantity: restocked ? qty : 0, note, sku: item.sku || null };

@@ -8,6 +8,8 @@
 #   PART 1  BEFORE drafts/84: what the program does today with a hand-typed copy and realistic ids (a real gap)
 #   PART 2  AFTER  drafts/84: link, repeat, out-of-order, concurrent, unpaid->paid once, cancellation, full and partial refund,
 #           local data kept, ambiguous matches refused, internal-id coincidence, normal imports unchanged, fingerprint refusal
+#   (Dec 30) defensive review: a copy is linked ONLY if the number, currency, total, date and lines agree; anything else is
+#           skipped = 'needs_review' and writes nothing (no link, no new order, no stock change, nothing of the copy touched)
 #   PART 3  rollback drafts/85
 # Usage: manual_copy_follows_shopify_test.sh -h /var/tmp/hepg -p 5499 -U postgres   (source db: he_real)
 set -u
@@ -49,10 +51,12 @@ reset() { q "delete from returns; delete from order_stock_moves; delete from ord
 IMPORT() { echo "{\"external_order_id\":\"gid://shopify/Order/$1\",\"order_number\":\"$2\",\"status\":\"$4\",\"currency\":\"USD\",\"subtotal\":${6:-10},\"shipping_total\":0,\"tax_total\":0,\"total\":${6:-10},\"placed_at\":\"2026-12-30T09:00:00Z\",\"shopify_updated_at\":\"2026-12-30T${5:-10}:00:00Z\",\"lines\":[{\"external_line_id\":\"gid://shopify/LineItem/$1\",\"sku\":\"HE-TEST-1\",\"product_name\":\"Test lotion\",\"quantity\":$3,\"unit_price\":3,\"line_total\":$(( $3 * 3 ))}]}"; }
 SAVE() { svc "select save_shopify_order('$(IMPORT "$@")'::jsonb)"; }
 # a hand-typed copy exactly as the manual page saves it (digits = the DISPLAYED number)
-MANUAL() { # $1 id, $2 displayed digits, $3 status, $4 qty
-  q "insert into orders (id, source, channel, order_number, external_order_id, status, customer_name, customer_email, subtotal, total, placed_at, entered_by, raw_data, intake_checked_at) values ('$1','manual','shopify','HE-20261230-A$2','$2','$3','SYNTHETIC Buyer','buyer@example.test',10,10,'2026-12-30T08:00:00Z','$O','{\"note\":\"typed by hand\"}','2026-12-30T08:30:00Z');
-     insert into order_items (id, order_id, sku, product_name, quantity, unit_price, line_total) values (gen_random_uuid(), '$1','HE-TEST-1','Test lotion',$4,3,$(( $4 * 3 )))" >/dev/null
+MANUAL() { # $1 id, $2 displayed digits, $3 status, $4 qty, [$5 placed_at, $6 currency, $7 total, $8 sku]
+  q "insert into orders (id, source, channel, order_number, external_order_id, status, currency, customer_name, customer_email, subtotal, total, placed_at, entered_by, raw_data, intake_checked_at) values ('$1','manual','shopify','HE-20261230-A$2','$2','$3','${6:-USD}','SYNTHETIC Buyer','buyer@example.test',10,${7:-10},'${5:-2026-12-30T08:00:00Z}','$O','{\"note\":\"typed by hand\"}','2026-12-30T08:30:00Z');
+     insert into order_items (id, order_id, sku, product_name, quantity, unit_price, line_total) values (gen_random_uuid(), '$1','${8:-HE-TEST-1}','Test lotion',$4,3,$(( $4 * 3 )))" >/dev/null
 }
+# everything that must stay exactly as it is when a copy is NOT linked
+SNAP() { echo "$(q "select md5(string_agg(o::text, '|' order by o.id)) from orders o") $(q "select md5(coalesce(string_agg(i::text, '|' order by i.id), '')) from order_items i") $(q "select count(*) from order_stock_moves") $(q "$SHELF") $(q "select count(*) from audit_log") $(q "select count(*) from inventory_adjustments")"; }
 C1=00000000-0000-4000-8000-0000000f1c01; C2=00000000-0000-4000-8000-0000000f1c02; C3=00000000-0000-4000-8000-0000000f1c03
 INTERNAL=5832004913157
 echo "Hand-typed Shopify copies and the import (throwaway database $DB; made-up data; realistic ids)"
@@ -131,11 +135,19 @@ ok  "partial refund: status partially_refunded, still counted" "$(q "select stat
 ok  "lines untouched by a refund (3 bottles each)" "$(q "select string_agg(quantity::text, ',' order by quantity) from order_items")" "3,3"
 ok  "no automatic restock for either: 20 - 3 - 3 = 14" "$(q "$SHELF") $(q "select count(*) from order_stock_moves where kind = 'give_back'")" "14 0"
 
-echo " B7. a different Shopify total is reported, never written"
+echo " B7. a different Shopify total: before the link it goes to review; after the link it is only reported"
 reset; MANUAL $C1 1042 paid 3
 r=$(SAVE $INTERNAL '#1042' 3 paid 10 99)
-has "total_differs is reported" "$r" '"total_differs": true'
-ok  "our total stays as typed" "$(q "select total from orders where id = '$C1'")" "10"
+has "a different total (before any link) goes to review" "$r" '"skipped": "needs_review"'
+has "naming the reason" "$r" "total_differs"
+ok  "our total stays as typed and the copy is not linked" "$(q "select total || '/' || external_order_id from orders where id = '$C1'")" "10/1042"
+reset; MANUAL $C1 1042 paid 3; SAVE $INTERNAL '#1042' 3 paid 10 >/dev/null
+r=$(SAVE $INTERNAL '#1042' 3 paid 11 99)
+has "after the link a different total is only reported" "$r" '"total_differs": true'
+ok  "and not written" "$(q "select total from orders where id = '$C1'")" "10"
+reset; MANUAL $C1 1042 paid 3
+r=$(SAVE $INTERNAL '#1042' 3 paid 10 10.005)
+has "a difference under one cent still links" "$r" '"linked_now": true'
 
 echo " B8. ambiguous matches are refused (nothing written, no new order)"
 reset; MANUAL $C1 2001 paid 1; MANUAL $C2 2001 paid 1
@@ -144,12 +156,12 @@ ok  "the database itself already refuses two copies with the same Shopify number
 q "alter table orders drop constraint orders_channel_external_order_id_key" >/dev/null
 reset; MANUAL $C1 2001 paid 1; MANUAL $C2 2001 paid 1
 r=$(SAVE 5832004910001 '#2001' 1 paid)
-has "two copies with the same number (rule removed for this check): refused" "$r" "ambiguous_manual_copies"
+has "two copies with the same number (rule removed for this check): to review" "$r" "two_copies"
 ok  "nothing linked, no third order" "$(q "select count(*) from orders") $(q "select count(*) from orders where external_order_id like 'gid://%'")" "2 0"
 reset; q "alter table orders add constraint orders_channel_external_order_id_key unique (channel, external_order_id)" >/dev/null
 reset; MANUAL $C1 2002 paid 1
 r=$(SAVE 5832004910002 'HE2002' 1 paid)
-has "a name with a prefix that contains a copy's digits: refused" "$r" "ambiguous_order_name"
+has "a name with a prefix that contains a copy's digits: to review" "$r" "order_name_not_plain_digits"
 ok  "no new order, copy untouched" "$(q "select count(*) from orders") $(q "select external_order_id from orders where id = '$C1'")" "1 2002"
 reset; MANUAL $C1 2003 paid 1; q "update orders set deleted_at = now() where id = '$C1'" >/dev/null
 r=$(SAVE 5832004910003 '#2003' 1 paid)
@@ -159,6 +171,49 @@ reset; MANUAL $C1 2004 paid 1
 r=$(SAVE 5832004910004 '#2999' 1 paid)
 has "a different displayed number is a normal new order" "$r" '"created": true'
 ok  "the copy was not touched" "$(q "select external_order_id from orders where id = '$C1'")" "2004"
+
+echo " B8b. DEFENSIVE REVIEW: any disagreement between the copy and the Shopify order writes nothing"
+reset; MANUAL $C1 4001 paid 3 2026-12-30T08:00:00Z USD 10 HE-OTHER-SKU; asown "select take_order_stock('$C1')" >/dev/null 2>&1
+q "insert into returns (id, order_id, order_item_id, reason, status, notes, created_by) select '00000000-0000-4000-8000-0000000f1d01', '$C1', id, 'damaged', 'requested', 'customer wrote: box was crushed', '$O' from order_items where order_id = '$C1'" >/dev/null
+before=$(SNAP)
+r=$(SAVE 5832004914001 '#4001' 3 paid)
+has "a different product (SKU) goes to review" "$r" "lines_differ"
+ok  "NOTHING changed: orders, lines, stock records, shelf, log and stock history are identical" "$(SNAP)" "$before"
+ok  "the copy keeps its number, no second order" "$(q "select external_order_id from orders where id = '$C1'") $(q "select count(*) from orders")" "4001 1"
+reset; MANUAL $C1 4002 paid 3; before=$(SNAP)
+r=$(SAVE 5832004914002 '#4002' 2 paid)
+has "a different quantity goes to review" "$r" "lines_differ"
+ok  "nothing changed" "$(SNAP)" "$before"
+reset; MANUAL $C1 4003 paid 3 2026-12-30T08:00:00Z EUR; before=$(SNAP)
+r=$(SAVE 5832004914003 '#4003' 3 paid)
+has "a different currency goes to review" "$r" "currency_differs"
+ok  "nothing changed" "$(SNAP)" "$before"
+reset; MANUAL $C1 4004 paid 3 2026-12-20T08:00:00Z; before=$(SNAP)
+r=$(SAVE 5832004914004 '#4004' 3 paid)
+has "an order date 10 days apart goes to review" "$r" "date_differs"
+ok  "nothing changed" "$(SNAP)" "$before"
+reset; MANUAL $C1 4005 paid 3 2026-12-29T09:30:00Z
+r=$(SAVE 5832004914005 '#4005' 3 paid)
+has "an order date one day apart still links" "$r" '"linked_now": true'
+reset; MANUAL $C1 4006 paid 3 2026-12-30T08:00:00Z USD 10
+q "insert into orders (id, source, channel, order_number, external_order_id, status, total) values ('$C3','shopify','shopify','#4006','gid://shopify/Order/5832000000001','paid',10)" >/dev/null; before=$(SNAP)
+r=$(SAVE 5832004914006 '#4006' 3 paid)
+has "a displayed number already used by another saved order goes to review (a second store, or a reused number)" "$r" "displayed_number_already_used"
+ok  "nothing changed" "$(SNAP)" "$before"
+reset; MANUAL $C1 4007 paid 3; asown "select take_order_stock('$C1')" >/dev/null 2>&1; before=$(SNAP)
+for i in 1 2 3; do r=$(SAVE 5832004914007 '#4008' 3 paid); done
+ok  "a Shopify order whose displayed number matches nothing is a normal new order, and the copy 4007 is untouched" "$(q "select external_order_id from orders where id = '$C1'") $(q "select count(*) from orders")" "4007 2"
+
+echo " B8c. existing notes and stock stay intact when a copy IS linked and then follows Shopify"
+reset; MANUAL $C1 4101 paid 3; asown "select take_order_stock('$C1')" >/dev/null 2>&1
+q "insert into returns (id, order_id, order_item_id, reason, status, notes, created_by) select '00000000-0000-4000-8000-0000000f1d02', '$C1', id, 'damaged', 'requested', 'customer wrote: box was crushed', '$O' from order_items where order_id = '$C1'" >/dev/null
+keep=$(q "select md5(string_agg(x::text, '|')) from (select customer_name, customer_email, raw_data::text, entered_by, order_number, placed_at, subtotal, total, intake_checked_at from orders where id = '$C1') x") ; lines=$(q "select md5(string_agg(i::text, '|' order by i.id)) from order_items i where order_id = '$C1'"); notes=$(q "select notes from returns where id = '00000000-0000-4000-8000-0000000f1d02'"); moves=$(q "select md5(string_agg(m::text, '|' order by m.id)) from order_stock_moves m"); sh=$(q "$SHELF")
+SAVE 5832004914101 '#4101' 3 paid 10 >/dev/null; SAVE 5832004914101 '#4101' 3 cancelled 12 >/dev/null; SAVE 5832004914101 '#4101' 3 refunded 13 >/dev/null
+ok  "customer, email, raw note, who entered it, number, dates and totals unchanged" "$(q "select md5(string_agg(x::text, '|')) from (select customer_name, customer_email, raw_data::text, entered_by, order_number, placed_at, subtotal, total, intake_checked_at from orders where id = '$C1') x")" "$keep"
+ok  "its lines unchanged" "$(q "select md5(string_agg(i::text, '|' order by i.id)) from order_items i where order_id = '$C1'")" "$lines"
+ok  "the return's note unchanged" "$(q "select notes from returns where id = '00000000-0000-4000-8000-0000000f1d02'")" "$notes"
+ok  "stock records and the shelf unchanged by cancel then refund (no automatic give back)" "$(q "select md5(string_agg(m::text, '|' order by m.id)) from order_stock_moves m") $(q "$SHELF")" "$moves $sh"
+ok  "only the status moved (cancelled, then refunded)" "$(q "select status from orders where id = '$C1'")" "refunded"
 
 echo " B9. the internal id of some other order happens to equal a copy's displayed number"
 reset; MANUAL $C1 777777 paid 1

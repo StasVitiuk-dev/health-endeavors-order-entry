@@ -1,11 +1,11 @@
 -- DRAFT (2026-12-29). NOT INSTALLED. PRODUCTION CHANGE: needs the owner's written approval. DO NOT RUN until then.
 -- @@ metadata (generated from docs/ops/sql/MANIFEST.json by `npm run sql:headers`; do not edit by hand) @@
--- @migration:   84   (PRODUCTION-CHANGE-DRAFT, step A hand-typed Shopify copy is found by its DISPLAYED order number and follows Shopify's status (paid, cancelled, refunded); ambiguous matches refused)
+-- @migration:   84   (PRODUCTION-CHANGE-DRAFT, step A hand-typed Shopify copy is found by its DISPLAYED order number and follows Shopify's status; any disagreement or ambiguity goes to review and writes nothing)
 -- @environment: production only after the owner's written approval; tested on the local throwaway database
 -- @depends-on:  78
 -- @risk:        MEDIUM
 -- @precheck:    stops, changing nothing, if drafts/78's save_shopify_order is not installed, if orders.source or orders.external_updated_at is missing, or if the installed function is not exactly the text of drafts/78 (md5 fingerprint) or of this file
--- @effect:      replaces the ONE function save_shopify_order(jsonb) with drafts/78's text plus a few lines: a live hand-typed copy (source manual, channel shopify) whose external_order_id equals the digits Shopify DISPLAYS (#1042 -> 1042; never the internal id) is linked (its external_order_id becomes Shopify's gid) and then follows Shopify's STATUS only; its customer, lines, totals, notes and number are never changed; two or more copies, or an order name that is not plain #digits but contains a copy's digits, are refused and nothing is written; a deleted copy is never brought back; no table, column, index, schedule, switch or right changes; a refund or cancellation never gives bottles back
+-- @effect:      replaces the ONE function save_shopify_order(jsonb) with drafts/78's text plus a few lines: a live hand-typed copy (source manual, channel shopify) whose external_order_id equals the digits Shopify DISPLAYS (#1042 -> 1042; never the internal id) is linked (its external_order_id becomes Shopify's gid) ONLY if exactly one copy, a plain #digits name, no other order with that displayed name, and the same currency, total (to the cent), date (within 2 days) and lines (products and quantities); any disagreement returns skipped needs_review with the reasons and writes nothing (no link, no new order, no stock); a linked copy then follows Shopify's STATUS only; its customer, lines, totals, notes and number are never changed; a deleted copy is never brought back; no table, column, index, schedule, switch or right changes; a refund or cancellation never gives bottles back
 -- @postcheck:   local-test/manual_copy_follows_shopify_test.sh passes on a throwaway copy; in production: the function's comment starts 'Health Endeavors drafts/84', the service key can run it, visitors and signed-in people cannot
 -- @rollback:    drafts/85
 -- @@ end metadata @@
@@ -19,23 +19,29 @@
 -- both be saved (two orders, revenue twice, bottles taken twice). And even a recognised copy was skipped for ever, so a
 -- later payment, cancellation or refund in Shopify never reached it.
 --
--- What it changes (ONE function, no table, column, index, schedule, switch or permission):
+-- What it changes (ONE function; no table, column, index, schedule, switch or permission):
 --   * save_shopify_order(jsonb) is replaced by the same function plus a few lines (everything else is byte for byte as in
 --     drafts/78; rollback 85 puts drafts/78's text back):
 --     1. a hand-typed copy is found by the order number Shopify DISPLAYS ("#1042" -> 1042, plain digits only), never by the
---        internal id; exactly one live copy with that number is linked: its external_order_id becomes Shopify's gid, so a
---        second Shopify order with the same displayed number can never take it too;
---     2. a linked copy follows Shopify's STATUS only (pending -> paid, cancelled, refunded, partially refunded). Its
---        customer, lines, totals, order number, notes and who entered it are never touched; a different Shopify total is
+--        internal id;
+--     2. it is linked ONLY if the copy and the Shopify order agree: exactly one live copy; a plain "#digits" name; no other
+--        saved order already carrying that displayed name under another Shopify id (displayed numbers are unique per store
+--        only); the same currency; the same total (to the cent); an order date within 2 days; the same products and
+--        quantities on the lines. A link makes the copy's external_order_id Shopify's gid (remembered; a second Shopify order
+--        with the same displayed number can never take it too);
+--     3. ANY disagreement or ambiguity (two copies, a store prefix or suffix on the name, a used displayed number, a different
+--        currency, total, date or lines) writes NOTHING: no link, no new order, no stock, and the answer is skipped =
+--        'needs_review' with the reasons, so the run report can name it for a person (it is reported again at every run until
+--        resolved). A copy deleted on the dashboard is never brought back;
+--     4. a linked copy follows Shopify's STATUS only (pending -> paid, cancelled, refunded, partially refunded). Its customer,
+--        lines, totals, order number, notes and who entered it are never touched; a different Shopify total after the link is
 --        only reported ("total_differs");
---     3. ambiguous matches are refused and nothing is written: two or more hand-typed copies with that number
---        ('ambiguous_manual_copies'), or an order name that is not plain "#digits" (a prefix or suffix is set in Shopify)
---        but contains the digits of a hand-typed copy ('ambiguous_order_name'); a copy deleted on the dashboard is never
---        brought back;
---     4. the old comparison with the internal id no longer looks at hand-typed copies.
+--     5. the old comparison with the internal id no longer looks at hand-typed copies.
 --   * stock: unchanged rules. A copy that becomes PAID goes through the same once-only step as every Shopify order
---     (drafts/80, if installed): bottles already taken (the owner's Take) are never taken again; a cancellation or refund
---     NEVER puts bottles back by itself (the owner's Give back, or Returns, as today).
+--     (drafts/80, if installed): bottles already taken (the owner's Take) are never taken again. A cancellation or refund
+--     NEVER puts bottles back by itself (the owner's Give back after a physical check, or Returns, as today); a refund or a
+--     cancellation is no evidence that bottles came back.
+--   * resolving a review is a person's decision (not built): see docs/ops/FIRST_MONTH_MANUAL_COPY_FIX_2026-12-29.md.
 -- Safe to run twice. Only the database's own service key can call the function (unchanged).
 
 begin;
@@ -89,6 +95,12 @@ declare
   v_copy_deleted timestamptz;
   v_linked boolean := false;
   v_total_differs boolean := false;
+  v_reasons text[] := '{}';       -- drafts/84: why a hand-typed copy and this Shopify order cannot be linked safely
+  v_c_cur text;
+  v_c_total numeric;
+  v_c_placed timestamptz;
+  v_copy_lines jsonb;
+  v_shop_lines jsonb;
 begin
   if v_ext is null or v_ext !~ '^gid://shopify/Order/[0-9]{1,20}$' then
     raise exception 'Not a Shopify order id: %', left(coalesce(v_ext, '(none)'), 60) using errcode = '22023';
@@ -118,10 +130,17 @@ begin
   end if;
   -- drafts/84: a copy typed by hand on the manual page (sale type "Shopify (by hand)") keeps the order number Shopify
   -- DISPLAYS (the digits after #, e.g. 1042) in external_order_id. That is NOT Shopify's long internal id (the digits at the
-  -- end of the gid), and the two are never compared with each other. Exactly one live hand-typed copy with that displayed
-  -- number is linked to this Shopify order: its external_order_id becomes the gid (so the link is remembered and a second
-  -- Shopify order with the same displayed number can never take it too) and only its status follows Shopify below.
-  -- More than one copy, or a name that is not plain "#digits" but ends in digits a copy uses: refused, nothing written.
+  -- end of the gid), and the two are never compared with each other. A live hand-typed copy is linked to this Shopify order
+  -- only when ALL of these hold; otherwise NOTHING is written (no link, no new order, no stock) and the answer says
+  -- skipped = 'needs_review' with the reasons, for a person to look at:
+  --   * exactly one live copy has that displayed number (two copies: two_copies);
+  --   * the name is plain "#digits" (a store prefix or suffix: order_name_not_plain_digits);
+  --   * no other saved order already carries that displayed name under another Shopify id (displayed numbers are only
+  --     unique within ONE store: displayed_number_already_used);
+  --   * the copy and the Shopify order agree on currency, on total (to the cent), on the order date (within 2 days) and on
+  --     the lines (the same products, the same quantities): currency_differs, total_differs, date_differs, lines_differ.
+  -- A linked copy's external_order_id becomes the gid (the link is remembered; a second Shopify order with the same displayed
+  -- number can never take it too) and only its status follows Shopify below.
   if v_id is null then
     v_disp := substring(p_order ->> 'order_number' from '^#([0-9]{3,20})$');
     if v_disp is not null then
@@ -130,10 +149,28 @@ begin
         into v_n, v_copy, v_copy_deleted
         from orders where channel = 'shopify' and source = 'manual' and external_order_id = v_disp;
       if v_n > 1 then
-        return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'ambiguous_manual_copies', 'copies', v_n);
+        return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'needs_review', 'reasons', jsonb_build_array('two_copies'), 'copies', v_n);
       elsif v_n = 1 then
         if v_copy_deleted is not null then
           return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'deleted_on_the_dashboard');
+        end if;
+        select currency, total, placed_at into v_c_cur, v_c_total, v_c_placed from orders where id = v_copy;
+        if v_c_cur is distinct from coalesce(p_order ->> 'currency', 'USD') then v_reasons := v_reasons || 'currency_differs'::text; end if;
+        if v_c_total is null or abs(v_c_total - (p_order ->> 'total')::numeric) > 0.01 then v_reasons := v_reasons || 'total_differs'::text; end if;
+        if v_c_placed is null or abs(extract(epoch from (v_c_placed - (p_order ->> 'placed_at')::timestamptz))) > 172800 then v_reasons := v_reasons || 'date_differs'::text; end if;
+        select coalesce(jsonb_object_agg(k, q), '{}'::jsonb) into v_copy_lines from (
+          select lower(coalesce(nullif(btrim(sku), ''), '(no SKU)')) k, sum(quantity) q from order_items where order_id = v_copy and quantity > 0 group by 1) t;
+        select coalesce(jsonb_object_agg(k, q), '{}'::jsonb) into v_shop_lines from (
+          select lower(coalesce(nullif(btrim(x ->> 'sku'), ''), '(no SKU)')) k, sum((x ->> 'quantity')::integer) q
+            from jsonb_array_elements(p_order -> 'lines') x where (x ->> 'quantity')::integer > 0 group by 1) t;
+        if v_copy_lines is distinct from v_shop_lines then v_reasons := v_reasons || 'lines_differ'::text; end if;
+        if exists (select 1 from orders o where o.channel = 'shopify' and o.id <> v_copy
+                      and o.order_number = left(p_order ->> 'order_number', 40) and o.external_order_id is distinct from v_ext) then
+          v_reasons := v_reasons || 'displayed_number_already_used'::text;
+        end if;
+        if array_length(v_reasons, 1) > 0 then
+          return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'needs_review', 'reasons', to_jsonb(v_reasons),
+                                    'copy', (select order_number from orders where id = v_copy));
         end if;
         update orders set external_order_id = v_ext where id = v_copy and external_order_id = v_disp and source = 'manual';
         if found then
@@ -143,7 +180,7 @@ begin
     elsif exists (select 1 from orders o
                    where o.channel = 'shopify' and o.source = 'manual' and coalesce(o.external_order_id, '') ~ '^[0-9]{3,20}$'
                      and (p_order ->> 'order_number') ~ ('[^0-9]' || o.external_order_id || '[^0-9]*$|^' || o.external_order_id || '[^0-9]')) then
-      return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'ambiguous_order_name');
+      return jsonb_build_object('order', p_order ->> 'order_number', 'skipped', 'needs_review', 'reasons', jsonb_build_array('order_name_not_plain_digits'));
     end if;
   end if;
   -- Another import (path A) may have saved this order already, under Shopify's plain number or the order

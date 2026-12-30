@@ -10,7 +10,7 @@ The first version of this page said a Shopify sale typed by hand "works": the im
 
 ## What was rehearsed, and how
 
-A throwaway PostgreSQL copy of the real-shape database, with the production stock functions (drafts 10, 76, 78, 80, the ones the owner's change log lists as installed) added, and made-up orders (one product, SKU `HE-TEST-1`, 20 on the shelf). Scripts: `docs/ops/sql/local-test/first_month_workflow_rehearsal_test.sh` (hand workflow today) and `docs/ops/sql/local-test/manual_copy_follows_shopify_test.sh` (before and after `drafts/84`, 63 checks). They record what the rules do; they change no rule.
+A throwaway PostgreSQL copy of the real-shape database, with the production stock functions (drafts 10, 76, 78, 80, the ones the owner's change log lists as installed) added, and made-up orders (one product, SKU `HE-TEST-1`, 20 on the shelf). Scripts: `docs/ops/sql/local-test/first_month_workflow_rehearsal_test.sh` (hand workflow today) and `docs/ops/sql/local-test/manual_copy_follows_shopify_test.sh` (before and after `drafts/84`, 85 checks). They record what the rules do; they change no rule.
 
 The "hand-typed Shopify copy" is saved exactly as the manual page's sale type "Shopify (by hand)" saves it: source manual, channel shopify, automatic order number, the **displayed** Shopify number (digits) in the Shopify-id column.
 
@@ -24,7 +24,7 @@ The "hand-typed Shopify copy" is saved exactly as the manual page's sale type "S
 | **S3** cancellation / refund | The copy keeps its old status and keeps counting as revenue. Give back returns the bottles once; a second press changes nothing. | **GAP 2** (status), stock rules work |
 | **S4** full-line return | Mark Received with restock puts the whole line back once; a second Mark Received changes nothing; Give back after the return is refused; a return restock after Give back is refused. | **Works** (settled rules unchanged) |
 | **S5** return for an order whose stock was never taken | The shelf goes up by the returned quantity (20 → 23). | **GAP 3** (now warned, see below) |
-| **S6** a second return for the same line | Nothing in the database stops two return records for one line (no unique rule); each can be received once. | **GAP 4** (now warned in the page; database rule proposed) |
+| **S6** a second return for the same line | Nothing in the database stops two return records for one line (no unique rule); each can be received once. | **GAP 4** (warned in the page; database guard drafted: `drafts/86`) |
 
 The dashboard has no control that changes an order's status (it only inserts orders, deletes them and restores them; every orders write was read to check).
 
@@ -32,9 +32,9 @@ The dashboard has no control that changes an order's status (it only inserts ord
 
 | Gap | Built and tested locally | Still proposed (needs the owner) |
 |---|---|---|
-| 0, 1, 2 | `drafts/84` + rollback `drafts/85`: finds the hand-typed copy by the **displayed** number, links it (its Shopify id is saved), and from then on it follows Shopify's **status** only; ambiguous matches are refused; nothing else of the copy is touched. 63 checks pass; the five existing Shopify test files (59 + 33 + 55 + 44 + 21 checks) still pass with it in place of `drafts/78`'s function. Details: `FIRST_MONTH_MANUAL_COPY_FIX_2026-12-29.md`. | Installing it in production (preflight, install, check, rollback are written; **no production change was made**). |
+| 0, 1, 2 | `drafts/84` + rollback `drafts/85`: finds the hand-typed copy by the **displayed** number, links it (its Shopify id is saved), and from then on it follows Shopify's **status** only; ambiguous matches are refused; nothing else of the copy is touched. 85 checks pass; the five existing Shopify test files (59 + 33 + 55 + 44 + 21 checks) still pass with it in place of `drafts/78`'s function. Details: `FIRST_MONTH_MANUAL_COPY_FIX_2026-12-29.md`. | Installing it in production (preflight, install, check, rollback are written; **no production change was made**). |
 | 1, 2 until then | The manual page warns when a Shopify copy is saved as pending, cancelled or refunded, and tells the person to keep Shopify Order Sync off while copying orders by hand. | — |
-| 3, 4 | Returns → Mark Received now says what it will do to the shelf and **asks first** only when it is doubtful: no Take record for the order line (with Stock per order on), or another return for the same line already received. A line with a Take record, and Stock per order switched off, are never stopped. Logging a return for a line that already has one also asks. 21 browser checks; the database's own once-only rules are unchanged. | A database rule "one live return per order line" (needs a check of existing rows first); making Stock per order mandatory; partial returns (decision D-ops-5). |
+| 3, 4 | Returns → Mark Received now says what it will do to the shelf and **asks first** only when it is doubtful: no Take record for the order line (with Stock per order on), or another return for the same line already received. A line with a Take record, and Stock per order switched off, are never stopped. Logging a return for a line that already has one also asks. 21 browser checks; the database's own once-only rules are unchanged. | The database guard `drafts/86` + rollback `drafts/87` (drafted Dec 30; **atomic**: a second receipt-with-restock for the same order line is refused under the per-order lock and rolls back the stock step with it; 34 local checks including 10 two-person races; Discard, manual adjustments and the Give back exclusion untouched; **not installed, needs approval**); making Stock per order mandatory; partial returns (decision D-ops-5). |
 
 ## What the person sees (Returns, exact words; synthetic order)
 

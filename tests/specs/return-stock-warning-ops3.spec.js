@@ -7,6 +7,7 @@
 const { test, expect, login, gotoPage } = require('../helpers/dashboard');
 const { enableWrites } = require('../helpers/stateful-backend');
 const M = require('../../assets/inventory/he-order-stock.js');
+const { installStockFunctions } = require('../helpers/stock-functions-mock');
 
 const A = 'prod-syn-a';
 const on = (page) => page.addInitScript(() => { try { localStorage.setItem('he_order_stock', 'on'); } catch (e) {} });
@@ -176,5 +177,29 @@ test.describe('Returns: logging a new return for a line that already has one', (
     page.once('dialog', d => d.accept());
     await page.click('#logReturnForm button[type=submit]');
     await expect.poll(() => backend.tables.returns.length).toBe(2);
+  });
+});
+
+// OPS4 (Dec 30): the database rule (drafts/86, modelled in the mock) is the real guard; the page only says what it said.
+test.describe('Returns: the database refuses a second receipt for a line (drafts/86 modelled)', () => {
+  test('the page says the database\'s own sentence and nothing moves', async ({ page, backend }) => {
+    seed(backend, {
+      moves: [{ order_id: 'order-syn-1', order_item_id: 'oi-syn-1', kind: 'take', quantity: 3 }],
+      extraReturns: [{ id: 'return-syn-0', order_id: 'order-syn-1', order_item_id: 'oi-syn-1', reason: 'damaged', status: 'received', disposition: 'restock_available', received_at: '2026-12-21T09:00:00Z', created_at: '2026-12-20T00:00:00Z', orders: { order_number: 'SYN-1001', customer_name: 'SYNTHETIC Customer' }, order_items: { product_name: 'SYNTHETIC product A', sku: 'SYN-A', quantity: 3 } }],
+    });
+    backend.tables.order_items = [{ id: 'oi-syn-1', order_id: 'order-syn-1', sku: 'SYN-A', product_name: 'SYNTHETIC product A', quantity: 3 }];
+    backend.tables.orders = [{ id: 'order-syn-1', order_number: 'SYN-1001' }];
+    backend.tables.feature_flags = [{ id: 'ff1', flag_key: 'stock_fn_return', label: 'r', description: 'SYNTHETIC', enabled: true }];
+    installStockFunctions(backend, { oneReceiptPerLine: true });
+    backend.allowUnguardedState = true;
+    await on(page); await login(page); await openReturns(page);
+    page.on('dialog', d => d.accept());          // the page's own question first (answered OK)
+    await page.locator('[data-return-id="return-syn-1"] .dispositionSelect').selectOption('restock_available');
+    await page.locator('[data-return-id="return-syn-1"] .markReceivedBtn').click();
+    await expect(page.locator('#dashError')).toContainText('That order line already came back');
+    await expect(page.locator('#dashError')).toContainText('Nothing was changed');
+    expect(shelf(backend)).toBe(20);
+    expect(backend.tables.returns.find(r => r.id === 'return-syn-1').status).toBe('approved');
+    expect(backend.tables.inventory_adjustments).toEqual([]);
   });
 });

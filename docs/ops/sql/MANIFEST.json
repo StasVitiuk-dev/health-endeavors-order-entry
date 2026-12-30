@@ -1037,14 +1037,14 @@
       "file": "drafts/84_DRAFT_manual_copy_follows_shopify.sql",
       "id": "84",
       "class": "PRODUCTION-CHANGE-DRAFT",
-      "step": "A hand-typed Shopify copy is found by its DISPLAYED order number and follows Shopify's status (paid, cancelled, refunded); ambiguous matches refused",
+      "step": "A hand-typed Shopify copy is found by its DISPLAYED order number and follows Shopify's status; any disagreement or ambiguity goes to review and writes nothing",
       "dependsOn": [
         "78"
       ],
       "risk": "MEDIUM",
       "rollback": "85",
       "precheck": "stops, changing nothing, if drafts/78's save_shopify_order is not installed, if orders.source or orders.external_updated_at is missing, or if the installed function is not exactly the text of drafts/78 (md5 fingerprint) or of this file",
-      "effect": "replaces the ONE function save_shopify_order(jsonb) with drafts/78's text plus a few lines: a live hand-typed copy (source manual, channel shopify) whose external_order_id equals the digits Shopify DISPLAYS (#1042 -> 1042; never the internal id) is linked (its external_order_id becomes Shopify's gid) and then follows Shopify's STATUS only; its customer, lines, totals, notes and number are never changed; two or more copies, or an order name that is not plain #digits but contains a copy's digits, are refused and nothing is written; a deleted copy is never brought back; no table, column, index, schedule, switch or right changes; a refund or cancellation never gives bottles back",
+      "effect": "replaces the ONE function save_shopify_order(jsonb) with drafts/78's text plus a few lines: a live hand-typed copy (source manual, channel shopify) whose external_order_id equals the digits Shopify DISPLAYS (#1042 -> 1042; never the internal id) is linked (its external_order_id becomes Shopify's gid) ONLY if exactly one copy, a plain #digits name, no other order with that displayed name, and the same currency, total (to the cent), date (within 2 days) and lines (products and quantities); any disagreement returns skipped needs_review with the reasons and writes nothing (no link, no new order, no stock); a linked copy then follows Shopify's STATUS only; its customer, lines, totals, notes and number are never changed; a deleted copy is never brought back; no table, column, index, schedule, switch or right changes; a refund or cancellation never gives bottles back",
       "postcheck": "local-test/manual_copy_follows_shopify_test.sh passes on a throwaway copy; in production: the function's comment starts 'Health Endeavors drafts/84', the service key can run it, visitors and signed-in people cannot"
     },
     {
@@ -1057,6 +1057,29 @@
       "precheck": "stops, changing nothing, if drafts/84 is not what is installed",
       "effect": "puts save_shopify_order back to exactly the text of drafts/78 (md5 checked); changes no order, line, stock record or setting; copies already linked keep their Shopify id and status",
       "postcheck": "the function's md5 equals drafts/78's and its comment is empty; the service key can run it, visitors cannot"
+    },
+    {
+      "file": "drafts/86_DRAFT_one_receipt_per_return_line.sql",
+      "id": "86",
+      "class": "PRODUCTION-CHANGE-DRAFT",
+      "step": "A whole order line can be received back (with a restock) only once, enforced by the database",
+      "dependsOn": [],
+      "risk": "MEDIUM",
+      "rollback": "87",
+      "precheck": "stops, changing nothing, if returns or order_items lack the columns used, or if a function _he_one_receipt_per_line exists that this file did not create; lists (does not stop on) order lines that already have more than one received return",
+      "effect": "adds one trigger on returns (and its function): before a return becomes Received with a restock it takes drafts/76's per-order lock and refuses, changing nothing, if another return for the same order line was already received (or a customer return inspection recorded it, if drafts/40 is installed); Discard, rows without an order line, stored data, manual stock adjustments and drafts/76's Give back exclusion are untouched; the refusal rolls back receive_return's stock step with it",
+      "postcheck": "local-test/returns_one_receipt_per_line_test.sh passes on a throwaway copy; in production: the trigger returns_one_receipt_per_line exists on returns, visitors cannot run the function"
+    },
+    {
+      "file": "drafts/87_DRAFT_rollback_one_receipt_per_return_line.sql",
+      "id": "87",
+      "class": "ROLLBACK",
+      "rollbackOf": "86",
+      "dependsOn": [],
+      "risk": "LOW",
+      "precheck": "stops, changing nothing, if a function of that name exists that drafts/86 did not create; harmless when drafts/86 is not installed",
+      "effect": "removes the trigger returns_one_receipt_per_line and its function; changes no return, stock record or setting",
+      "postcheck": "the trigger and the function are gone"
     }
   ],
   "local": [

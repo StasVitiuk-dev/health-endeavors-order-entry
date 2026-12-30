@@ -31,6 +31,16 @@ HEAD = git('rev-parse', '--short', 'HEAD').strip()
 BRANCH = git('rev-parse', '--abbrev-ref', 'HEAD').strip()
 MAIN_SHA = git('rev-parse', '--short', 'origin/main').strip()
 PACK_BRANCH = 'claude/mid-jan-launch-pack'
+PACK_PRESENT = bool(git('rev-parse', '--verify', '--quiet', PACK_BRANCH, repo=MAIN_REPO).strip())
+# Dec 30: the local, never-pushed branch above was lost with the earlier cloud container. When it is absent, its rows are CARRIED OVER
+# unchanged from the last committed catalog (they cannot be regenerated), and BRANCH_MAP says so.
+CARRIED = []
+if not PACK_PRESENT:
+    try:
+        with open(os.path.join(HERE, 'function_matrix.json')) as _f:
+            CARRIED = [r for r in json.load(_f)['rows'] if str(r.get('branch_commit', '')).startswith(PACK_BRANCH)]
+    except (OSError, ValueError, KeyError):
+        CARRIED = []
 
 on_main = set(git('ls-tree', '-r', '--name-only', 'origin/main').split('\n'))
 pack_changed = set(git('diff', '--name-only', 'origin/main', PACK_BRANCH, repo=MAIN_REPO).split('\n')) - {''}
@@ -251,6 +261,9 @@ for r in curated.ROWS(dict(main=MAIN_SHA, head=HEAD, branch=BRANCH, pack=PACK_BR
 
 # ---------------------------------------------------------------- write outputs
 cols = list(rows[0].keys())
+_ids = {r['id'] for r in rows}
+for _r in CARRIED:
+    if _r['id'] not in _ids: rows.append(_r)
 with open(os.path.join(HERE, 'function_matrix.json'), 'w') as f:
     json.dump({'evidence_date': EVIDENCE_DATE, 'repo_head': HEAD, 'branch': BRANCH, 'origin_main': MAIN_SHA, 'rows': rows}, f, indent=1, ensure_ascii=False)
 with open(os.path.join(HERE, 'function_matrix.csv'), 'w', newline='') as f:
@@ -283,6 +296,8 @@ with open(os.path.join(HERE, 'FUNCTION_CATALOG.md'), 'w') as f:
 with open(os.path.join(HERE, 'BRANCH_MAP.md'), 'w') as f:
     f.write('# Branch, worktree and commit map (generated %s)\n\nRead-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reachable from origin/main; squash-merged branches still show as ahead, so an open-PR list (none open on %s) is the real test.\n\n' % (EVIDENCE_DATE, EVIDENCE_DATE))
     f.write('## Worktrees\n\n```\n' + git('worktree', 'list', repo=MAIN_REPO) + '```\n\n')
+    if not PACK_PRESENT:
+        f.write('## NOT PRESENT: `%s`\n\nThe local branch `%s` (20 commits, tip d8e23072 when last seen, never pushed) was **lost with the earlier cloud container** (Dec 30). It exists nowhere this workspace can reach. %d catalog rows that came from it are carried over unchanged from the Dec 29 catalog (`branch_commit` starts with the branch name); they cannot be regenerated. The owner holds copies of the handoff bundles that describe it.\n\n' % (PACK_BRANCH, PACK_BRANCH, len(CARRIED)))
     f.write('## Local branches (%s)\n\n| Branch | Tip | Date | Ahead of origin/main | Subject |\n|---|---|---|---|---|\n' % MAIN_REPO.split('/')[-1])
     for b in git('for-each-ref', '--format=%(refname:short)', 'refs/heads', repo=MAIN_REPO).split():
         tip = git('log', '-1', '--format=%h|%ad|%s', '--date=short', b, repo=MAIN_REPO).strip().split('|', 2)

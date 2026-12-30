@@ -144,7 +144,7 @@ export async function runSync(opts) {
   const since = new Date(now.getTime() - days * 86400000).toISOString();
   const sleep = o.sleep || ((ms) => new Promise(r => setTimeout(r, ms)));
   const problems = [];
-  const out = { ok: true, since, orders_seen: 0, created: 0, lines_added: 0, lines_changed: 0, held: [], other_import: [], test_orders: 0, skipped_deleted: 0, older_skipped: 0, refused: 0, stock_taken: 0, stock_not_taken: [], problems };
+  const out = { ok: true, since, orders_seen: 0, created: 0, lines_added: 0, lines_changed: 0, held: [], other_import: [], needs_review: [], test_orders: 0, skipped_deleted: 0, older_skipped: 0, refused: 0, stock_taken: 0, stock_not_taken: [], problems };
   let after = null, complete = false;
   for (let page = 0; page < MAX_PAGES; page++) {
     const conn = await ask(o.fetchJson, sleep, ORDERS_QUERY, { first: PAGE_SIZE, after, query: "updated_at:>='" + since + "'" });
@@ -158,6 +158,9 @@ export async function runSync(opts) {
       catch (e) { problems.push('order ' + m.row.order_number + ' was not saved: ' + String(e && e.message || e).slice(0, 200)); out.refused++; continue; }
       if (res && res.skipped === 'deleted_on_the_dashboard') { out.skipped_deleted++; continue; }
       if (res && res.skipped === 'saved_by_another_import') { out.other_import.push(m.row.order_number); continue; }
+      // drafts/84 (proposed): a hand-typed copy and this Shopify order disagree or are ambiguous. Nothing was written for it (no link,
+      // no second order, no stock); it is named here at every run until a person resolves it.
+      if (res && res.skipped === 'needs_review') { out.needs_review.push(m.row.order_number + ' (' + (Array.isArray(res.reasons) ? res.reasons.join(', ') : 'to look at') + ')'); continue; }
       if (res && res.skipped === 'older_than_saved') { out.older_skipped++; continue; }   // a newer snapshot is already saved
       if (res && res.created) out.created++;
       out.lines_added += Number(res && res.lines_added) || 0;
@@ -180,6 +183,7 @@ export async function runSync(opts) {
   const problemsPerOrder = problems.splice(0);
   if (out.held.length) problems.push('Shopify changed ' + out.held.length + ' order line(s) whose stock was already taken; they were left as they were (look at them on Orders)');
   if (out.stock_not_taken.length) problems.push(out.stock_not_taken.length + ' paid order(s) could not take their bottles off stock: ' + out.stock_not_taken.slice(0, 5).join('; ') + (out.stock_not_taken.length > 5 ? '; …' : '') + '. They wait on Orders → Stock per order; the next import tries again');
+  if (out.needs_review.length) problems.push(out.needs_review.length + ' Shopify order(s) match a hand-typed copy but disagree with it or are ambiguous, so NOTHING was saved or linked for them: ' + out.needs_review.slice(0, 5).join('; ') + (out.needs_review.length > 5 ? '; …' : '') + '. Look at them on Orders; they stay listed here at every run until resolved.');
   if (out.other_import.length) problems.push(out.other_import.length + ' order(s) were already saved by another import (' + out.other_import.slice(0, 5).join(', ') + (out.other_import.length > 5 ? ', …' : '') + '); left as they were. Two imports must never run at once: switch one off');
   out.problems = summary.concat(problems, problemsPerOrder).slice(0, 20);
   return out;
