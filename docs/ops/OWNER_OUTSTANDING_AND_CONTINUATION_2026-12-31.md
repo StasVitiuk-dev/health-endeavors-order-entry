@@ -47,4 +47,9 @@ Earlier unresolved items stay tracked here: the identity conflict (1); the priva
 
 ## 5. Local commits after the last push
 
-__LOCAL_COMMITS__
+- `561bdd1` Four small screen fixes (Select order, plain stock line, Stock column, Returns in the menu); recovery bundle v2 tooling; one owner list an
+- `2bf2793` Close a stray-connection race in the test harness (pages stopped before routes are removed); everything-the-dashboard-does file; wall page
+- `943647b` Wall page without the real host name; final regression results in the test status
+- (this file's own commit, `docs: owner list and continuation`, follows these)
+
+They are all on the local branch `claude/ops-first-batch`; the recovery bundle v2 contains them. **None is pushed.** Nothing is lost if the session ends only if the bundle (or the branch) is saved: the owner has saved bundle v1; save v2 as well.
