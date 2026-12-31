@@ -3,7 +3,7 @@
 Status: **PROPOSED** · development only · nothing here is installed, merged or deployed, and nothing is approved by this page.
 It is one list, in order: what is frozen, what is still wrong in the code, what the tests prove (and do not), what only the owner can do, how each step is undone, and how long each step takes. **Being deployed is not being ready to sell**: they are separated in section 7.
 
-**Frozen at commit:** `__FROZEN_SHA__` on branch `claude/ops-first-batch` (built on `main` `9505124d`; GitHub CI for that exact commit: __CI_LINE__).
+**Frozen at commit:** `aa88386` on branch `claude/ops-first-batch` (built on `main` `9505124d`; GitHub CI for that exact commit: all required jobs passed on `aa88386`; commits after it change documents and recovery tools only, and their own CI runs are listed in `docs/handoff/TEST_STATUS.md`).
 Hours are **my estimates, not commitments**; "owner" means the owner's own hands-on time, "Claude" means development time in this kind of session, "elapsed" includes waiting on others.
 
 ## 1. Scope freeze
@@ -38,11 +38,11 @@ No known failing test on the frozen commit other than what section 3 lists.
 
 | Check | Where | Result |
 |---|---|---|
-| Static, SQL safety, docs, tools job | GitHub CI | __CI_STATIC__ |
-| Local database suite (throwaway PostgreSQL) | GitHub CI | __CI_DB__ |
-| Browser suite, 6 shards, desktop and iPhone size | GitHub CI | __CI_SHARDS__ |
+| Static, SQL safety, docs, tools job | GitHub CI | passed on `aa88386` |
+| Local database suite (throwaway PostgreSQL) | GitHub CI | passed on `aa88386` |
+| Browser suite, 6 shards, desktop and iPhone size | GitHub CI | all six shards passed on `aa88386` |
 | Screenshots (informational) | GitHub CI | red by design (C6) |
-| Full local run (all specs, both sizes, database available) | this session | __LOCAL_RUN__ |
+| Full local run (all specs, both sizes, database available) | this session | 4,450 passed, 940 skipped, 0 failed (5,390 tests), no refused network connection |
 | Local database models (drafts 84/85: 85 checks; 86/87: 34; five existing Shopify files with 84's function: 212; rehearsal: 34) | this session | all pass (see the fix pages) |
 
 If any later commit lands, this page's commit and these results must be redone; the checklist item **"CI green on the exact commit that will be merged"** is not satisfied by an earlier run.

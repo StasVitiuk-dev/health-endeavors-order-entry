@@ -37,6 +37,14 @@ Two tests (both in `attention-checks.spec.js`, the Home checks card freshness te
 - **GitHub CI for batch 3** (commit `687d6961`): the static / SQL / docs job, the database suite and all six browser shards **passed**; only "Screenshots (informational)" is red, as before.
 - **What this proves and does not:** all local models and mocked pages; nothing installed or run in production; real Shopify ids were not seen (their shape was taken from the order program's own query).
 
+## Batch 4 (Dec 30): return guard, hardened copy matching, recovery bundle
+
+- **Local database models:** `returns_one_receipt_per_line_test.sh` **34 passed** (incl. 10 two-person races, rollback); `manual_copy_follows_shopify_test.sh` **85 passed** (defensive review: SKU, quantity, currency, total, date, used displayed number; notes and stock intact); five existing Shopify test files with drafts/84's function in place of drafts/78's: **212 passed** (59 + 33 + 55 + 44 + 21); rehearsal 34.
+- **Browser and Node specs added:** `return-stock-warning-ops3` (23 incl. the database-refusal model), `shopify-orders-review-ops4` (3: the run report names review cases).
+- **Full local run of the final code** (commit `aa88386`, 5,390 tests, both sizes, database available, network wall in place): **4,450 passed, 940 skipped, 0 failed**, no refused network connection.
+- **GitHub CI for `aa88386`:** static / SQL / docs job, database suite and all six browser shards **passed**; only "Screenshots (informational)" is red, as before. Documents and recovery tools were added after it (later CI runs follow).
+- **Recovery bundle** (`docs/handoff/make_recovery_bundle.js`, verified by `verify_recovery_bundle.js`): 16 checks pass in an isolated clean copy (hashes; tip tree and redacted base + patch both rebuild all 1,452 files byte for byte; no secret or confidential figure; `npm ci`; docs, style, secret, sink, status and SQL gates and 280 Node-only checks with the network switched off). Browser tests and the database tests need Chromium and PostgreSQL 16, which the bundle does not contain.
+
 ## Superseded earlier statements (kept so the history is honest)
 
 | Earlier statement in this file or in chat | Status now |

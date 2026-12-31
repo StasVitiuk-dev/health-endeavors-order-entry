@@ -37,6 +37,8 @@ ok('no confidential figure in the patch, README or manifest', figs.stdout.trim()
 const ss = sh('node', [path.join(A, 'tests/tools/secret-scan.js'), A]); ok('secret scan of the unpacked tree is clean', ss.status === 0, (ss.stdout + ss.stderr).slice(-200));
 // D. runs in the clean copy
 if (!noDeps) {
+  // the repository's tools ask git which files are tracked: give the clean copy a throwaway local repository (no remote)
+  sh('git', ['init', '-q'], { cwd: A }); sh('git', ['add', '-A'], { cwd: A });
   const ci = sh('npm', ['ci', '--no-audit', '--no-fund', '--ignore-scripts'], { cwd: A }); ok('npm ci in the clean copy (public npm registry only)', ci.status === 0, (ci.stderr || '').slice(-200));
   const off = sh('unshare', ['-rn', 'true']).status === 0;   // can this system run a command with no network at all?
   const run = (cmd, args) => off ? sh('unshare', ['-rn', cmd, ...args], { cwd: A }) : sh(cmd, args, { cwd: A });
