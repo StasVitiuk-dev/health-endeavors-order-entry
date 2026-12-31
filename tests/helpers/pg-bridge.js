@@ -202,6 +202,10 @@ async function pgBridge(page, opts) {
     close: async () => {
       closed = true;
       await Promise.allSettled([...pending]);
+      // OPS5 (Dec 31): stop the page BEFORE the bridge's routes are removed. Traced Dec 31: a dozen read requests were still in flight
+      // when the routes were removed, and were released toward the real network (the second wall refused them, ERR_TUNNEL_CONNECTION_
+      // FAILED to the production database address). Navigating away first cancels them while the mock is still answering.
+      for (const pg of page.context().pages()) { try { await pg.goto('about:blank', { timeout: 5000 }); } catch (e) { /* already gone */ } }
       try { await page.unroute(/\/rest\/v1\//, handler); } catch (e) { /* page closed */ }
       if (o.storage) { try { await page.unroute(/\/storage\/v1\/object\//, storageHandler); } catch (e) { /* page closed */ } }
       await psql('drop database if exists ' + db + ' with (force)', 'postgres').catch(() => {});

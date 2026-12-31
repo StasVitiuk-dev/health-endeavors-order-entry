@@ -6,7 +6,7 @@ Read-only. Nothing was merged, deleted or reset. "Ahead" counts commits not reac
 
 ```
 /home/user/health-endeavors-order-entry            554e61a [claude/sweet-hamilton-5ty3zp]
-/tmp/claude-0/s/291363903464/scratchpad/he-ops-wt  97506fe [claude/ops-first-batch]
+/tmp/claude-0/s/291363903464/scratchpad/he-ops-wt  561bdd1 [claude/ops-first-batch]
 ```
 
 ## NOT PRESENT: `claude/mid-jan-launch-pack`
@@ -17,7 +17,7 @@ The local branch `claude/mid-jan-launch-pack` (20 commits, tip d8e23072 when las
 
 | Branch | Tip | Date | Ahead of origin/main | Subject |
 |---|---|---|---|---|
-| claude/ops-first-batch | 97506fe | 2026-12-31 | 33 | Release checklist and test status: CI results on aa88386; batch 4 record |
+| claude/ops-first-batch | 561bdd1 | 2026-12-31 | 34 | Four small screen fixes (Select order, plain stock line, Stock column, Returns in the menu |
 | claude/sweet-hamilton-5ty3zp | 554e61a | 2026-11-25 | 1115 | Docs: #100 (administrators and saved email campaigns; drafts/56 changed before install) |
 | main | 9505124 | 2026-12-08 | 0 | Merge pull request #224 from StasVitiuk-dev/claude/records-lab-quote-dec8 |
 

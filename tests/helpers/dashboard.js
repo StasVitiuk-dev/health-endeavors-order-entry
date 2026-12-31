@@ -40,6 +40,11 @@ const test = base.test.extend({
     if (!shippedMenu) await page.addInitScript(() => { try { if (localStorage.getItem('he_menu_layout') === null) localStorage.setItem('he_menu_layout', 'today'); } catch (e) { /* storage blocked */ } });
     const backend = await installMocks(page);
     await use(backend);
+    // OPS5 (Dec 31): the window must not close while the page is still asking for things. Traced Dec 31: a request still in flight
+    // when the window closed was released toward the REAL network (the second wall refused it: ERR_TUNNEL_CONNECTION_FAILED to the
+    // production database address, in tests that end while the dashboard is still loading). Stopping the page first, while the mock
+    // is still answering, cancels everything in flight instead. The checks below read the mock only, so nothing is lost.
+    for (const pg of page.context().pages()) { try { await pg.goto('about:blank', { timeout: 5000 }); } catch (e) { /* already gone */ } }
     base.expect(backend.blocked, 'the page tried to reach something outside the mock').toEqual([]);
     if (!backend.allowUnguardedState) {
       base.expect(backend.unguardedStateWrites, 'the page changed a workflow state without checking it was still what the page showed (STATE_COLUMNS in mock-supabase.js)').toEqual([]);

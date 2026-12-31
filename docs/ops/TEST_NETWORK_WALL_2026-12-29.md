@@ -32,3 +32,12 @@ A tiny refusing server on this machine (`403` to every connection, logging the h
 ## Rollback
 
 Remove the `netSink`, `proxy` and `netGuard` lines in `tests/helpers/dashboard.js`, the `proxy: ...` arguments in the two specs, and the files `tests/helpers/network-sink.js` and `tests/specs/network-guard-ops2.spec.js`. Nothing outside the tests changes.
+
+## Update Dec 31: the wall caught a real stray connection, and the cause was found
+
+In the full run of Dec 31 the wall failed one database-backed test (`supplier-docs-storage-ext22`): the browser had tried to open `CONNECT uizrazyehilyzmwttsrn.supabase.co:443` (the production database address). It was refused on this machine; nothing left it. It was reproducible only under CPU load (about 3 runs in 5 of a 48-test repeat), only in tests that use the real-database bridge (`tests/helpers/pg-bridge.js`).
+
+- **Cause (traced with a request log):** when a test ends, the bridge removed its routes while a dozen read requests (the page's "is this database step installed?" probes and Home reads) were still in flight. Requests caught between the removed route and the next one were released toward the real network. The Dec 29 attention-checks finding (two tests that move the fake clock, bursts of requests in flight) is the same kind of event: requests still in flight when something about the window changes.
+- **Fix (tests only):** the page is now stopped (`about:blank`) while the mock is still answering, **before** the bridge removes its routes (`pg-bridge.js`) and before the window closes (`tests/helpers/dashboard.js`, the shared `backend` fixture). In-flight requests are cancelled instead of released.
+- **Evidence:** 8 repeat runs of 48 tests each under load: 0 stray connections (before: 3 of 5 runs had one). The wall stays exactly as it was: any stray connection still fails the test by name; no exception was added.
+- **Why it matters:** on a machine with a real internet connection (a developer's computer), the old behaviour could have sent a few read requests with a made-up token toward the production database address at the end of such a test. GitHub's CI never ran these database-backed tests (they skip without PostgreSQL), so CI was not affected.
