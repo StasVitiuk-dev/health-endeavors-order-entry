@@ -20,6 +20,9 @@ The complete function catalog, the architecture and source-of-truth map, the bra
 | `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` | The partner permissions matrix, the decided history rule (employees' changes yes, the owner's no), the ten leakage paths and the local model results |
 | `PRIVACY_REMEDIATION_PLAN_2026-12-29.md` | The plan (no figures, nothing started) for keeping confidential figures confidential on current `main` and in old Git history |
 | `OWNER_PROTECTION_AND_PRIVATE_HISTORY.md` | The redacted Nov 25 evidence: nobody below the owner can change an owner account, and the history functions already hide owner entries from administrators |
+| `FEATURE_STATUS_SUMMARY_2026-12-30.md` | The feature catalog in four groups (implemented and tested, draft or uninstalled, missing or lost, deferred) and only the open owner, lab and partner questions with recommendations |
+| `FIRST_WEEK_DAILY_GUIDE_2026-12-30.md` | One short English guide for the two people: order to packing, payment and status check, physical returns, stop conditions, where history lives |
+| `FIRST_WEEK_REVIEW_FINDINGS_2026-12-30.md` | Confusing or missing controls found with made-up records (screenshots listed), with separate proposals; no code changed |
 | `RELEASE_READINESS_CHECKLIST_2026-12-30.md` | The one release checklist: scope freeze, remaining defects, tests and CI on the exact commit, model versus real gaps, owner-only steps with rollback and hours, deployment time versus ready to sell |
 | `RETURNS_ONE_RECEIPT_PER_LINE_2026-12-30.md` | PROPOSED: the database guard (drafts/86, rollback 87) so a whole order line can be received back once; races, rollback, parked rules |
 | `FIRST_MONTH_MANUAL_COPY_FIX_2026-12-29.md` | PROPOSED: the database step (drafts/84, rollback 85) so a hand-typed Shopify copy follows Shopify's status; displayed number versus internal id; tests; preflight, install and rollback notes; open owner questions |

@@ -23,8 +23,8 @@ Frozen content (all local; none installed or merged):
 
 | # | Item | Effect | Plan |
 |---|---|---|---|
-| C1 | The dashboard cannot change an order's status; revenue counts pending orders (its rule) | Revenue and order count can be higher than Shopify's until `drafts/84` is installed | labelled; the daily guide has a Task line per difference; install 84 (section 5) |
-| C2 | Returns are whole-line only; partial refunds and partial returns unsupported | Partial refund stays at full amount; partial units go on a Task | disclosed; owner decision D-ops-5 |
+| C1 | The dashboard cannot change an order's status; revenue counts pending orders (its rule) | Revenue and order count can be higher than Shopify's until `drafts/84` is installed | labelled; the daily guide has one reminder per difference (the dashboard cannot create Tasks); install 84 (section 5) |
+| C2 | Returns are whole-line only; partial refunds and partial returns unsupported | Partial refund stays at full amount; partial units go in a reminder | disclosed; owner decision D-ops-5 |
 | C3 | Return questions use the browser's plain question box | Works on desktop and iPhone; cannot be styled | accepted |
 | C4 | The review of a mismatching Shopify order is only in the order program's run report | Easy to miss | durable queue parked (needs the production shape of the attention table) |
 | C5 | The test network wall covers windows opened through the shared setup; the static check flags hand-opened windows | Small | accepted |
