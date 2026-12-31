@@ -121,3 +121,7 @@ A layout is only a list: page → tabs → the existing section each tab shows. 
 can be built as one mechanism with three lists, behind a preview switch, and tried on the live
 dashboard before choosing. The existing sections, their tests and their database requests do not
 change. NEXT: build that mechanism with option A as the first list, so the owner can try it.
+
+## Update Dec 31
+
+Layout `d` ("4. Two-person daily") was organised again: six daily lines and four folded groups; the previous content is kept as `e` ("4a"). See `MENU_ORGANIZED_2026-12-31.md`. The stored values are now `today`, `a`, `b`, `c`, `d`, `e`.

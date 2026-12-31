@@ -8,7 +8,7 @@ Status: **PROPOSED**: a draft for the owner to read and correct. It describes ho
 
 ## Before you start
 
-- Sign in on the dashboard page. The menu on the left is short. The **Two-person daily** menu (choose it under Feature Flags, then Menu) puts the everyday pages first; choosing "Today's menu" or another layout undoes it.
+- Sign in on the dashboard page. The menu on the left is short. The **Two-person daily** menu (choose it under Feature Flags, then Menu) puts six everyday pages first (Home, Orders, Inventory, Customer questions, Expenses, Returns) and folds the rest into four groups ([details](MENU_ORGANIZED_2026-12-31.md)); choosing "Today's menu" or another layout undoes it.
 - Nothing is sent to customers from the dashboard. Customers hear only from Shopify, once the store is set up.
 - Today **Shopify is not set up** (store, payments, shipping and tax have not started). So sales are entered by hand, once each, and stock is counted by hand.
 

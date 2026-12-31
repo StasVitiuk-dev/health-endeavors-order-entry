@@ -564,7 +564,7 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
       { key: 'he_customer_accounts', name: 'Customer Accounts support views', where: 'Sidebar (after a reload)', what: 'Internal support lookup, consent and duplicate views over made-up customers, for the day optional Shopify accounts exist. Nothing is connected or changed.' },
       { key: 'he_wholesale_portal', name: 'Wholesale Partner Portal preview', where: 'Sidebar (after a reload)', what: 'The wholesale landing, handwritten invitation codes, applications and review queue, with made-up data. No login, price, account or order is created.' },
     ]);
-    const SALES_GROWTH_GROUP = { label: 'Sales & Growth', color: '#6a7f3f', collapsible: true, pages: [
+    const SALES_GROWTH_GROUP = { label: 'Sales & Growth', color: '#6a7f3f', collapsible: true, preview: true, pages: [
       { id: 'salesCommandPanel',   label: 'Growth Command Center' },
       { id: 'salesLeadsPanel',     label: 'Wholesale Leads' },
       { id: 'salesPipelinePanel',  label: 'Pipeline' },
@@ -621,7 +621,7 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
       { id: 'salesReplyLabPanel',       label: 'Reply Triage Lab' },
     ]};
     // (the page lists below are kept in step with the page modules by tests/specs/preview-wiring.spec.js)
-    const MARKETING_CC_GROUP = { label: 'Marketing', color: '#8a5a8f', collapsible: true, pages: [
+    const MARKETING_CC_GROUP = { label: 'Marketing', color: '#8a5a8f', collapsible: true, preview: true, pages: [
       { id: 'mccCommandPanel',    label: 'Marketing Command Center' },
       { id: 'mccCalendarPanel',   label: 'Campaign Calendar' },
       { id: 'mccLibraryPanel',    label: 'Content Library' },
@@ -633,13 +633,13 @@ window.HE.modules.define('he-config', { api: 1, needs: [] }, function (ctx) {
       { id: 'mccAgentsPanel',     label: 'Marketing Agents' },
       { id: 'mccLaunchPanel',     label: 'Marketing Launch Gate' },
     ]};
-    const CUSTOMER_ACCOUNTS_GROUP = { label: 'Customer Accounts', color: '#3f7f8f', collapsible: true, pages: [
+    const CUSTOMER_ACCOUNTS_GROUP = { label: 'Customer Accounts', color: '#3f7f8f', collapsible: true, preview: true, pages: [
       { id: 'caLookupPanel',      label: 'Account Support Lookup' },
       { id: 'caConsentPanel',     label: 'Consent & Access Log' },
       { id: 'caDuplicatesPanel',  label: 'Duplicates & Merge Escalation' },
       { id: 'caChecklistPanel',   label: 'Accounts Setup Checklist' },
     ]};
-    const WHOLESALE_PORTAL_GROUP = { label: 'Wholesale Portal', color: '#8f6a3f', collapsible: true, pages: [
+    const WHOLESALE_PORTAL_GROUP = { label: 'Wholesale Portal', color: '#8f6a3f', collapsible: true, preview: true, pages: [
       { id: 'wpLandingPanel',     label: 'Wholesale Landing Preview' },
       { id: 'wpInvitationsPanel', label: 'Wholesale Invitations' },
       { id: 'wpReviewPanel',      label: 'Wholesale Applications' },

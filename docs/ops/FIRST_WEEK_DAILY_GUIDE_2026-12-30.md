@@ -7,7 +7,7 @@ It replaces nothing: `TWO_PERSON_DAILY_GUIDE_2026-12-29.md` has the longer reaso
 
 ## Before you start (once)
 
-Sign in. Choose the menu **4. Two-person daily** (Feature Flags, then Menu); **Returns** is its own line under Sales. On a phone, open the menu with the ☰ button.
+Sign in. Choose the menu **4. Two-person daily** (Feature Flags, then Menu); The six daily lines are Home, Orders, Inventory, Customer questions, Expenses and **Returns**; the rest is in four folded groups (Business records, Reports, Quality & issues, Settings & security) with their counts on the heading ([menu page](MENU_ORGANIZED_2026-12-31.md)). The menu as it was before is "4a". On a phone, open the menu with the ☰ button.
 
 ## 1. A sale arrives and is paid
 1. **Orders & Revenue** (menu, Sales) then **New order** (blue button, top of the page). It opens the manual order page in a new tab.

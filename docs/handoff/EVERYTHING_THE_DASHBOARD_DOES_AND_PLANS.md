@@ -1,6 +1,6 @@
 # Everything the Health Endeavors dashboard does, is planned to do, and has not finished
 
-Snapshot: Dec 31, 2026 · repository commit `d58dc15` (branch `claude/ops-first-batch`, built on public `main` `9505124d`; nothing merged) · written for the owner, and for pasting into another AI assistant (for example ChatGPT) so it knows the whole picture.
+Snapshot: Dec 31, 2026 · repository commit `af1df71` (branch `claude/ops-first-batch`, built on public `main` `9505124d`; nothing merged) · written for the owner, and for pasting into another AI assistant (for example ChatGPT) so it knows the whole picture.
 
 **How to read this.** Every item says what state it is in. The words mean exactly this:
 
@@ -20,7 +20,7 @@ Snapshot: Dec 31, 2026 · repository commit `d58dc15` (branch `claude/ops-first-
 - Standing rules: no production access by the assistant, no secrets in files or chat, no sends to customers, no merge or deploy without the owner, no history rewrite, no visibility change, synthetic data only, **confidential selling figures never in the repository**, English only, no lot numbers for now. Shopify Order Sync stays OFF.
 - Nothing on this list is live because it is on this list.
 
-Catalog size: 602 rows (110 screens, 44 feature switches, 10 agents, 65 hidden or cross-cutting functions, 174 JavaScript files, 89 database files, 54 tables, 20 database functions, 9 outside systems, 27 decisions and corrections). The full machine-readable list with every column is `docs/handoff/function_matrix.csv` / `.json`.
+Catalog size: 603 rows (110 screens, 44 feature switches, 10 agents, 65 hidden or cross-cutting functions, 174 JavaScript files, 89 database files, 54 tables, 20 database functions, 9 outside systems, 28 decisions and corrections). The full machine-readable list with every column is `docs/handoff/function_matrix.csv` / `.json`.
 
 ## 1. What the two people do every day (the first-week route, as tested)
 
@@ -291,7 +291,7 @@ The code touches 54 database tables and 20 database functions (all modelled loca
 
 **Deferred by the owner:** lot numbers (not for now); wholesale payment status (undecided); preview portals and sales/marketing screens; Shopify automatic import (stays OFF until a separate approved rehearsal); a second Shopify store; voice stage 2; the public website (a separate project; its code never goes in this repository).
 
-## 9. Decisions, corrections and evidence notes (27)
+## 9. Decisions, corrections and evidence notes (28)
 
 - **Administrator near-owner decision (Nov 24)** [E]: DECIDED (app permissions only): the partner keeps an Administrator account with almost owner power, but must NOT (1) shut the system off (System mode), (2) read the owner's own history on Employee Activity, (3) do anything with the owner's accounts. Owner answers: partner may add/approve people ...
 - **Stock and refund rules** [E]: Stock is taken when paid (Nov 29); a cancellation or refund never restocks by itself; the owner presses "give back" or records a Return, never both; orders are saved once by Shopify id. Wholesale payment terms: undecided (Dec 29). English only (Dec 29). First-month users: the owner and the partner; ...
@@ -317,6 +317,7 @@ The code touches 54 database tables and 20 database functions (all modelled loca
 - **Built locally: Returns warns before restocking doubtful returns** [B]: Mark Received says what it does to the shelf (before and after) and asks first when the order line has no Take record (Stock per order on) or another return for the same line was already received; logging a return for a line that already has one also asks. Never blocks a line with a Take record, or ...
 - **Proposed fix: one received return per order line (drafts/86, rollback 87)** [C]: The database refuses a second Received-with-restock for the same order line, under drafts/76's per-order lock, rolling back receive_return's stock step with it; Discard, manual adjustments, rows without a line and the Give back exclusion untouched. Local model: 34 checks including 10 two-person ...
 - **Built locally Dec 31: four small screen fixes (Select order, plain stock line, Stock column, Returns in the menu)** [B]: Orders list: a labelled Select order button that only fills in and focuses Stock per order (writes nothing; Delete unchanged); a Stock column from the stock records for the exact order id (Taken, Given back, Partly taken, Not taken yet, Cannot verify; an error, a cut-short read, no lines or a ...
+- **Built locally Dec 31: the Two-person daily menu organised (6 daily lines, 4 folded groups; old menu kept as 4a)** [B]: Daily: Home, Orders, Inventory, Customer questions, Expenses, Returns. Folded with their counts on the heading: Business records, Reports, Quality & issues, Settings & security. New order, Select order, stock and packing stay on Orders. The 73 preview screens stay (folded, tagged Preview). No page, ...
 - **Release readiness checklist (scope frozen Dec 30)** [G]: One list: frozen scope, remaining code defects, tests and CI on the exact final commit, model versus real integration gaps, owner-only steps with rollback and hours, and deployment time kept separate from being ready to sell.
 - **Evidence: what a filter on owner history must check (local model)** [G]: On a throwaway model (19 of 19 checks): an invoker-only row rule that looks the actor up in the accounts table FAILS OPEN; a checking function that may read the accounts table works; row rules cannot remove the owner's account id from row copies inside employees' entries, so direct table reads must ...
 - **Correction: the owner-history rule is already reported done in production** [G]: Earlier in this handoff I wrote that the rule was "decided but never built" and "no draft exists". Wrong: PROJECT_RECORD row T4 (Nov 25) records that the owner's second read-only look found employee_activity and employee_activity_people already hide owner entries from administrators, so no draft ...

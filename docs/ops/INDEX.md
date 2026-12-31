@@ -22,6 +22,7 @@ The complete function catalog, the architecture and source-of-truth map, the bra
 | `OWNER_PROTECTION_AND_PRIVATE_HISTORY.md` | The redacted Nov 25 evidence: nobody below the owner can change an owner account, and the history functions already hide owner entries from administrators |
 | `../handoff/EVERYTHING_THE_DASHBOARD_DOES_AND_PLANS.md` | ONE plain-English file with everything the dashboard does, is planned to do and has not finished (screens, switches, agents, functions, database drafts, missing, lost, deferred, open questions), written to paste into another assistant |
 | `OWNER_OUTSTANDING_AND_CONTINUATION_2026-12-31.md` | The ONE list of what waits on the owner, the completed / blocked / remaining split, and how a new session resumes |
+| `MENU_ORGANIZED_2026-12-31.md` | The existing Two-person daily menu organised (6 daily lines, 4 folded groups, old menu kept as 4a, 73 preview screens tagged Preview); local, not merged |
 | `SCREEN_FIXES_2026-12-31.md` | The four small screen fixes (Select order, plain stock line, Stock column, Returns in the menu), what each does not do, evidence, rollback |
 | `FEATURE_STATUS_SUMMARY_2026-12-30.md` | The feature catalog in four groups (implemented and tested, draft or uninstalled, missing or lost, deferred) and only the open owner, lab and partner questions with recommendations |
 | `FIRST_WEEK_DAILY_GUIDE_2026-12-30.md` | One short English guide for the two people: order to packing, payment and status check, physical returns, stop conditions, where history lives |

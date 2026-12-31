@@ -79,7 +79,18 @@
     },
     d: {
       name: '4. Two-person daily',
-      what: 'For the first month with two people: Home, Orders, Returns, Inventory, Customer Inquiries and Tasks come first. Quality, Recalls, Adverse Events and Documents stay one click away. The audit trail (Employee Activity), Active Sessions, Backups & Printouts and Business Continuity are together under Admin. Nothing is removed or switched off: this only changes how the menu is arranged.',
+      what: 'For the first month with two people. Six daily lines (Home, Orders, Inventory, Customer questions, Expenses, Returns), then four folded groups: Business records, Reports, Quality & issues, Settings & security. New order, Select order, stock and packing stay on the Orders page. Folded groups still show their counts, and search finds every page. Nothing is removed; "4a" is the menu as it was before.',
+      groups: [
+        { label: 'Daily', color: '#1f7a8c', pages: [['attentionPanel'], ['ordersPanel'], ['inventoryPanel'], { label: 'Customer questions', tabs: ['inquiriesPanel'] }, ['expensesPanel'], ['returnsPanel']] },
+        { label: 'Business records', color: '#8a6d3b', collapsible: true, pages: [['suppliersPanel'], ['purchaseOrdersPanel'], ['documentsPanel'], ['sopsPanel'], ['calendarPanel']] },
+        { label: 'Reports', color: '#2f7d4f', collapsible: true, pages: [['dailySummaryPanel', 'reportHistoryPanel'], ['accountingPanel', 'taxRecordsPanel'], ['backupsPanel']] },
+        { label: 'Quality & issues', color: '#8a6d6d', collapsible: true, pages: [['qualityControlPanel'], ['incidentsPanel'], ['evidenceLockerPanel'], ['adverseEventsPanel'], ['recallsPanel'], ['legalHoldsPanel']] },
+        { label: 'Settings & security', color: '#9c5a72', collapsible: true, pages: [SETTINGS, ['activityPanel', 'sessionsPanel'], ['approvalsPanel', 'tasksPanel'], ['peoplePanel'], ['aiPanel'], ['continuityPanel']] },
+      ],
+    },
+    e: {
+      name: '4a. Two-person daily (earlier version)',
+      what: 'The version before the Dec 31 reorganisation, kept as a way back. For the first month with two people: Home, Orders, Returns, Inventory, Customer Inquiries and Tasks come first. Quality, Recalls, Adverse Events and Documents stay one click away. The audit trail (Employee Activity), Active Sessions, Backups & Printouts and Business Continuity are together under Admin. Nothing is removed or switched off: this only changes how the menu is arranged.',
       groups: [
         { label: 'Overview', pages: [['attentionPanel'], ['dailySummaryPanel', 'reportHistoryPanel', 'calendarPanel']] },
         { label: 'Sales', pages: [['ordersPanel'], ['returnsPanel']] },
@@ -128,7 +139,7 @@
         if (!ids.length) return;
         pages.push({ id: ids[0], label: !Array.isArray(entry) && entry.label ? entry.label : name[ids[0]], tabs: ids.map(id => ({ id: id, label: name[id] })) });
       });
-      if (pages.length) groups.push({ label: g.label, color: colour[g.label] || '', collapsible: false, pages: pages });
+      if (pages.length) groups.push({ label: g.label, color: g.color || colour[g.label] || '', collapsible: g.collapsible === true, pages: pages });
     });
     // what the list did not place stays where it is today
     today.forEach(g => {
@@ -136,7 +147,7 @@
       if (!left.length) return;
       const same = groups.find(x => x.label && x.label === g.label);
       if (same) same.pages.push(...left);
-      else groups.push({ label: typeof g.label === 'string' ? g.label : '', color: typeof g.color === 'string' ? g.color : '', collapsible: g.collapsible === true, pages: left });
+      else groups.push(Object.assign({ label: typeof g.label === 'string' ? g.label : '', color: typeof g.color === 'string' ? g.color : '', collapsible: g.collapsible === true, pages: left }, g.preview === true ? { preview: true } : {}));
     });
     return { key: k, name: LAYOUTS[k].name, groups: groups };
   }

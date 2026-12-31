@@ -41,20 +41,20 @@ test.describe('F5: Returns in the Two-person daily menu (no browser)', () => {
   test.beforeEach(({}, ti) => { test.skip(ti.project.name !== 'desktop', 'pure; run once'); });
   const TODAY = [{ label: 'Sales', color: '#f00', pages: [{ id: 'ordersPanel', label: 'Orders & Revenue' }, { id: 'returnsPanel', label: 'Returns' }] }];
   test('Returns is its own line after Orders, with the existing destination; the other layouts are unchanged', () => {
-    const d = MENU.build('d', TODAY).groups.find(g => g.label === 'Sales').pages;
+    const d = MENU.build('e', TODAY).groups.find(g => g.label === 'Sales').pages;   // layout e is the Two-person menu as it was when Returns was added (Dec 31); the reorganised d is tested in menu-organized-ops6
     expect(d.map(p => p.id)).toEqual(['ordersPanel', 'returnsPanel']);
     expect(d.every(p => p.tabs.length === 1)).toBe(true);
     const a = MENU.build('a', TODAY).groups.find(g => g.label === 'Sales').pages;
     expect(a.map(p => p.id)).toEqual(['ordersPanel']);
     expect(a[0].tabs.map(t => t.id)).toEqual(['ordersPanel', 'returnsPanel']);
-    expect(['a', 'b', 'c', 'd'].map(k => MENU.count(MENU.build(k, TODAY)))).toEqual([1, 1, 1, 2].map((n, i) => MENU.count(MENU.build(['a', 'b', 'c', 'd'][i], TODAY))));
+    expect(['a', 'b', 'c', 'e'].map(k => MENU.count(MENU.build(k, TODAY)))).toEqual([1, 1, 1, 2]);
   });
 });
 
 test.describe('F5 in the page', () => {
   test('the menu line Returns opens the Returns page', async ({ page, backend }) => {
     seed(backend);
-    await page.addInitScript(() => { try { localStorage.setItem('he_menu_layout', 'd'); } catch (e) {} });
+    await page.addInitScript(() => { try { localStorage.setItem('he_menu_layout', 'e'); } catch (e) {} });
     await login(page);
     await page.waitForLoadState('networkidle');
     const w = page.viewportSize().width;

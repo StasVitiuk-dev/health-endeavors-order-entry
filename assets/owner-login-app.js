@@ -753,18 +753,20 @@
         const color = group.color || '#1f7a8c';
         if (group.collapsible && !q) {
           // Open if you've opened it, or if the page you're on lives here.
-          const open = isGroupOpen(group.label) || pages.some(p => p.id === currentPageId);
+          // OPS6 (Dec 31): an entry with other pages inside it counts as holding all of them, so a folded group also opens for a page that is the second button of an entry
+          const holds = (p) => p.id === currentPageId || (Array.isArray(p.tabs) && p.tabs.some(t => t.id === currentPageId));
+          const open = isGroupOpen(group.label) || pages.some(holds);
           // Never hide something that needs attention: if a folded page has a
           // badge, the total shows on the section header.
-          const hiddenBadges = open ? 0 : pages.reduce((n, p) => n + (getPageBadgeCount(p.id) || 0), 0);
+          const hiddenBadges = open ? 0 : pages.reduce((n, p) => n + (Array.isArray(p.tabs) && p.tabs.length > 1 ? p.tabs : [p]).reduce((m, t) => m + (getPageBadgeCount(t.id) || 0), 0), 0);
           out.push(h('div', { class: 'sidebarGroup', 'data-group-color': color },
             h('button', { type: 'button', class: 'groupLabel groupToggle', 'data-group': group.label, 'aria-expanded': String(open) },
-              h('span', { class: 'groupChevron' }, open ? '▾' : '▸'), group.label,
+              h('span', { class: 'groupChevron' }, open ? '▾' : '▸'), group.label, group.preview ? h('span', { class: 'previewTag' }, 'Preview') : null,
               hiddenBadges > 0 ? h('span', { class: 'sidebarBadge' }, hiddenBadges) : null),
             open ? pages.map(p => pageLinkNode(p, pinnedSet)) : null));
           return;
         }
-        out.push(h('div', { class: 'sidebarGroup', 'data-group-color': color }, group.label ? h('div', { class: 'groupLabel' }, group.label) : null,
+        out.push(h('div', { class: 'sidebarGroup', 'data-group-color': color }, group.label ? h('div', { class: 'groupLabel' }, group.label, group.preview ? h('span', { class: 'previewTag' }, 'Preview') : null) : null,
           pages.map(p => pageLinkNode(p, pinnedSet))));
       });
 

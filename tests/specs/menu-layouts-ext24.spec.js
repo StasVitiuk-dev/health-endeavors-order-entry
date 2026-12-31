@@ -30,7 +30,7 @@ test.describe('the three shorter menus (no browser)', () => {
     const all = idsOf(TODAY).sort();
     const nameToday = Object.fromEntries([].concat(...TODAY.map(g => g.pages.map(p => [p.id, p.label]))));
     expect(all).toHaveLength(30);
-    for (const k of ['a', 'b', 'c', 'd']) {
+    for (const k of ['a', 'b', 'c', 'e']) {
       const L = M.build(k, TODAY);
       expect(insideOf(L).slice().sort(), k).toEqual(all);
       for (const g of L.groups) for (const p of g.pages) {
@@ -39,13 +39,13 @@ test.describe('the three shorter menus (no browser)', () => {
         if (k !== 'c') expect(p.label, k).toBe(nameToday[p.id]);             // and is called what that page is called today
       }
     }
-    expect(['a', 'b', 'c', 'd'].map(k => M.count(M.build(k, TODAY)))).toEqual([16, 10, 6, 15]);
+    expect(['a', 'b', 'c', 'e'].map(k => M.count(M.build(k, TODAY)))).toEqual([16, 10, 6, 15]);
   });
 
   test('the headings and their colours are today\'s; the shortest has one entry per heading', ({}, ti) => {
     node(ti);
     const colour = Object.fromEntries(TODAY.map(g => [g.label, g.color]));
-    for (const k of ['a', 'b', 'd']) for (const g of M.build(k, TODAY).groups) { expect(colour[g.label], k + ' ' + g.label).toBeTruthy(); expect(g.color).toBe(colour[g.label]); }
+    for (const k of ['a', 'b', 'e']) for (const g of M.build(k, TODAY).groups) { expect(colour[g.label], k + ' ' + g.label).toBeTruthy(); expect(g.color).toBe(colour[g.label]); }
     expect(M.build('a', TODAY).groups.map(g => g.label)).toEqual(TODAY.map(g => g.label));
     expect(M.build('b', TODAY).groups.map(g => g.label)).toEqual(['Overview', 'Sales', 'Inventory', 'Finance', 'Operations', 'Admin']);
     expect(M.build('c', TODAY).groups[0].pages.map(p => p.label)).toEqual(['Overview', 'Sales', 'Inventory', 'Finance', 'Operations', 'Admin']);
@@ -59,7 +59,7 @@ test.describe('the three shorter menus (no browser)', () => {
     node(ti);
     const more = TODAY.map(g => g.label === 'Operations' ? Object.assign({}, g, { pages: g.pages.concat([{ id: 'backupsPanel', label: 'Backups & Printouts' }, { id: 'brandNewPanel', label: 'Brand new' }]) }) : g)
       .concat([{ label: 'Sales & Growth', color: '#6a7f3f', collapsible: true, pages: [{ id: 'salesCommandPanel', label: 'Growth Command Center' }, { id: 'salesLeadsPanel', label: 'Wholesale Leads' }] }]);
-    for (const k of ['a', 'b', 'c', 'd']) {
+    for (const k of ['a', 'b', 'c', 'e']) {
       const L = M.build(k, more);
       expect(insideOf(L).slice().sort(), k).toEqual(idsOf(more).sort());
       const growth = L.groups.find(g => g.label === 'Sales & Growth');
@@ -79,13 +79,13 @@ test.describe('the three shorter menus (no browser)', () => {
       expect(L.groups).toEqual([]); expect(M.count(L)).toBe(0);
     }
     expect(M.find(null, 'x')).toBeNull(); expect(M.find({ groups: 'x' }, 'x')).toBeNull(); expect(M.holds(null, 'x')).toBe(false); expect(M.count(null)).toBe(0);
-    expect(M.choices().map(c => c.key)).toEqual(['', 'a', 'b', 'c', 'd']);
+    expect(M.choices().map(c => c.key)).toEqual(['', 'a', 'b', 'c', 'd', 'e']);
     // what a browser kept: nothing or something unreadable is the owner's default; 'today' is the full menu
     expect(M.DEFAULT_KEY).toBe('a');
     expect([null, undefined, '', 'zzz', 'constructor', 7, {}].map(M.fromStored)).toEqual(['a', 'a', 'a', 'a', 'a', 'a', 'a']);
-    expect(['today', 'a', 'b', 'c', 'd'].map(M.fromStored)).toEqual(['', 'a', 'b', 'c', 'd']);
-    expect(['', 'a', 'b', 'c', 'd', 'zzz', null].map(M.toStored)).toEqual(['today', 'a', 'b', 'c', 'd', 'today', 'today']);
-    expect(['', 'a', 'b', 'c', 'd'].map(k => M.fromStored(M.toStored(k)))).toEqual(['', 'a', 'b', 'c', 'd']);
+    expect(['today', 'a', 'b', 'c', 'd', 'e'].map(M.fromStored)).toEqual(['', 'a', 'b', 'c', 'd', 'e']);
+    expect(['', 'a', 'b', 'c', 'd', 'e', 'zzz', null].map(M.toStored)).toEqual(['today', 'a', 'b', 'c', 'd', 'e', 'today', 'today']);
+    expect(['', 'a', 'b', 'c', 'd', 'e'].map(k => M.fromStored(M.toStored(k)))).toEqual(['', 'a', 'b', 'c', 'd', 'e']);
     // the owner's choice for every device: only a real choice counts
     expect([{ layout: '' }, { layout: 'today' }, { layout: 'b' }].map(M.fromShared)).toEqual(['', '', 'b']);
     expect([null, undefined, 'x', 7, [], {}, { layout: 'zzz' }, { layout: 7 }, { layout: null }].map(M.fromShared)).toEqual([null, null, null, null, null, null, null, null, null]);
@@ -165,7 +165,7 @@ test.describe('on the dashboard', () => {
     expect(await page.evaluate(() => localStorage.getItem('he_menu_layout'))).toBe('today');
   });
 
-  for (const k of ['a', 'b', 'c', 'd']) {
+  for (const k of ['a', 'b', 'c', 'e']) {
     test('menu ' + k + ': every page can still be opened, from its entry or from the row of buttons', async ({ page }) => {
       test.setTimeout(120000);
       await choose(page, k);

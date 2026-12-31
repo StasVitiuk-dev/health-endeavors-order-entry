@@ -4,7 +4,8 @@ Status: **CURRENT.** This is the ONE list of what is waiting on the owner, plus 
 
 ## 1. Where things stand
 
-- **Branch:** `claude/ops-first-batch` (built on public `main` `9505124d`), never merged. Last pushed commit: **`97506fe`**. Local commits after it: see section 5. Pushing: the owner settled the account name on Dec 31 (item 1); a push of this one backup branch is allowed again after the required checks and the confidential-data scan, and nothing else.
+- **Branch:** `claude/ops-first-batch` (built on public `main` `9505124d`), never merged. Last pushed commit: **`af1df71`** (pushed Dec 31 as the owner-allowed backup; never to `main`). Local commits after it: see section 5. Pushing: the owner settled the account name on Dec 31 (item 1); a push of this one backup branch is allowed again after the required checks and the confidential-data scan, and nothing else.
+- **CI for exactly `af1df71` (the current batch, pushed):** every required job passed (static / SQL / docs, local database suite, browser shards 1 to 6); only the informational screenshot job is red, by design, as below.
 - **CI for exactly `97506fe`:** every required job passed: static / SQL / docs job, local database suite, browser shards 1 to 6 (run `52874282718`). The only red job, **Screenshots (informational)**, is `continue-on-error` by design: its reference pictures were made on another machine than GitHub's, so every page differs by a few pixels of text (the login screen 2,724 pixels, ratio 0.01). The six browser shards exclude screenshot comparisons. It cannot be fixed by code; a maintainer would make new reference pictures on GitHub's machine with the workflow's `update_screenshots` option and review them in a pull request. Links are in the batch report and `docs/handoff/TEST_STATUS.md`.
 - **Production:** untouched by this work. Drafts installed by the owner earlier (10, 17, 19, 21, 27, 50, 68, 70, 72, 74, 76, 78, 80) are as reported in the owner's change logs; **84, 86 and everything else are not installed.**
 - **Shopify Order Sync stays OFF.** Matching of a hand-typed copy is **fail-closed**: any disagreement or ambiguity returns `needs_review` and writes nothing (tests: `manual_copy_follows_shopify_test.sh`, 85 checks). The Shopify **order-number prefix or suffix and the store scope are UNCONFIRMED**; orders with a prefix or suffix are refused for matching, never matched by guess, and a second store is not supported.
@@ -14,6 +15,8 @@ Status: **CURRENT.** This is the ONE list of what is waiting on the owner, plus 
 **Completed (development only, local, tested):** whole-line return guard drafts 86/87 (atomic, races, rollback); hardened draft 84/85; corrected daily guides (cancellation or refund is not evidence of returned bottles; no automatic Give back; no deleting orders to fix revenue; reminders, not Tasks); first-week guide and review; release checklist; recovery bundle tools and verified v1 bundle; four screen fixes (Select order, plain stock line, Stock column, Returns in the menu: `SCREEN_FIXES_2026-12-31.md`); versioned corrected bundle v2.
 
 **Blocked (cannot proceed without the owner):** anything that needs approval (scrub merge, installs, merge, deploy); anything that needs the lab or partner (after Jan 3, 2027; not a date).
+
+**Menu batch (separate):** built and tested locally; see section 5 and `MENU_ORGANIZED_2026-12-31.md`. Open small questions for the owner: where Tasks should sit, and that Backups & Printouts sits under Reports.
 
 **Remaining (development, no approval needed):** keep tests green; answer owner questions; prepare the pull request text only if asked.
 
@@ -45,11 +48,15 @@ Earlier unresolved items stay tracked here: the privacy scrub and history (2); t
 4. **Where things are written:** `docs/handoff/START_HERE.md` (map), `docs/handoff/TEST_STATUS.md` (evidence), `docs/ops/INDEX.md` (pages), `docs/PROJECT_RECORD.md` (history).
 5. **First actions for a new session:** read this page; the identity is settled (item 1); run `npm run docs:check` and the Node-only specs; push only the backup branch `claude/ops-first-batch`, after the checks and the confidential-data scan, never to `main`.
 
-## 5. Local commits after the last push
+## 5. Commits after `97506fe`
 
-- `561bdd1` Four small screen fixes (Select order, plain stock line, Stock column, Returns in the menu); recovery bundle v2 tooling; one owner list an
-- `2bf2793` Close a stray-connection race in the test harness (pages stopped before routes are removed); everything-the-dashboard-does file; wall page
-- `943647b` Wall page without the real host name; final regression results in the test status
-- (this file's own commit, `docs: owner list and continuation`, follows these)
+**Current batch (pushed, CI green on `af1df71`):**
+- `561bdd1` four small screen fixes; recovery bundle v2 tooling; this owner list
+- `2bf2793` stray-connection race closed in the test harness; the everything-file
+- `943647b` wall page without the real host name; final regression results
+- `d58dc15` owner list and continuation (local commits listed)
+- `af1df71` owner settled the account name; owner list updated
 
-They are all on the local branch `claude/ops-first-batch`; the recovery bundle v2 contains them. **None is pushed.** Nothing is lost if the session ends only if the bundle (or the branch) is saved: the owner has saved bundle v1; save v2 as well.
+**Menu batch (tracked separately; LOCAL ONLY until its own checks pass):** the existing "4. Two-person daily" menu organised into 6 daily lines and 4 folded groups, with the old menu kept as "4a". Details: `MENU_ORGANIZED_2026-12-31.md`. Status: code and tests built; full regression __MENU_RUN__. Recovery bundle for it: v3 (v2 is the current batch only).
+
+Nothing here is merged, installed or live.

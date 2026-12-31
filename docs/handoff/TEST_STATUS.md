@@ -51,7 +51,14 @@ Two tests (both in `attention-checks.spec.js`, the Home checks card freshness te
 - **New spec** `order-screen-fixes-ops5.spec.js` and the updated menu and New order specs: see `docs/ops/SCREEN_FIXES_2026-12-31.md`.
 - **Final regression (local, both sizes, 5,424 tests, database available, network wall in place), commit `2bf2793`:** **4,482 passed, 941 skipped, 1 failed**, no refused network connection. The one failure was a document (the wall page quoted the real database host name, which a safety test forbids in docs): fixed in the next commit; the safety, docs, catalog, figures and wall specs were re-run and pass.
 - **A stray connection found and fixed on the way:** an earlier full run (commit `561bdd1`: 4,482 passed, 941 skipped, 1 failed) was failed by the wall in a database-backed supplier-documents test: a dozen in-flight reads were released toward the real network when the test removed its routes (refused locally). Fixed in the test harness (pages stopped before routes are removed); 8 stress runs of 48 tests under load: 0 stray connections (before: 3 of 5). See `docs/ops/TEST_NETWORK_WALL_2026-12-29.md`.
-- **GitHub CI for the new commits:** not run: pushing is paused until the GitHub identity question is answered.
+- **GitHub CI for the new commits:** pushed Dec 31 after the owner settled the account name; CI for `af1df71` is green (see Batch 6).
+
+## Batch 6 (Dec 31): the Two-person daily menu organised (menu batch, tracked separately)
+
+- **CI for exactly `af1df71`** (current batch, pushed): static / SQL / docs, database suite and browser shards 1 to 6 **passed**; Screenshots (informational) red by design.
+- **New spec** `menu-organized-ops6.spec.js` (13 tests per size). Older menu specs now test the earlier version as layout `e`; `order-screen-fixes-ops5` follows. Relevant batch (menu, sidebar, visual, a11y, responsive, modules, preview, nav, search, schema, write-path): 408 passed, 143 skipped before the last two fixes (a wrong line count in my new test, and generated files to refresh); the three affected specs were re-run: 50 passed, 20 skipped.
+- **Found and fixed on the way:** (1) a folded group did not open for a page that is the second button of an entry; (2) a folded group's heading did not add up the counts of pages inside such an entry; (3) the folded group headings were 15 px high (now 36 px). 
+- **Final regression for the menu batch:** __MENU_RUN__
 
 ## Superseded earlier statements (kept so the history is honest)
 
