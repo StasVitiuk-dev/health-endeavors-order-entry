@@ -170,6 +170,45 @@
         return { ok: true, orders: waiting(rows, took), more: rows.length >= WAITING_MAX };
       });
     }
+    // OPS5 (Dec 31): does the database part of Stock per order answer at all? Reads the stock-record table with limit 0 (no rows).
+    // true = it answered; false = the table is not there (not installed); null = cannot tell (no right to read, network, anything else).
+    // A browser switch alone proves nothing: this is what the New order line uses to say so.
+    async function available() {
+      try {
+        const r = await client.from('order_stock_moves').select('order_item_id').limit(0);
+        if (r && !r.error) return true;
+        const code = r && r.error && r.error.code != null ? String(r.error.code) : '', msg = r && r.error && r.error.message ? String(r.error.message) : '';
+        if (code === '42P01' || code === 'PGRST205' || /does not exist|could not find the table/i.test(msg)) return false;
+        return null;
+      } catch (e) { return null; }
+    }
+    // OPS5: the stock state of each order in a LIST, from the stock records for exactly that order id (never the order number).
+    //   'taken' | 'given_back' | 'partly' | 'not_taken' | 'unverified'.
+    // 'not_taken' is said ONLY when both reads succeeded, were not cut short, the order has lines, and no record points at another
+    // order's line. Any error, a cut-short read, a bad id, no lines, or a record that does not belong to the order: 'unverified'
+    // ("Cannot verify"). An error is never read as "not taken".
+    async function statesFor(orderIds) {
+      const ids = [...new Set((Array.isArray(orderIds) ? orderIds : []).map(str).filter(i => UUID.test(i)))];
+      const out = {}; (Array.isArray(orderIds) ? orderIds : []).forEach(i => { out[str(i)] = 'unverified'; });
+      if (!ids.length || ids.length > 100) return out;
+      try {
+        const LIM = MOVES_PER_READ, ILIM = 2000;
+        const mv = await client.from('order_stock_moves').select('order_id, order_item_id, kind').in('order_id', ids).limit(LIM);
+        if (!mv || mv.error || !Array.isArray(mv.data) || mv.data.length >= LIM) return out;
+        const it = await client.from('order_items').select('id, order_id, quantity').in('order_id', ids).limit(ILIM);
+        if (!it || it.error || !Array.isArray(it.data) || it.data.length >= ILIM) return out;
+        const items = it.data.filter(isObj), moves = mv.data.filter(isObj);
+        const owner = new Map(items.map(i => [str(i.id), str(i.order_id)]));
+        for (const id of ids) {
+          const lines = items.filter(i => str(i.order_id) === id && Number(i.quantity) > 0);
+          const mine = moves.filter(m => str(m.order_id) === id);
+          if (!lines.length) continue;                                                         // nothing to take: no basis, cannot verify
+          if (mine.some(m => owner.get(str(m.order_item_id)) !== id)) continue;                // a record that does not belong to this order
+          out[id] = (() => { const st = summarize(lines, mine).state; return st === 'none' ? 'not_taken' : st; })();
+        }
+        return out;
+      } catch (e) { return out; }
+    }
     // OPS3: has this one order line taken its bottles off stock? true / false, or null when that cannot be read (Returns uses it to decide whether to ask)
     async function lineTaken(itemId) {
       if (!UUID.test(str(itemId)) && !str(itemId)) return null;
@@ -177,7 +216,7 @@
       if (!r || r.error || !Array.isArray(r.data)) return null;
       return r.data.some(m => m && m.kind === 'take');
     }
-    return { findOrder, openOrder, forOrder, lineTaken, waiting: recentWaiting, take: (id) => call('take_order_stock', id), giveBack: (id) => call('give_back_order_stock', id) };
+    return { findOrder, openOrder, forOrder, lineTaken, available, statesFor, waiting: recentWaiting, take: (id) => call('take_order_stock', id), giveBack: (id) => call('give_back_order_stock', id) };
   }
 
   // OPS3 (Dec 29): the words for a return that is about to put bottles back on the shelf. A return adds bottles whether or not the

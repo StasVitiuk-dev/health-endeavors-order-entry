@@ -20,6 +20,8 @@ The complete function catalog, the architecture and source-of-truth map, the bra
 | `PARTNER_ACCESS_AND_HISTORY_2026-12-29.md` | The partner permissions matrix, the decided history rule (employees' changes yes, the owner's no), the ten leakage paths and the local model results |
 | `PRIVACY_REMEDIATION_PLAN_2026-12-29.md` | The plan (no figures, nothing started) for keeping confidential figures confidential on current `main` and in old Git history |
 | `OWNER_PROTECTION_AND_PRIVATE_HISTORY.md` | The redacted Nov 25 evidence: nobody below the owner can change an owner account, and the history functions already hide owner entries from administrators |
+| `OWNER_OUTSTANDING_AND_CONTINUATION_2026-12-31.md` | The ONE list of what waits on the owner, the completed / blocked / remaining split, and how a new session resumes |
+| `SCREEN_FIXES_2026-12-31.md` | The four small screen fixes (Select order, plain stock line, Stock column, Returns in the menu), what each does not do, evidence, rollback |
 | `FEATURE_STATUS_SUMMARY_2026-12-30.md` | The feature catalog in four groups (implemented and tested, draft or uninstalled, missing or lost, deferred) and only the open owner, lab and partner questions with recommendations |
 | `FIRST_WEEK_DAILY_GUIDE_2026-12-30.md` | One short English guide for the two people: order to packing, payment and status check, physical returns, stop conditions, where history lives |
 | `FIRST_WEEK_REVIEW_FINDINGS_2026-12-30.md` | Confusing or missing controls found with made-up records (screenshots listed), with separate proposals; no code changed |

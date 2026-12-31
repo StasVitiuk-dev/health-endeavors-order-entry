@@ -35,21 +35,6 @@ Status: **CURRENT** summary of the handoff catalog (`docs/handoff/function_matri
 
 Lot numbers (owner: not for now); wholesale payment status (owner: undecided); the preview portals and marketing/sales-growth screens (73 preview screens, mock data only; no new portals); Shopify automatic import (stays OFF until a separate approved rehearsal); a second Shopify store; voice stage 2 (paid, free-form); the public website (separate project).
 
-## 5. Only the unresolved questions and launch blockers
+## 5. Open questions and launch blockers
 
-"Can wait" means it does not hold up the first week of selling.
-
-| # | Question or blocker | Who | My recommendation | Can wait? |
-|---|---|---|---|---|
-| 1 | **Filling date, final ingredient list and SKU of the sellable bottles** | lab, partner | One message to the lab with exactly those three fields. Expected after Jan 3; do not set a launch date before the filling date | **No** (blocks selling) |
-| 2 | **Shopify payments not started** (review 1 to 3 days) | owner | Start now: it does not depend on the lab | **No** (long lead time) |
-| 3 | **Sales tax registration**; the accountant's answers (what revenue includes; partial refunds) | owner, accountant | Send the ready email; accept the labelled revenue limitation if no answer by go/no-go | Registration: **No**; wording: yes |
-| 4 | Customer Notification Agent: prove it log-only, or switch it off | owner | Switch it off for the first week | **No** (before the test order) |
-| 5 | **Approve the privacy scrub merge** and decide what to do about old history | owner | Approve step A now; decide history later with advice | Merge: soon; history: yes |
-| 6 | **Install `drafts/86`** (stops double return restocks) | owner | Install after the merge, one sitting, rollback ready | Yes, but before many returns |
-| 7 | **Rehearse then install `drafts/84`** (status follows Shopify) | owner | Rehearse on a throwaway copy first; keep Order Sync OFF until then | Yes (first week can use reminders) |
-| 8 | Does the Shopify store use an **order-number prefix or suffix**? One store only? | owner | Tell me before the rehearsal | Yes |
-| 9 | Partner: legal authority and what each person may do (not a dashboard question) | owner, partner | Write it down before real money moves | Before launch |
-| 10 | Anything to **recreate from the lost branch** (mock engines, docs) | owner | Probably nothing: none is needed to sell | Yes |
-| 11 | Wholesale payment (when a wholesale order counts as paid) | owner | Decide before the first wholesale order | Yes |
-| 12 | Small screen fixes F2, F3, F6, F5 (`FIRST_WEEK_REVIEW_FINDINGS_2026-12-30.md`) | owner | Optional, each small; approve if you want them | Yes |
+There is now **one** list, kept current in `OWNER_OUTSTANDING_AND_CONTINUATION_2026-12-31.md` (owner decisions, lab and partner facts, launch blockers, with my recommendation and what can wait).

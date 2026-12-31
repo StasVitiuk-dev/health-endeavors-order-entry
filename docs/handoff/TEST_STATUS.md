@@ -45,6 +45,13 @@ Two tests (both in `attention-checks.spec.js`, the Home checks card freshness te
 - **GitHub CI for `aa88386`:** static / SQL / docs job, database suite and all six browser shards **passed**; only "Screenshots (informational)" is red, as before. Documents and recovery tools were added after it (later CI runs follow).
 - **Recovery bundle** (`docs/handoff/make_recovery_bundle.js`, verified by `verify_recovery_bundle.js`): 16 checks pass in an isolated clean copy (hashes; tip tree and redacted base + patch both rebuild all 1,452 files byte for byte; no secret or confidential figure; `npm ci`; docs, style, secret, sink, status and SQL gates and 280 Node-only checks with the network switched off). Browser tests and the database tests need Chromium and PostgreSQL 16, which the bundle does not contain.
 
+## Batch 5 (Dec 31): four screen fixes, recovery bundle v2, owner list
+
+- **CI for exactly `97506fe`** (run `52874282718`): static / SQL / docs, database suite and browser shards 1 to 6 **passed**; Screenshots (informational) failed by design (reference pictures made on another machine; 2,724 pixels differ on the unchanged login screen).
+- **New spec** `order-screen-fixes-ops5.spec.js` and the updated menu and New order specs: see `docs/ops/SCREEN_FIXES_2026-12-31.md`.
+- **Final regression of the code (local, both sizes, database available):** __LOCAL_RUN__
+- **GitHub CI for the new commits:** not run: pushing is paused until the GitHub identity question is answered.
+
 ## Superseded earlier statements (kept so the history is honest)
 
 | Earlier statement in this file or in chat | Status now |

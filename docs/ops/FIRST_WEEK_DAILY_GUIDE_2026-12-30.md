@@ -7,7 +7,7 @@ It replaces nothing: `TWO_PERSON_DAILY_GUIDE_2026-12-29.md` has the longer reaso
 
 ## Before you start (once)
 
-Sign in. Choose the menu **4. Two-person daily** (Feature Flags, then Menu). On a phone, open the menu with the ☰ button.
+Sign in. Choose the menu **4. Two-person daily** (Feature Flags, then Menu); **Returns** is its own line under Sales. On a phone, open the menu with the ☰ button.
 
 ## 1. A sale arrives and is paid
 1. **Orders & Revenue** (menu, Sales) then **New order** (blue button, top of the page). It opens the manual order page in a new tab.
@@ -15,7 +15,7 @@ Sign in. Choose the menu **4. Two-person daily** (Feature Flags, then Menu). On 
 3. Press **Save**. *Expected:* a green "Saved — order M-…" line. *Stop if:* a red message says nothing was saved; do not retype it until you have looked at Orders (it may be saved).
 
 ## 2. Take its bottles off stock
-1. **Orders & Revenue**, the box **Stock per order**. Type the order number, press **Find the order**.
+1. **Orders & Revenue**. In the list, press **Select order** on the order (it only fills in the number in the **Stock per order** box; it takes nothing off stock), or type the number yourself. Press **Find the order**. The list's **Stock** column says Taken, Not taken yet, Given back, Partly taken, or **Cannot verify** (when the stock records cannot be read or do not match the order; never read Cannot verify as Not taken).
 2. Press **Take**, then press again to confirm. *Expected:* a line says the bottles were taken; Inventory goes down by that amount.
 3. *Stop if:* it names a SKU it does not know or says the stock is too low: nothing changed; tell the owner. Never press Take twice "to be sure": a second press changes nothing, but it is a sign you are guessing.
 
@@ -31,7 +31,7 @@ A cancellation or refund in Shopify is **only about money and status**. It is **
 
 ## 5. Bottles: only from what you can see
 - **Cancelled, never shipped, you can see the bottles:** on **Stock per order**, find the order, press **Give back** (twice). Not because Shopify says cancelled.
-- **A customer sent bottles back:** **Orders & Revenue → Returns** tab. Choose the order (or type an older number and **Find order**), the item, the reason, **Log return**. When the parcel arrives and you have looked at it: **Approve**, choose the outcome (**Restock to Available**, **Move to Damaged**, or **Discard**), **Mark Received**. *Expected:* a green "Return received — N added back".
+- **A customer sent bottles back:** **Returns** (menu line under Sales). Choose the order (or type an older number and **Find order**), the item, the reason, **Log return**. When the parcel arrives and you have looked at it: **Approve**, choose the outcome (**Restock to Available**, **Move to Damaged**, or **Discard**), **Mark Received**. *Expected:* a green "Return received — N added back".
 - **A question box appears** ("There is no Take record…" or "Another return… was already received"): read the numbers. Press **OK** only if you really lowered the stock by hand for that sale, or it is a different bottle. Otherwise **Cancel**, press **Take** on the order first, or choose **Discard**.
 - **Refunded but nothing came back:** do not touch stock; add a reminder and ask the owner.
 - One order line comes back **once**. Partial units are not supported: inspect, adjust stock by hand with a written reason, and add a reminder.

@@ -7433,11 +7433,24 @@
     }
     // The one status line beside "New order": it only says what is known. The browser switch for Stock per order
     // is not proof that the database step works, so even when it is on the line asks for a check.
+    // OPS5 (Dec 31): three different things are kept apart here and never merged into reassurance: the switch in THIS browser, whether
+    // the database part really answers (a read with limit 0), and an end-to-end Take (not verified from this screen, so never claimed).
+    let nosToken = 0;
     function paintNewOrderStatus() {
       const el = document.getElementById('newOrderStatus'); if (!el) return;
-      el.textContent = orderStockOn()
-        ? 'Stock per order is switched on in this browser but not proven end to end: check the stock after saving.'
-        : 'Stock is not taken off automatically yet: after saving, adjust it in Inventory.';
+      const tok = ++nosToken;
+      if (!orderStockOn()) { el.textContent = 'Stock is not taken off automatically: after saving a sale, take its bottles off stock yourself (Inventory). Stock per order is switched off in this browser.'; return; }
+      const st = osStore();
+      if (!st) { el.textContent = 'Stock per order is switched on in this browser, but its page part did not load, so it cannot take stock. After saving a sale, adjust the stock in Inventory yourself.'; return; }
+      el.textContent = 'Stock per order is switched on in this browser (a switch alone is not proof that it works). Checking its database part…';
+      st.available().then(a => {
+        if (tok !== nosToken) return;
+        el.textContent = a === true
+          ? 'Stock per order is switched on and its database part answers, but a full Take has not been verified from this screen. After saving a sale, find it in Stock per order, press Take (twice), then check the stock count.'
+          : a === false
+            ? 'Stock per order is switched on in this browser, but its database part is NOT installed, so it cannot take stock. After saving a sale, adjust the stock in Inventory yourself.'
+            : 'Stock per order is switched on in this browser, but the dashboard could not check its database part. Do not rely on it: after saving a sale, check the stock count yourself.';
+      }, () => { if (tok === nosToken) el.textContent = 'Stock per order is switched on in this browser, but the dashboard could not check its database part. Do not rely on it: after saving a sale, check the stock count yourself.'; });
     }
     function loadOrderStock() { paintNewOrderStatus(); if (osHost(orderStockOn() && !!osMod())) { renderOrderStock(); osLoadWaiting(); } }
     // Nov 28: the recent orders (last 14 days) that have not taken their stock yet, so none is forgotten
@@ -11224,6 +11237,8 @@
         if (CH && ochFilter !== 'all' && !channelTally.some(t => t.key === ochFilter)) ochFilter = 'all';
         const ofChannel = CH ? CH.pick(orders, ochFilter) : orders;
         const recent = ofChannel.slice(0, 15);
+        // OPS5: the stock state and the Select order action exist only where Stock per order is on and the person may change stock
+        const ordersMay = orderStockOn() && !!osMod() && (currentUserRole === 'owner' || currentUserRole === 'administrator');
         // the row of channel buttons: only when there is more than one thing to choose
         const channelBar = CH && orders.length ? h('div', { class: 'ochBar', role: 'group', 'aria-label': 'Show the orders of one sales channel', 'data-ochbar': ochFilter },
           [{ key: 'all', name: 'All', count: orders.length }].concat(channelTally).map(t =>
@@ -11240,7 +11255,7 @@
             showingNoteNode,
             h('table', { class: 'phoneCards' },
               h('thead', null, h('tr', null,
-                h('th', null, 'Order #'), h('th', null, 'Customer'), CH ? h('th', null, 'Sold on') : null, h('th', null, 'Status'), h('th', { class: 'num-cell' }, 'Total'), h('th', null, 'Placed'), h('th'))),
+                h('th', null, 'Order #'), h('th', null, 'Customer'), CH ? h('th', null, 'Sold on') : null, h('th', null, 'Status'), h('th', { class: 'num-cell' }, 'Total'), h('th', null, 'Placed'), ordersMay ? h('th', null, 'Stock') : null, h('th'))),
               h('tbody', null, recent.map(o =>
                 h('tr', { 'data-id': o.id },
                   h('td', null, o.order_number || o.id),
@@ -11249,12 +11264,39 @@
                   h('td', null, h('span', { class: 'badge' }, o.status ? String(o.status).replace(/_/g, ' ') : '—')),
                   h('td', { class: 'num-cell' }, fmtMoney(o.total, o.currency)),
                   h('td', null, fmtDate(o.placed_at)),
-                  h('td', null, orderSlipsOn() ? [
+                  ordersMay ? h('td', { 'data-label': 'Stock', 'data-ostate': o.id }, h('span', { class: 'u-c-muted u-fs-12' }, '…')) : null,
+                  h('td', null, ordersMay ? [h('button', { type: 'button', class: 'small secondary', 'data-selectorder': o.id, 'data-onum': o.order_number || '', 'aria-label': 'Select order ' + (o.order_number || o.id) + ' in Stock per order (only fills in the box; nothing is taken off stock)' }, 'Select order'), ' '] : null, orderSlipsOn() ? [
                     h('button', { type: 'button', class: 'small secondary', 'data-slip': '4x6', 'data-order': o.id, 'aria-label': 'Print a 4×6 packing slip for order ' + (o.order_number || o.id) }, '4×6 slip'), ' ',
                     h('button', { type: 'button', class: 'small secondary', 'data-slippdf': '4x6', 'data-order': o.id, 'aria-label': 'Download a 4×6 packing slip PDF for order ' + (o.order_number || o.id) }, '4×6 PDF'), ' ',
                     h('button', { type: 'button', class: 'small secondary', 'data-slip': 'letter', 'data-order': o.id, 'aria-label': 'Print a Letter packing slip for order ' + (o.order_number || o.id) }, 'Letter slip'), ' '] : null,
                     h('button', { class: 'small deny deleteOrderBtn' }, 'Delete'))))))
           ].filter(Boolean));
+          // OPS5 F2: "Select order" ONLY fills in the order number of Stock per order and puts the cursor there. It writes nothing,
+          // never presses Find or Take, and is harmless to press twice. Delete below is unchanged (its own re-sign-in step).
+          document.querySelectorAll('#ordersTableWrap [data-selectorder]').forEach(b => b.addEventListener('click', () => {
+            const num = b.getAttribute('data-onum') || ''; const input = document.getElementById('osOrder');
+            if (!input || !num) { showDashError('Stock per order is not showing on this page, so the order could not be selected.'); return; }
+            // forget any order found before, so the card can never show another order's Take button for this selection
+            if (osState.busy) { showDashError('Stock per order is busy with another press; wait a moment, then select the order again.'); return; }
+            osState.order = null; osState.view = null; osState.confirm = ''; osState.message = ''; osState.choices = []; osState.typed = num;
+            renderOrderStock();
+            const input2 = document.getElementById('osOrder') || input;
+            input2.value = num; input2.scrollIntoView({ block: 'center' }); input2.focus(); input2.select();
+            announce('Order ' + num + ' is filled in under Stock per order. Press Find the order, then Take; nothing has been taken off stock.');
+          }));
+          // OPS5 F6: the stock state of each listed order, from the stock records for that order's id; "Cannot verify" whenever the
+          // records cannot be read, are cut short, or do not belong to the order. Never "not taken" from an error or from no answer.
+          if (ordersMay) {
+            const ids = recent.map(o => o.id), host = document.getElementById('ordersTableWrap'), my = (host.__osTok = (host.__osTok || 0) + 1);
+            const WORDS = { taken: 'Taken', given_back: 'Given back', partly: 'Partly taken', not_taken: 'Not taken yet', unverified: 'Cannot verify' };
+            Promise.resolve().then(() => osStore() ? osStore().statesFor(ids) : {}).catch(() => ({})).then(map => {
+              if (host.__osTok !== my) return;
+              host.querySelectorAll('td[data-ostate]').forEach(td => {
+                const st = (map && map[td.getAttribute('data-ostate')]) || 'unverified';
+                td.replaceChildren(h('span', { class: 'badge', 'data-ostatevalue': st, title: st === 'unverified' ? 'The stock records for this order could not be read or do not match it' : 'From the stock records for this order' }, WORDS[st] || WORDS.unverified));
+              });
+            });
+          }
           document.querySelectorAll('.deleteOrderBtn').forEach(btn => {
             btn.addEventListener('click', async () => {
               const row = btn.closest('tr');

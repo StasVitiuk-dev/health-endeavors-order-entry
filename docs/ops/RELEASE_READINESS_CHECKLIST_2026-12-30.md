@@ -29,7 +29,7 @@ Frozen content (all local; none installed or merged):
 | C4 | The review of a mismatching Shopify order is only in the order program's run report | Easy to miss | durable queue parked (needs the production shape of the attention table) |
 | C5 | The test network wall covers windows opened through the shared setup; the static check flags hand-opened windows | Small | accepted |
 | C6 | Screenshots (informational) job is red on GitHub | None; reference pictures were made on another machine | accepted (never blocks) |
-| C7 | The earlier 20-commit branch `claude/mid-jan-launch-pack` was local and never pushed, and **no longer exists** (lost with the earlier cloud container, Dec 30). It contained confidential figures, so nothing leaked through it | Its mock engines and 59 docs are gone from this workspace; the handoff catalog rows describing it are carried over | owner decides whether anything from it must be recreated (the owner may hold copies); never push such files unscrubbed |
+| C7 | The earlier 20-commit branch `claude/mid-jan-launch-pack` was local and never pushed, and **no longer exists** (lost with the earlier cloud container, Dec 30). It contained confidential figures; that it was never pushed does **not** prove nothing was disclosed elsewhere (copies, earlier bundles, the owner's other machines): treat it as **unrecovered**, do not rebuild its optional engines speculatively | Its mock engines and 59 docs are gone from this workspace; the handoff catalog rows describing it are carried over | owner decides whether anything from it must be recreated (the owner may hold copies); never push such files unscrubbed |
 | C8 | `main` and old Git history still contain the confidential selling figures (public repo) | Exposure continues until the owner approves the scrub merge and decides the history question | `PRIVACY_REMEDIATION_PLAN_2026-12-29.md` (owner approval needed) |
 
 No known failing test on the frozen commit other than what section 3 lists.
@@ -107,10 +107,6 @@ Owner totals (hands-on): about **20 to 30 hours**; Claude: about **13 to 14 hour
 
 So: the **technical** installation can be finished in about **one to two weeks of calendar time** if the owner has the hours and approves each step; **selling** starts only after the external gates above, and cannot honestly be dated until the lab gives the filling date.
 
-## 8. Decision points for the owner (parked, none blocking this checklist)
+## 8. Decision points for the owner
 
-1. Approve R2 (scrub merge) and say what to do about old history.
-2. Approve R3 when ready (Claude opens the pull request only on request).
-3. Approve `drafts/86` (R4) and, separately, the rehearsal of `drafts/84` (R5).
-4. The rules in `RETURNS_ONE_RECEIPT_PER_LINE_2026-12-30.md` section 5 and `FIRST_MONTH_MANUAL_COPY_FIX_2026-12-29.md` section 5.
-5. Does the store use an order-number prefix or suffix? One store only?
+Kept in one place: `OWNER_OUTSTANDING_AND_CONTINUATION_2026-12-31.md`.

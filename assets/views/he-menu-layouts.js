@@ -79,10 +79,10 @@
     },
     d: {
       name: '4. Two-person daily',
-      what: 'For the first month with two people: Home, Orders (with Returns), Inventory, Customer Inquiries and Tasks come first. Quality, Recalls, Adverse Events and Documents stay one click away. The audit trail (Employee Activity), Active Sessions, Backups & Printouts and Business Continuity are together under Admin. Nothing is removed or switched off: this only changes how the menu is arranged.',
+      what: 'For the first month with two people: Home, Orders, Returns, Inventory, Customer Inquiries and Tasks come first. Quality, Recalls, Adverse Events and Documents stay one click away. The audit trail (Employee Activity), Active Sessions, Backups & Printouts and Business Continuity are together under Admin. Nothing is removed or switched off: this only changes how the menu is arranged.',
       groups: [
         { label: 'Overview', pages: [['attentionPanel'], ['dailySummaryPanel', 'reportHistoryPanel', 'calendarPanel']] },
-        { label: 'Sales', pages: [['ordersPanel', 'returnsPanel']] },
+        { label: 'Sales', pages: [['ordersPanel'], ['returnsPanel']] },
         { label: 'Inventory', pages: [['inventoryPanel'], ['purchaseOrdersPanel', 'suppliersPanel'], QUALITY] },
         { label: 'Customers & AI', pages: [['inquiriesPanel']] },
         { label: 'Operations', pages: [['tasksPanel', 'approvalsPanel', 'incidentsPanel'], ['documentsPanel', 'evidenceLockerPanel', 'sopsPanel']] },

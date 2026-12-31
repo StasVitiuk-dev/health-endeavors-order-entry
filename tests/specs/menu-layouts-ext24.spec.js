@@ -39,7 +39,7 @@ test.describe('the three shorter menus (no browser)', () => {
         if (k !== 'c') expect(p.label, k).toBe(nameToday[p.id]);             // and is called what that page is called today
       }
     }
-    expect(['a', 'b', 'c', 'd'].map(k => M.count(M.build(k, TODAY)))).toEqual([16, 10, 6, 14]);
+    expect(['a', 'b', 'c', 'd'].map(k => M.count(M.build(k, TODAY)))).toEqual([16, 10, 6, 15]);
   });
 
   test('the headings and their colours are today\'s; the shortest has one entry per heading', ({}, ti) => {

@@ -16,8 +16,10 @@ const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest
 const walkAll = (d, base = d) => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.name === '.git' ? [] : e.isDirectory() ? walkAll(path.join(d, e.name), base) : [path.relative(base, path.join(d, e.name))]);
 const T = fs.mkdtempSync(path.join(os.tmpdir(), 'he-verify-'));
 console.log('Verifying ' + path.basename(zip) + ' in ' + T);
-sh('unzip', ['-q', zip, '-d', T]); const B = path.join(T, 'he-recovery-bundle');
+sh('unzip', ['-q', zip, '-d', T]); const B = path.join(T, fs.readdirSync(T).find(n => n.startsWith('he-recovery-bundle')));
 const man = JSON.parse(fs.readFileSync(path.join(B, 'MANIFEST.json'), 'utf8'));
+ok('manifest counts.patch_bytes equals the real size of all-changes.diff in bytes', man.counts.patch_bytes === fs.statSync(path.join(B, 'all-changes.diff')).size, man.counts.patch_bytes + ' vs ' + fs.statSync(path.join(B, 'all-changes.diff')).size);
+ok('manifest counts.files_at_tip equals the number of lines in tip-files.sha256', man.counts.files_at_tip === fs.readFileSync(path.join(B, 'tip-files.sha256'), 'utf8').trim().split('\n').length);
 ok('every bundle file matches the manifest hash', Object.entries(man.files).every(([f, m]) => sha(path.join(B, f)) === m.sha256));
 const sums = fs.readFileSync(path.join(B, 'SHA256SUMS.txt'), 'utf8').trim().split('\n').map(l => l.split(/\s{2}/));
 ok('SHA256SUMS.txt matches', sums.every(([h, f]) => sha(path.join(B, f)) === h));

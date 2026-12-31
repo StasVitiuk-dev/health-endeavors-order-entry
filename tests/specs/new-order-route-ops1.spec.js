@@ -29,9 +29,9 @@ test('the visible block is the button plus one short stock status; the detail si
   await login(page);
   await gotoPage(page, 'ordersPanel');
   const status = (await page.locator('#newOrderStatus').innerText()).replace(/\s+/g, ' ');
-  expect(status).toMatch(/Stock is not taken off automatically yet/);
-  expect(status).toMatch(/adjust it in Inventory/);
-  expect(status.length).toBeLessThan(120);                                   // one short line, not prose
+  expect(status).toMatch(/Stock is not taken off automatically/);
+  expect(status).toMatch(/take its bottles off stock yourself \(Inventory\)/);
+  expect(status.length).toBeLessThan(200);                                   // one short line, not prose
   await expect(page.locator('#newOrderHelp')).not.toHaveAttribute('open', /.*/);
   await expect(page.locator('#newOrderHelp p').first()).toBeHidden();         // closed: nothing but the summary shows
   await expect(page.locator('#newOrderHelp summary')).toHaveText('How this works');
@@ -60,8 +60,10 @@ test('when the browser switch for Stock per order is on, the status asks for a c
   await page.addInitScript(() => { try { localStorage.setItem('he_order_stock', 'on'); } catch (e) { /* storage blocked */ } });
   await login(page);
   await gotoPage(page, 'ordersPanel');
-  await expect(page.locator('#newOrderStatus')).toContainText('not proven end to end');
-  await expect(page.locator('#newOrderStatus')).toContainText('check the stock after saving');
+  // Dec 31: the line keeps the browser switch, the database part and a full Take apart (details: order-screen-fixes-ops5.spec.js)
+  await expect(page.locator('#newOrderStatus')).toContainText(/its database part|database part|page part/);
+  await expect(page.locator('#newOrderStatus')).toContainText(/not been verified from this screen|NOT installed|Do not rely on it|could not check/);
+  await expect(page.locator('#newOrderStatus')).not.toContainText(/verified end to end|is working|is ready/i);
 });
 
 test('the link opens the manual-order page in a new tab and leaves the dashboard open', async ({ page }) => {

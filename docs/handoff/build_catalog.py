@@ -334,7 +334,7 @@ def counts_block():
     L.append('**The %d screens:** %d working pages (class A) = %d always present + %d that appear only when their switch is on (%s); and %d preview or mock panels (class D) that appear only when their switch is on and show made-up data: %s.' % (
         len(pg), len(pg_a), len(always), len(gated_a), ', '.join(sorted(r['switch'] for r in gated_a)), len(pg_d), '; '.join('%s %d' % (k, v) for k, v in bysw.most_common())))
     L.append('')
-    L.append('**Menu lines are a third count:** the full menu lists 30 pages in 8 groups; the default compact menu ("1. A little shorter") shows 16 lines (17 when the Ready to launch page is on, as on the owner\'s Dec 29 screen); the local "Two-person daily" menu shows 14.')
+    L.append('**Menu lines are a third count:** the full menu lists 30 pages in 8 groups; the default compact menu ("1. A little shorter") shows 16 lines (17 when the Ready to launch page is on, as on the owner\'s Dec 29 screen); the local "Two-person daily" menu shows 15 (Returns is its own line since Dec 31).')
     L.append('')
     L.append('**Class letters (a row\'s own state, not a screen count):** ' + ', '.join('%s %d' % (k, cls[k]) for k in sorted(cls)) + '. A = live/main code, B = built locally, C = coded draft not installed, D = mock/preview, E = approved plan not built, F = proposed idea, G = superseded, declined or evidence note, H = chat-only or not transferred, none = looked for and not found. Totals by class and by tier add up to the same %d rows.' % len(rows))
     return '\n'.join(L)
