@@ -290,8 +290,13 @@ test.describe('Inventory', () => {
     backend.tables.inventory = backend.tables.inventory.filter(r => r.product_id !== 'prod-b');
     await page.click('#refreshBtn');
     await page.waitForLoadState('networkidle');
+    // Dec 31: the table is drawn again when the last reads of a refresh land; a number typed just before that redraw is lost (seen 1 run in 12
+    // alone, on the commit before this change too). A person waits for the table to settle; so does this: no new inventory read for 600 ms.
+    let seen = -1;
+    await expect.poll(async () => { const n = backend.requests.filter(r => r.table === 'inventory').length; const quiet = n === seen; seen = n; return quiet; }, { intervals: [600], timeout: 15000 }).toBe(true);
     const row = page.locator('#inventoryWrap [data-product-id="prod-b"]');
     await row.locator('.invThresholdInput').fill('4');
+    await expect(row.locator('.invThresholdInput')).toHaveValue('4');
     await row.locator('.saveThresholdBtn').click();
     await expect.poll(() => writes(backend, 'inventory').filter(w => w.method === 'POST').length).toBe(1);
     const post = writes(backend, 'inventory').find(w => w.method === 'POST');

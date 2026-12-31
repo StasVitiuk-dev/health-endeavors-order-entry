@@ -1,6 +1,6 @@
 # Everything the Health Endeavors dashboard does, is planned to do, and has not finished
 
-Snapshot: Dec 31, 2026 · repository commit `af1df71` (branch `claude/ops-first-batch`, built on public `main` `9505124d`; nothing merged) · written for the owner, and for pasting into another AI assistant (for example ChatGPT) so it knows the whole picture.
+Snapshot: Dec 31, 2026 · repository commit `b19433c` (branch `claude/ops-first-batch`, built on public `main` `9505124d`; nothing merged) · written for the owner, and for pasting into another AI assistant (for example ChatGPT) so it knows the whole picture.
 
 **How to read this.** Every item says what state it is in. The words mean exactly this:
 

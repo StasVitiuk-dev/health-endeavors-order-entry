@@ -58,7 +58,7 @@ Two tests (both in `attention-checks.spec.js`, the Home checks card freshness te
 - **CI for exactly `af1df71`** (current batch, pushed): static / SQL / docs, database suite and browser shards 1 to 6 **passed**; Screenshots (informational) red by design.
 - **New spec** `menu-organized-ops6.spec.js` (13 tests per size). Older menu specs now test the earlier version as layout `e`; `order-screen-fixes-ops5` follows. Relevant batch (menu, sidebar, visual, a11y, responsive, modules, preview, nav, search, schema, write-path): 408 passed, 143 skipped before the last two fixes (a wrong line count in my new test, and generated files to refresh); the three affected specs were re-run: 50 passed, 20 skipped.
 - **Found and fixed on the way:** (1) a folded group did not open for a page that is the second button of an entry; (2) a folded group's heading did not add up the counts of pages inside such an entry; (3) the folded group headings were 15 px high (now 36 px). 
-- **Final regression for the menu batch:** __MENU_RUN__
+- **Final regression for the menu batch:** **4,504 passed, 945 skipped, 1 failed** (5,450 tests, both sizes, database available, network wall in place), commit `b19433c`, no refused network connection. The one failure, `pages-data` "a product with no stock record yet gets one", is a timing flake in the test that **also fails on the commit before this batch** (`97506fe`: 1 run in 12 alone, twice): a number typed just before the table redraws is lost. The test now waits for the table to settle (40 of 40 repeat runs pass, was about 1 in 12 failing); the whole `pages-data` spec was re-run after the change. The full 5,450 run was not repeated after that one test-only fix.
 
 ## Superseded earlier statements (kept so the history is honest)
 
