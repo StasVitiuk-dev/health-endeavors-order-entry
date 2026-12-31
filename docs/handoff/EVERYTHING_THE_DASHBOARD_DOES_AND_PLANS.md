@@ -1,6 +1,6 @@
 # Everything the Health Endeavors dashboard does, is planned to do, and has not finished
 
-Snapshot: Dec 31, 2026 · repository commit `943647b` (branch `claude/ops-first-batch`, built on public `main` `9505124d`; nothing merged) · written for the owner, and for pasting into another AI assistant (for example ChatGPT) so it knows the whole picture.
+Snapshot: Dec 31, 2026 · repository commit `d58dc15` (branch `claude/ops-first-batch`, built on public `main` `9505124d`; nothing merged) · written for the owner, and for pasting into another AI assistant (for example ChatGPT) so it knows the whole picture.
 
 **How to read this.** Every item says what state it is in. The words mean exactly this:
 
@@ -325,7 +325,7 @@ The code touches 54 database tables and 20 database functions (all modelled loca
 
 | # | Needed from the owner | My recommendation | Can wait? |
 |---|---|---|---|
-| 1 | **GitHub identity conflict:** `CLAUDE.md` says Claude works as `stasvitiuk-reos`; earlier rules and this session use `healthendeavors-claude`. Say which is correct | Keep `healthendeavors-claude`; update `CLAUDE.md` in a pull request you approve. Until then I make local commits only | **No** (blocks pushing) |
+| 1 | ~~GitHub identity conflict~~ **RESOLVED Dec 31 (naming only):** Claude works as `healthendeavors-claude` for Health Endeavors; `stasvitiuk-reos` is the Real Estate OS account. `CLAUDE.md` on the branch already says so (since Nov 30); the stale copy in the main checkout was corrected locally. No new permission, connection, merge, deploy, live action or history change was approved | Nothing more. Older pages that still say "reconnect as `stasvitiuk-reos`" (the Oct to Nov 2026 unblock and extension pages) are history, superseded by the Nov 30 note in `docs/security/claude-access-verification.md` | Done |
 | 2 | Approve (or not) the **privacy scrub merge** (nothing approved so far) and decide about old Git history | Approve the scrub; decide history later with advice | Scrub: soon; history: yes |
 | 3 | Approve **installing `drafts/86`** (stops double return restocks) after your own preflight | After the merge, one sitting | Yes, before many returns |
 | 4 | Approve a **separate rehearsal, then installation, of `drafts/84`** | Rehearse on a throwaway copy first | Yes |
@@ -339,7 +339,7 @@ The code touches 54 database tables and 20 database functions (all modelled loca
 | 12 | Remaining screen proposals not built: task creation (F1), status control (F8), history link on each order (F9) | Leave for now | Yes |
 | 13 | Read the package (`RELEASE_READINESS_CHECKLIST_2026-12-30.md`, hours estimate 20 to 30 owner hours in total) | Read first, then decide items 2 to 4 | — |
 
-Earlier unresolved items stay tracked here: the identity conflict (1); the privacy scrub and history (2); the 20-commit branch (9); Shopify prefix/suffix/store scope (5); lab and partner facts (6); payments and tax (7); the informational screenshot job (needs a maintainer action, section 1).
+Earlier unresolved items stay tracked here: the privacy scrub and history (2); the 20-commit branch (9); Shopify prefix/suffix/store scope (5); lab and partner facts (6); payments and tax (7); the informational screenshot job (needs a maintainer action, section 1).
 
 ## 11. If you are an assistant reading this
 

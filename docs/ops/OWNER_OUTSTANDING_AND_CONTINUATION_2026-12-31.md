@@ -4,7 +4,7 @@ Status: **CURRENT.** This is the ONE list of what is waiting on the owner, plus 
 
 ## 1. Where things stand
 
-- **Branch:** `claude/ops-first-batch` (built on public `main` `9505124d`), never merged. Last pushed commit: **`97506fe`**. Local commits after it (not pushed: pushing is paused until the GitHub identity question below is clarified): see section 5.
+- **Branch:** `claude/ops-first-batch` (built on public `main` `9505124d`), never merged. Last pushed commit: **`97506fe`**. Local commits after it: see section 5. Pushing: the owner settled the account name on Dec 31 (item 1); a push of this one backup branch is allowed again after the required checks and the confidential-data scan, and nothing else.
 - **CI for exactly `97506fe`:** every required job passed: static / SQL / docs job, local database suite, browser shards 1 to 6 (run `52874282718`). The only red job, **Screenshots (informational)**, is `continue-on-error` by design: its reference pictures were made on another machine than GitHub's, so every page differs by a few pixels of text (the login screen 2,724 pixels, ratio 0.01). The six browser shards exclude screenshot comparisons. It cannot be fixed by code; a maintainer would make new reference pictures on GitHub's machine with the workflow's `update_screenshots` option and review them in a pull request. Links are in the batch report and `docs/handoff/TEST_STATUS.md`.
 - **Production:** untouched by this work. Drafts installed by the owner earlier (10, 17, 19, 21, 27, 50, 68, 70, 72, 74, 76, 78, 80) are as reported in the owner's change logs; **84, 86 and everything else are not installed.**
 - **Shopify Order Sync stays OFF.** Matching of a hand-typed copy is **fail-closed**: any disagreement or ambiguity returns `needs_review` and writes nothing (tests: `manual_copy_follows_shopify_test.sh`, 85 checks). The Shopify **order-number prefix or suffix and the store scope are UNCONFIRMED**; orders with a prefix or suffix are refused for matching, never matched by guess, and a second store is not supported.
@@ -13,7 +13,7 @@ Status: **CURRENT.** This is the ONE list of what is waiting on the owner, plus 
 
 **Completed (development only, local, tested):** whole-line return guard drafts 86/87 (atomic, races, rollback); hardened draft 84/85; corrected daily guides (cancellation or refund is not evidence of returned bottles; no automatic Give back; no deleting orders to fix revenue; reminders, not Tasks); first-week guide and review; release checklist; recovery bundle tools and verified v1 bundle; four screen fixes (Select order, plain stock line, Stock column, Returns in the menu: `SCREEN_FIXES_2026-12-31.md`); versioned corrected bundle v2.
 
-**Blocked (cannot proceed without the owner):** pushing new commits (GitHub identity conflict, section 3); anything that needs approval (scrub merge, installs, merge, deploy); anything that needs the lab or partner (after Jan 3, 2027; not a date).
+**Blocked (cannot proceed without the owner):** anything that needs approval (scrub merge, installs, merge, deploy); anything that needs the lab or partner (after Jan 3, 2027; not a date).
 
 **Remaining (development, no approval needed):** keep tests green; answer owner questions; prepare the pull request text only if asked.
 
@@ -21,7 +21,7 @@ Status: **CURRENT.** This is the ONE list of what is waiting on the owner, plus 
 
 | # | Needed from the owner | My recommendation | Can wait? |
 |---|---|---|---|
-| 1 | **GitHub identity conflict:** `CLAUDE.md` says Claude works as `stasvitiuk-reos`; earlier rules and this session use `healthendeavors-claude`. Say which is correct | Keep `healthendeavors-claude`; update `CLAUDE.md` in a pull request you approve. Until then I make local commits only | **No** (blocks pushing) |
+| 1 | ~~GitHub identity conflict~~ **RESOLVED Dec 31 (naming only):** Claude works as `healthendeavors-claude` for Health Endeavors; `stasvitiuk-reos` is the Real Estate OS account. `CLAUDE.md` on the branch already says so (since Nov 30); the stale copy in the main checkout was corrected locally. No new permission, connection, merge, deploy, live action or history change was approved | Nothing more. Older pages that still say "reconnect as `stasvitiuk-reos`" (the Oct to Nov 2026 unblock and extension pages) are history, superseded by the Nov 30 note in `docs/security/claude-access-verification.md` | Done |
 | 2 | Approve (or not) the **privacy scrub merge** (nothing approved so far) and decide about old Git history | Approve the scrub; decide history later with advice | Scrub: soon; history: yes |
 | 3 | Approve **installing `drafts/86`** (stops double return restocks) after your own preflight | After the merge, one sitting | Yes, before many returns |
 | 4 | Approve a **separate rehearsal, then installation, of `drafts/84`** | Rehearse on a throwaway copy first | Yes |
@@ -35,7 +35,7 @@ Status: **CURRENT.** This is the ONE list of what is waiting on the owner, plus 
 | 12 | Remaining screen proposals not built: task creation (F1), status control (F8), history link on each order (F9) | Leave for now | Yes |
 | 13 | Read the package (`RELEASE_READINESS_CHECKLIST_2026-12-30.md`, hours estimate 20 to 30 owner hours in total) | Read first, then decide items 2 to 4 | — |
 
-Earlier unresolved items stay tracked here: the identity conflict (1); the privacy scrub and history (2); the 20-commit branch (9); Shopify prefix/suffix/store scope (5); lab and partner facts (6); payments and tax (7); the informational screenshot job (needs a maintainer action, section 1).
+Earlier unresolved items stay tracked here: the privacy scrub and history (2); the 20-commit branch (9); Shopify prefix/suffix/store scope (5); lab and partner facts (6); payments and tax (7); the informational screenshot job (needs a maintainer action, section 1).
 
 ## 4. Continuation: how a new session resumes (no production access is needed for any step)
 
@@ -43,7 +43,7 @@ Earlier unresolved items stay tracked here: the identity conflict (1); the priva
 2. **Environment:** `npm ci`; the browser tests use a pre-installed Chromium through a small wrapper config (the repository's own command needs a browser download); database tests need a throwaway PostgreSQL 16 built from `docs/ops/sql/local-test/01_REAL_SHAPE_schema_for_local_tests.sql` as database `he_real` (see `tests/README.md` and the headers of the `*_test.sh` scripts). `unshare -rn` is available to run checks with the network off.
 3. **Rules that always apply** (`CLAUDE.md`): no production access, no secrets, no sends, no merge or deploy, no history rewrite, no visibility change; push only where the owner has authorised it; keep Shopify Order Sync OFF; synthetic data only; confidential selling figures never in the repository (a fingerprint test enforces it).
 4. **Where things are written:** `docs/handoff/START_HERE.md` (map), `docs/handoff/TEST_STATUS.md` (evidence), `docs/ops/INDEX.md` (pages), `docs/PROJECT_RECORD.md` (history).
-5. **First actions for a new session:** read this page; confirm the identity answer; run `npm run docs:check` and the Node-only specs; do not push until item 1 is answered.
+5. **First actions for a new session:** read this page; the identity is settled (item 1); run `npm run docs:check` and the Node-only specs; push only the backup branch `claude/ops-first-batch`, after the checks and the confidential-data scan, never to `main`.
 
 ## 5. Local commits after the last push
 
