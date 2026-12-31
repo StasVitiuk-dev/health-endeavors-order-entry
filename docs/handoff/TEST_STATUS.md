@@ -49,7 +49,8 @@ Two tests (both in `attention-checks.spec.js`, the Home checks card freshness te
 
 - **CI for exactly `97506fe`** (run `52874282718`): static / SQL / docs, database suite and browser shards 1 to 6 **passed**; Screenshots (informational) failed by design (reference pictures made on another machine; 2,724 pixels differ on the unchanged login screen).
 - **New spec** `order-screen-fixes-ops5.spec.js` and the updated menu and New order specs: see `docs/ops/SCREEN_FIXES_2026-12-31.md`.
-- **Final regression of the code (local, both sizes, database available):** __LOCAL_RUN__
+- **Final regression (local, both sizes, 5,424 tests, database available, network wall in place), commit `2bf2793`:** **4,482 passed, 941 skipped, 1 failed**, no refused network connection. The one failure was a document (the wall page quoted the real database host name, which a safety test forbids in docs): fixed in the next commit; the safety, docs, catalog, figures and wall specs were re-run and pass.
+- **A stray connection found and fixed on the way:** an earlier full run (commit `561bdd1`: 4,482 passed, 941 skipped, 1 failed) was failed by the wall in a database-backed supplier-documents test: a dozen in-flight reads were released toward the real network when the test removed its routes (refused locally). Fixed in the test harness (pages stopped before routes are removed); 8 stress runs of 48 tests under load: 0 stray connections (before: 3 of 5). See `docs/ops/TEST_NETWORK_WALL_2026-12-29.md`.
 - **GitHub CI for the new commits:** not run: pushing is paused until the GitHub identity question is answered.
 
 ## Superseded earlier statements (kept so the history is honest)
